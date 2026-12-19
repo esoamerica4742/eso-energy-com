@@ -17,15 +17,9 @@ import {
   type MeterSpendInput,
   type PurchaseRow,
 } from "./powerShieldEngine.ts";
-import {
-  formatShieldPayloadText,
-  shieldTierFromVolumePct,
-} from "./powerShieldCopy.ts";
+import { formatShieldPayloadText, shieldTierFromVolumePct } from "./powerShieldCopy.ts";
 
-export {
-  CAPACITY_WARN_THRESHOLD_PCT,
-  CAPACITY_CRITICAL_THRESHOLD_PCT,
-};
+export { CAPACITY_WARN_THRESHOLD_PCT, CAPACITY_CRITICAL_THRESHOLD_PCT };
 
 /** Slower-than-mid load → longer runway (upper bound). */
 const DEFAULT_TARIFF_NGN_PER_KWH = 65;
@@ -64,13 +58,7 @@ export function parseKwhFromTokenReceipt(token: string | null | undefined): numb
 
   try {
     const parsed = JSON.parse(text) as Record<string, unknown>;
-    const candidates = [
-      parsed.units,
-      parsed.kwh,
-      parsed.KWH,
-      parsed.unit,
-      parsed.energy,
-    ];
+    const candidates = [parsed.units, parsed.kwh, parsed.KWH, parsed.unit, parsed.energy];
     for (const value of candidates) {
       const n = typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
       if (Number.isFinite(n) && n > 0) return roundKwh(n);
@@ -82,7 +70,7 @@ export function parseKwhFromTokenReceipt(token: string | null | undefined): numb
   const kwhMatch = text.match(/(\d+(?:\.\d+)?)\s*kwh/i);
   if (kwhMatch) return roundKwh(Number(kwhMatch[1]));
 
-  const unitsMatch = text.match(/units?\s*[:\-]?\s*(\d+(?:\.\d+)?)/i);
+  const unitsMatch = text.match(/units?\s*[:-]?\s*(\d+(?:\.\d+)?)/i);
   if (unitsMatch) return roundKwh(Number(unitsMatch[1]));
 
   return null;
@@ -119,7 +107,7 @@ export function dailyKwhFromSpendKobo(
   tariffNgnPerKwh = defaultTariffNgnPerKwh(),
 ): number {
   if (dailySpendKobo <= 0 || tariffNgnPerKwh <= 0) return 0;
-  return roundKwh((dailySpendKobo / 100) / tariffNgnPerKwh);
+  return roundKwh(dailySpendKobo / 100 / tariffNgnPerKwh);
 }
 
 export function learnDailyKwhFromPurchases(purchases: VolumePurchaseRow[]): number | null {

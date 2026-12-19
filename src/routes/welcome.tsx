@@ -51,7 +51,9 @@ function Welcome() {
       <HistoryPreview />
       <ComplianceFooter />
 
-      {authMode && <AuthModal mode={authMode} onClose={() => setAuthMode(null)} onSwitch={setAuthMode} />}
+      {authMode && (
+        <AuthModal mode={authMode} onClose={() => setAuthMode(null)} onSwitch={setAuthMode} />
+      )}
     </div>
   );
 }
@@ -118,7 +120,11 @@ function Hero({ onAuth }: { onAuth: (m: AuthMode) => void }) {
         >
           <span
             className="inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[10px] font-mono tracking-[0.28em] uppercase"
-            style={{ borderColor: "rgba(255,215,0,0.3)", color: GOLD, background: "rgba(255,215,0,0.06)" }}
+            style={{
+              borderColor: "rgba(255,215,0,0.3)",
+              color: GOLD,
+              background: "rgba(255,215,0,0.06)",
+            }}
           >
             <span className="h-1.5 w-1.5 rounded-full animate-pulse" style={{ background: MINT }} />
             Live Across Nigeria
@@ -161,7 +167,10 @@ function Hero({ onAuth }: { onAuth: (m: AuthMode) => void }) {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.5, delay: 0.2 + i * 0.1 }}
                 className="group flex items-start gap-4 rounded-2xl border p-4 backdrop-blur-sm hover:bg-white/[0.03] transition"
-                style={{ borderColor: "rgba(255,255,255,0.08)", background: "rgba(255,255,255,0.02)" }}
+                style={{
+                  borderColor: "rgba(255,255,255,0.08)",
+                  background: "rgba(255,255,255,0.02)",
+                }}
               >
                 <div
                   className="grid place-items-center h-10 w-10 rounded-xl shrink-0"
@@ -174,7 +183,9 @@ function Hero({ onAuth }: { onAuth: (m: AuthMode) => void }) {
                   <item.icon className="h-5 w-5" style={{ color: item.accent }} />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-sm font-bold text-white mb-0.5 tracking-tight">{item.title}</h3>
+                  <h3 className="text-sm font-bold text-white mb-0.5 tracking-tight">
+                    {item.title}
+                  </h3>
                   <p className="text-sm text-white/60 leading-relaxed">{item.desc}</p>
                 </div>
               </motion.div>
@@ -219,8 +230,7 @@ function DashboardMock() {
       className="relative rounded-3xl border p-5 backdrop-blur-xl"
       style={{
         borderColor: "rgba(255,255,255,0.08)",
-        background:
-          "linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015))",
+        background: "linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015))",
         boxShadow: "0 30px 80px -20px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.06)",
       }}
     >
@@ -248,7 +258,11 @@ function DashboardMock() {
           </div>
           <span
             className="text-[9px] font-mono px-2 py-0.5 rounded border"
-            style={{ color: MINT, borderColor: "rgba(0,255,157,0.3)", background: "rgba(0,255,157,0.08)" }}
+            style={{
+              color: MINT,
+              borderColor: "rgba(0,255,157,0.3)",
+              background: "rgba(0,255,157,0.08)",
+            }}
           >
             STREAMING
           </span>
@@ -265,10 +279,7 @@ function DashboardMock() {
               <stop offset="100%" stopColor={MINT} stopOpacity="0" />
             </linearGradient>
           </defs>
-          <path
-            d="M0,18 Q10,8 20,14 T40,12 T60,8 T80,10 T100,6 L100,24 L0,24 Z"
-            fill="url(#g)"
-          />
+          <path d="M0,18 Q10,8 20,14 T40,12 T60,8 T80,10 T100,6 L100,24 L0,24 Z" fill="url(#g)" />
           <path
             d="M0,18 Q10,8 20,14 T40,12 T60,8 T80,10 T100,6"
             fill="none"
@@ -304,7 +315,17 @@ function DashboardMock() {
   );
 }
 
-function Stat({ label, value, unit, mint }: { label: string; value: string; unit: string; mint?: boolean }) {
+function Stat({
+  label,
+  value,
+  unit,
+  mint,
+}: {
+  label: string;
+  value: string;
+  unit: string;
+  mint?: boolean;
+}) {
   return (
     <div>
       <p className="text-[9px] font-mono uppercase tracking-wider text-white/40 mb-1">{label}</p>
@@ -457,10 +478,34 @@ function HowItWorks() {
 /* ---------------- History Preview ---------------- */
 function HistoryPreview() {
   const rows = [
-    { type: "Electricity Token", ref: "EKEDC · 0413-XXXX", amount: "₦25,000", status: "Delivered", time: "2 min ago" },
-    { type: "Inverter Sync", ref: "Site · Lekki Phase 1", amount: "—", status: "Healthy", time: "12 min ago" },
-    { type: "Wallet Top-up", ref: "Moniepoint · ****91", amount: "₦150,000", status: "Settled", time: "1 hr ago" },
-    { type: "Water Bill", ref: "LSWC · Acct 88123", amount: "₦8,400", status: "Delivered", time: "Yesterday" },
+    {
+      type: "Electricity Token",
+      ref: "EKEDC · 0413-XXXX",
+      amount: "₦25,000",
+      status: "Delivered",
+      time: "2 min ago",
+    },
+    {
+      type: "Inverter Sync",
+      ref: "Site · Lekki Phase 1",
+      amount: "—",
+      status: "Healthy",
+      time: "12 min ago",
+    },
+    {
+      type: "Wallet Top-up",
+      ref: "Moniepoint · ****91",
+      amount: "₦150,000",
+      status: "Settled",
+      time: "1 hr ago",
+    },
+    {
+      type: "Water Bill",
+      ref: "LSWC · Acct 88123",
+      amount: "₦8,400",
+      status: "Delivered",
+      time: "Yesterday",
+    },
   ];
 
   return (
@@ -482,8 +527,10 @@ function HistoryPreview() {
           background: "linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01))",
         }}
       >
-        <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3 border-b text-[10px] font-mono uppercase tracking-[0.24em] text-white/40"
-          style={{ borderColor: "rgba(255,255,255,0.06)" }}>
+        <div
+          className="hidden md:grid grid-cols-12 gap-4 px-6 py-3 border-b text-[10px] font-mono uppercase tracking-[0.24em] text-white/40"
+          style={{ borderColor: "rgba(255,255,255,0.06)" }}
+        >
           <div className="col-span-4">Type</div>
           <div className="col-span-4">Reference</div>
           <div className="col-span-2">Amount</div>
@@ -538,9 +585,7 @@ function ComplianceFooter() {
               </span>
               <div className="leading-tight">
                 <p className="text-[13px] font-bold tracking-[0.18em]">ESO ENERGY TECH LIMITED</p>
-                <p className="text-[9px] tracking-[0.32em] text-white/40 font-mono">
-                  RC · NIGERIA
-                </p>
+                <p className="text-[9px] tracking-[0.32em] text-white/40 font-mono">RC · NIGERIA</p>
               </div>
             </div>
             <p className="text-sm text-white/55 max-w-md leading-relaxed">
@@ -549,9 +594,8 @@ function ComplianceFooter() {
             </p>
             <div className="space-y-2 pt-2 text-sm">
               <p className="flex items-start gap-2 text-white/70">
-                <MapPin className="h-4 w-4 mt-0.5 shrink-0" style={{ color: GOLD }} />
-                6 Uche Step by Step Street, off St. Christopher Road, Oyolu 33,
-                Onitsha, Anambra, Nigeria.
+                <MapPin className="h-4 w-4 mt-0.5 shrink-0" style={{ color: GOLD }} />6 Uche Step by
+                Step Street, off St. Christopher Road, Oyolu 33, Onitsha, Anambra, Nigeria.
               </p>
               <p className="flex items-center gap-2 text-white/70">
                 <Phone className="h-4 w-4 shrink-0" style={{ color: GOLD }} />
@@ -573,10 +617,26 @@ function ComplianceFooter() {
               Platform
             </p>
             <ul className="space-y-2.5 text-sm text-white/70">
-              <li><a className="hover:text-white" href="#">Inverter Monitoring</a></li>
-              <li><a className="hover:text-white" href="#">Pay Bills</a></li>
-              <li><a className="hover:text-white" href="#how">How it works</a></li>
-              <li><Link to="/login" className="hover:text-white">Sign in</Link></li>
+              <li>
+                <a className="hover:text-white" href="#">
+                  Inverter Monitoring
+                </a>
+              </li>
+              <li>
+                <a className="hover:text-white" href="#">
+                  Pay Bills
+                </a>
+              </li>
+              <li>
+                <a className="hover:text-white" href="#how">
+                  How it works
+                </a>
+              </li>
+              <li>
+                <Link to="/login" className="hover:text-white">
+                  Sign in
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -585,10 +645,26 @@ function ComplianceFooter() {
               Legal
             </p>
             <ul className="space-y-2.5 text-sm text-white/70">
-              <li><Link to="/terms" className="hover:text-white">Terms of Service</Link></li>
-              <li><Link to="/privacy" className="hover:text-white">Privacy Policy</Link></li>
-              <li><Link to="/refunds" className="hover:text-white">Refund / Cancellation</Link></li>
-              <li><Link to="/compliance" className="hover:text-white">Compliance</Link></li>
+              <li>
+                <Link to="/terms" className="hover:text-white">
+                  Terms of Service
+                </Link>
+              </li>
+              <li>
+                <Link to="/privacy" className="hover:text-white">
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link to="/refunds" className="hover:text-white">
+                  Refund / Cancellation
+                </Link>
+              </li>
+              <li>
+                <Link to="/compliance" className="hover:text-white">
+                  Compliance
+                </Link>
+              </li>
             </ul>
           </div>
         </div>
@@ -654,7 +730,10 @@ function AuthModal({
         </button>
 
         <div className="mb-6">
-          <p className="text-[10px] font-mono uppercase tracking-[0.32em] mb-2" style={{ color: GOLD }}>
+          <p
+            className="text-[10px] font-mono uppercase tracking-[0.32em] mb-2"
+            style={{ color: GOLD }}
+          >
             ESO ENERGY · Secure Gateway
           </p>
           <h3 className="text-2xl font-bold tracking-tight">

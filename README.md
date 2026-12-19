@@ -22,3 +22,4 @@ Core web platform for ESO Energy and ESO Pay, handling enterprise utility billin
 1. Clone the repo:
    ```bash
    git clone https://github.com/esoamerica4742/eso-energy-com.git
+   ```

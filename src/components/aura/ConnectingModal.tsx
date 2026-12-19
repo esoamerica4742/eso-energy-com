@@ -11,13 +11,7 @@ const LOG_LINES = [
 
 const LOG_INTERVAL_MS = 1000; // 4 lines × 1s = 4s sequence
 
-export function ConnectingModal({
-  open,
-  onComplete,
-}: {
-  open: boolean;
-  onComplete: () => void;
-}) {
+export function ConnectingModal({ open, onComplete }: { open: boolean; onComplete: () => void }) {
   const [visibleLines, setVisibleLines] = useState(0);
   const [stage, setStage] = useState<"scanning" | "success">("scanning");
 
@@ -48,12 +42,7 @@ export function ConnectingModal({
     );
 
     // Auto-redirect 1.6s after the success state appears
-    timers.push(
-      setTimeout(
-        () => onComplete(),
-        LOG_LINES.length * LOG_INTERVAL_MS + 1600,
-      ),
-    );
+    timers.push(setTimeout(() => onComplete(), LOG_LINES.length * LOG_INTERVAL_MS + 1600));
 
     return () => timers.forEach(clearTimeout);
   }, [open, onComplete]);
@@ -94,8 +83,7 @@ export function ConnectingModal({
             style={{
               background:
                 "linear-gradient(180deg, oklch(0.18 0.02 265 / 0.7), oklch(0.13 0.015 265 / 0.7))",
-              boxShadow:
-                "inset 0 1px 0 oklch(1 0 0 / 0.08), 0 24px 80px oklch(0 0 0 / 0.7)",
+              boxShadow: "inset 0 1px 0 oklch(1 0 0 / 0.08), 0 24px 80px oklch(0 0 0 / 0.7)",
               border: "1px solid oklch(1 0 0 / 0.07)",
             }}
           >
@@ -205,8 +193,10 @@ export function ConnectingModal({
                     <span className="flex-1">
                       {line}
                       {isLatest && (
-                        <span className="ml-1 inline-block h-3 w-1 align-middle animate-pulse"
-                          style={{ background: "oklch(0.88 0.16 165)" }} />
+                        <span
+                          className="ml-1 inline-block h-3 w-1 align-middle animate-pulse"
+                          style={{ background: "oklch(0.88 0.16 165)" }}
+                        />
                       )}
                     </span>
                   </motion.div>
@@ -287,8 +277,14 @@ function Radar() {
       />
 
       {/* Crosshair */}
-      <div className="absolute inset-0 m-auto h-px w-full" style={{ background: "oklch(0.78 0.17 165 / 0.12)" }} />
-      <div className="absolute inset-0 m-auto w-px h-full" style={{ background: "oklch(0.78 0.17 165 / 0.12)" }} />
+      <div
+        className="absolute inset-0 m-auto h-px w-full"
+        style={{ background: "oklch(0.78 0.17 165 / 0.12)" }}
+      />
+      <div
+        className="absolute inset-0 m-auto w-px h-full"
+        style={{ background: "oklch(0.78 0.17 165 / 0.12)" }}
+      />
     </div>
   );
 }

@@ -205,7 +205,10 @@ function LoginPage() {
       <div className="deck-card py-9 md:py-11 px-7 md:px-10 relative">
         {busy && <div className="deck-progress" aria-hidden />}
 
-        <Link to="/access" className="mb-4 inline-flex text-[11px] font-mono text-white/40 hover:text-white/70">
+        <Link
+          to="/access"
+          className="mb-4 inline-flex text-[11px] font-mono text-white/40 hover:text-white/70"
+        >
           ← Command center
         </Link>
 
@@ -272,7 +275,10 @@ function LoginPage() {
               >
                 <h1
                   className="text-[26px] md:text-[28px] leading-[1.15] tracking-tight text-white"
-                  style={{ fontFamily: '"Inter", ui-sans-serif, system-ui, sans-serif', fontWeight: 500 }}
+                  style={{
+                    fontFamily: '"Inter", ui-sans-serif, system-ui, sans-serif',
+                    fontWeight: 500,
+                  }}
                 >
                   {isSignin ? productCopy.signInTitle : productCopy.signUpTitle}
                 </h1>
@@ -283,7 +289,11 @@ function LoginPage() {
                   {isSignin ? productCopy.signInHint : productCopy.signUpHint}
                 </p>
 
-                <form onSubmit={submit} className={`mt-7 ${isSignin ? "space-y-4" : "space-y-6"}`} noValidate>
+                <form
+                  onSubmit={submit}
+                  className={`mt-7 ${isSignin ? "space-y-4" : "space-y-6"}`}
+                  noValidate
+                >
                   <Stagger>
                     {isSignin ? (
                       <>
@@ -366,13 +376,7 @@ function LoginPage() {
 
                     <button type="submit" disabled={busy} className="deck-cta mt-2">
                       {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                      <span>
-                        {ctaLabel
-                          ? ctaLabel
-                          : isSignin
-                            ? "Sign in"
-                            : "Create account"}
-                      </span>
+                      <span>{ctaLabel ? ctaLabel : isSignin ? "Sign in" : "Create account"}</span>
                     </button>
 
                     {isSignin && (
@@ -400,9 +404,7 @@ function LoginPage() {
         </div>
       </div>
 
-      <AnimatePresence>
-        {phase === "authenticating" && <AuthenticatingOverlay />}
-      </AnimatePresence>
+      <AnimatePresence>{phase === "authenticating" && <AuthenticatingOverlay />}</AnimatePresence>
     </div>
   );
 }
@@ -436,7 +438,8 @@ function ConfirmEmailPanel({
           border: "1px solid rgba(16, 185, 129, 0.55)",
           boxShadow:
             "0 0 0 6px rgba(16,185,129,0.06), 0 0 40px rgba(16,185,129,0.35), inset 0 0 24px rgba(16,185,129,0.18)",
-          background: "radial-gradient(circle at 50% 50%, rgba(16,185,129,0.18), rgba(16,185,129,0.02))",
+          background:
+            "radial-gradient(circle at 50% 50%, rgba(16,185,129,0.18), rgba(16,185,129,0.02))",
         }}
       >
         <Mail className="h-9 w-9" style={{ color: "#34d399" }} strokeWidth={2.2} />
@@ -449,9 +452,8 @@ function ConfirmEmailPanel({
         Confirm your email
       </h2>
       <p className="mt-3 text-sm leading-relaxed text-white/60">
-        We sent a verification link to{" "}
-        <span className="font-medium text-white/90">{email}</span>. Open it to activate your
-        account.
+        We sent a verification link to <span className="font-medium text-white/90">{email}</span>.
+        Open it to activate your account.
       </p>
       <p className="mt-2 text-[12px] text-white/45">{nextStep}</p>
 
@@ -623,4 +625,3 @@ function Field({
     </div>
   );
 }
-

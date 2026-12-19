@@ -3,10 +3,7 @@
  * All requests require Supabase JWT; scoped by company_id.
  */
 import { createServiceClient, resolveAuthContext } from "../_shared/supabase.ts";
-import {
-  createLinkSession,
-  enodeUserIdForCompany,
-} from "../_shared/enode.ts";
+import { createLinkSession, enodeUserIdForCompany } from "../_shared/enode.ts";
 import { processWebhookQueueBatch, syncCompanyDevices, syncSingleDevice } from "../_shared/sync.ts";
 import { corsHeaders, jsonResponse, optionsResponse } from "../_shared/cors.ts";
 
@@ -50,19 +47,28 @@ Deno.serve(async (req) => {
         const hourlyRetainDays = Number(url.searchParams.get("hourlyRetainDays") ?? "730");
         const supabase = createServiceClient();
 
-        const [{ data: hourly, error: hourlyError }, { data: daily, error: dailyError }, { data: prune, error: pruneError }] =
-          await Promise.all([
-            supabase.rpc("enode_rollup_hourly", { p_hours_back: hourlyHours }),
-            supabase.rpc("enode_rollup_daily", { p_days_back: dailyDays }),
-            supabase.rpc("enode_prune_telemetry", {
-              p_raw_days: rawDays,
-              p_5m_days: fiveMinDays,
-              p_hourly_days: hourlyRetainDays,
-            }),
-          ]);
+        const [
+          { data: hourly, error: hourlyError },
+          { data: daily, error: dailyError },
+          { data: prune, error: pruneError },
+        ] = await Promise.all([
+          supabase.rpc("enode_rollup_hourly", { p_hours_back: hourlyHours }),
+          supabase.rpc("enode_rollup_daily", { p_days_back: dailyDays }),
+          supabase.rpc("enode_prune_telemetry", {
+            p_raw_days: rawDays,
+            p_5m_days: fiveMinDays,
+            p_hourly_days: hourlyRetainDays,
+          }),
+        ]);
         if (hourlyError || dailyError || pruneError) {
           return jsonResponse(
-            { error: hourlyError?.message ?? dailyError?.message ?? pruneError?.message ?? "Rollup job failed" },
+            {
+              error:
+                hourlyError?.message ??
+                dailyError?.message ??
+                pruneError?.message ??
+                "Rollup job failed",
+            },
             500,
           );
         }
@@ -118,17 +124,12 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: "Not found" }, 404);
   } catch (err) {
     console.error("[enode-api]", err);
-    return jsonResponse(
-      { error: err instanceof Error ? err.message : "Internal error" },
-      500,
-    );
+    return jsonResponse({ error: err instanceof Error ? err.message : "Internal error" }, 500);
   }
 });
 
 function normalizePath(pathname: string): string {
-  const stripped = pathname
-    .replace(/^\/functions\/v1\/enode-api/, "")
-    .replace(/^\/enode-api/, "");
+  const stripped = pathname.replace(/^\/functions\/v1\/enode-api/, "").replace(/^\/enode-api/, "");
   return stripped || "/";
 }
 
@@ -138,7 +139,8 @@ async function handleLink(req: Request, companyId: string): Promise<Response> {
     vendorType?: "inverter" | "charger" | "battery";
   };
 
-  const redirectUri = body.redirectUri ??
+  const redirectUri =
+    body.redirectUri ??
     Deno.env.get("ENODE_LINK_REDIRECT_URI") ??
     "esoenergymobile://link-device/callback";
 
@@ -169,10 +171,7 @@ async function handleLink(req: Request, companyId: string): Promise<Response> {
   });
 }
 
-async function handleListDevices(
-  companyId: string,
-  url: URL,
-): Promise<Response> {
+async function handleListDevices(companyId: string, url: URL): Promise<Response> {
   const forceSync = url.searchParams.get("sync") === "true";
   if (forceSync) {
     await syncCompanyDevices(companyId);
@@ -189,11 +188,7 @@ async function handleListDevices(
   return jsonResponse({ devices: data ?? [] });
 }
 
-async function handleGetDevice(
-  companyId: string,
-  deviceId: string,
-  url: URL,
-): Promise<Response> {
+async function handleGetDevice(companyId: string, deviceId: string, url: URL): Promise<Response> {
   const supabase = createServiceClient();
   const { data: row, error } = await supabase
     .from("enode_devices")
@@ -230,10 +225,7 @@ async function handleSyncAll(companyId: string): Promise<Response> {
   return jsonResponse({ synced: count });
 }
 
-async function handleSyncDevice(
-  companyId: string,
-  deviceId: string,
-): Promise<Response> {
+async function handleSyncDevice(companyId: string, deviceId: string): Promise<Response> {
   const supabase = createServiceClient();
   const { data: row } = await supabase
     .from("enode_devices")
@@ -247,11 +239,7 @@ async function handleSyncDevice(
   return jsonResponse({ ok: true });
 }
 
-async function handleTelemetry(
-  companyId: string,
-  deviceId: string,
-  url: URL,
-): Promise<Response> {
+async function handleTelemetry(companyId: string, deviceId: string, url: URL): Promise<Response> {
   const hours = Number(url.searchParams.get("hours") ?? "24");
   const since = new Date(Date.now() - hours * 3600_000).toISOString();
 
@@ -292,7 +280,9 @@ async function handleTelemetryLatest(companyId: string, url: URL): Promise<Respo
   const supabase = createServiceClient();
   const q = supabase
     .from("telemetry_latest_state")
-    .select("device_id,site_id,solar_output_kw,load_draw_kw,battery_soc_percent,inverter_status,grid_status,fault_code,warning_code,system_timestamp,updated_at")
+    .select(
+      "device_id,site_id,solar_output_kw,load_draw_kw,battery_soc_percent,inverter_status,grid_status,fault_code,warning_code,system_timestamp,updated_at",
+    )
     .eq("tenant_id", companyId)
     .order("updated_at", { ascending: false })
     .limit(500);
@@ -310,7 +300,9 @@ async function handleTelemetryLatest(companyId: string, url: URL): Promise<Respo
 
   const { data: fallback, error: fallbackError } = await supabase
     .from("enode_telemetry_latest")
-    .select("device_id,production_kw,charge_kw,battery_level_pct,connection_status,fault_state,last_seen_at,updated_at")
+    .select(
+      "device_id,production_kw,charge_kw,battery_level_pct,connection_status,fault_state,last_seen_at,updated_at",
+    )
     .eq("company_id", companyId)
     .order("updated_at", { ascending: false })
     .limit(500);
@@ -345,7 +337,11 @@ async function handleTelemetrySiteSummary(companyId: string, url: URL): Promise<
   return jsonResponse({ summary: data });
 }
 
-async function handleRegisterPushToken(req: Request, userId: string, companyId: string): Promise<Response> {
+async function handleRegisterPushToken(
+  req: Request,
+  userId: string,
+  companyId: string,
+): Promise<Response> {
   const body = (await req.json().catch(() => ({}))) as {
     expoPushToken?: string;
     platform?: string;
@@ -358,9 +354,10 @@ async function handleRegisterPushToken(req: Request, userId: string, companyId: 
   }
 
   const supabase = createServiceClient();
-  const platform = body.platform === "android" || body.platform === "ios" || body.platform === "web"
-    ? body.platform
-    : "web";
+  const platform =
+    body.platform === "android" || body.platform === "ios" || body.platform === "web"
+      ? body.platform
+      : "web";
   const { error } = await supabase.from("mobile_push_tokens").upsert(
     {
       user_id: userId,

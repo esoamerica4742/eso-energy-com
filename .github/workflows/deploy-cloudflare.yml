@@ -43,7 +43,7 @@ jobs:
           cache: "npm"
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --legacy-peer-deps
 
       - name: Quality gates
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.skip_gates != true }}

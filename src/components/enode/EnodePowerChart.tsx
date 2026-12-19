@@ -46,9 +46,7 @@ export function EnodePowerChart({ deviceId }: Props) {
 
   return (
     <div className="glass-card p-5">
-      <p className="text-[10px] tracking-[0.22em] uppercase text-zinc-500 mb-3">
-        Power flow · 24h
-      </p>
+      <p className="text-[10px] tracking-[0.22em] uppercase text-zinc-500 mb-3">Power flow · 24h</p>
       <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-20" aria-hidden>
         <polyline
           fill="none"

@@ -45,11 +45,7 @@ export function PowerNetworkRow({ siteCount }: Props) {
           meta={`${activeSolar} sites active`}
           zeroNote={solarKw === 0 ? "Night mode · Next solar window 06:14" : undefined}
         />
-        <StatCell
-          label="Inverter"
-          value={`${inverterEfficiency}%`}
-          meta="MPPT · Active"
-        />
+        <StatCell label="Inverter" value={`${inverterEfficiency}%`} meta="MPPT · Active" />
         <StatCell
           label="Grid Draw"
           value={`${gridKw.toFixed(1)} kW`}

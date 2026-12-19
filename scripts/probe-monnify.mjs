@@ -53,5 +53,7 @@ if (!sandboxBvn) {
   );
   console.log("Then: npm run probe:monnify:account && npm run secrets:monnify");
 } else {
-  console.log("\nSandbox BVN: set (run npm run probe:monnify:account to test virtual account creation)");
+  console.log(
+    "\nSandbox BVN: set (run npm run probe:monnify:account to test virtual account creation)",
+  );
 }

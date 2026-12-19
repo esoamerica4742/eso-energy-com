@@ -97,9 +97,7 @@ export function LandingAuthActions({ variant = "hero" }: Props) {
               : "inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-300 transition hover:border-zinc-500 hover:text-white"
           }
           style={
-            isMarketing
-              ? { borderColor: "rgba(0, 229, 192, 0.4)", color: "#00E5C0" }
-              : undefined
+            isMarketing ? { borderColor: "rgba(0, 229, 192, 0.4)", color: "#00E5C0" } : undefined
           }
         >
           <LogIn className={isMarketing ? "h-4 w-4" : "h-3.5 w-3.5"} aria-hidden />

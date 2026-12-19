@@ -67,9 +67,7 @@ function warn(msg, detail) {
 async function enodeOAuthToken() {
   const env = ENODE_ENV ?? "sandbox";
   const oauthBase =
-    env === "production"
-      ? "https://oauth.production.enode.io"
-      : "https://oauth.sandbox.enode.io";
+    env === "production" ? "https://oauth.production.enode.io" : "https://oauth.sandbox.enode.io";
   const body = new URLSearchParams({ grant_type: "client_credentials" });
   const res = await fetch(`${oauthBase}/oauth2/token`, {
     method: "POST",
@@ -163,7 +161,9 @@ try {
   if (signErr || !session.session?.access_token) {
     fail("Sign-in failed", signErr?.message ?? "no access_token");
     if (!signInKey?.startsWith("eyJ")) {
-      warn("Edge + mobile auth need JWT anon key (eyJ…) — sb_publishable_* breaks password sign-in");
+      warn(
+        "Edge + mobile auth need JWT anon key (eyJ…) — sb_publishable_* breaks password sign-in",
+      );
     }
     throw new Error("jwt_unavailable");
   }
@@ -184,7 +184,9 @@ try {
       pass(`${p.name} → ${status}`);
       if (p.path === "/devices" && Array.isArray(json.devices) && json.devices.length) {
         deviceId = json.devices[0].id;
-        pass(`  devices: ${json.devices.length} (first: ${json.devices[0].display_name ?? json.devices[0].enode_device_id})`);
+        pass(
+          `  devices: ${json.devices.length} (first: ${json.devices[0].display_name ?? json.devices[0].enode_device_id})`,
+        );
       }
       if (p.path === "/connection" && json.link_status) {
         pass(`  link_status: ${json.link_status}`);
@@ -201,10 +203,9 @@ try {
     .limit(1)
     .maybeSingle();
   if (siteRow?.id) {
-    const { status, json } = await callEdge(
-      `/telemetry/site-summary?siteId=${siteRow.id}`,
-      { token: jwt },
-    );
+    const { status, json } = await callEdge(`/telemetry/site-summary?siteId=${siteRow.id}`, {
+      token: jwt,
+    });
     if (status >= 200 && status < 300) {
       pass(`GET /telemetry/site-summary → ${status}`);
     } else {
@@ -249,10 +250,9 @@ try {
       fail(`GET /devices/:id → ${devStatus}`, JSON.stringify(devJson).slice(0, 180));
     }
 
-    const { status: telStatus, json: telJson } = await callEdge(
-      `/telemetry/${deviceId}?limit=5`,
-      { token: jwt },
-    );
+    const { status: telStatus, json: telJson } = await callEdge(`/telemetry/${deviceId}?limit=5`, {
+      token: jwt,
+    });
     if (telStatus >= 200 && telStatus < 300) {
       const count = Array.isArray(telJson.points)
         ? telJson.points.length

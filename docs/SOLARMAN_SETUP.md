@@ -64,16 +64,16 @@ Also reachable from **Connect device → Connect Solarman instead**.
 
 ## 6. API surface (BFF)
 
-| Method | Path | Auth | Purpose |
-|--------|------|------|---------|
-| GET | `/connection` | JWT | Link status + linked plant counts |
-| POST | `/connect` | JWT | C-end login + initial station cache |
-| POST | `/connect/org` | JWT | Business token with `orgId` |
-| GET | `/orgs` | JWT | List business orgs |
-| GET | `/stations` | JWT | List/cache plants |
-| POST | `/stations/link` | JWT | Map plant → ESO `siteId` + sync devices |
-| POST | `/sync` | JWT | Re-sync linked plants |
-| POST | `/disconnect` | JWT | Remove Solarman link |
+| Method | Path             | Auth | Purpose                                 |
+| ------ | ---------------- | ---- | --------------------------------------- |
+| GET    | `/connection`    | JWT  | Link status + linked plant counts       |
+| POST   | `/connect`       | JWT  | C-end login + initial station cache     |
+| POST   | `/connect/org`   | JWT  | Business token with `orgId`             |
+| GET    | `/orgs`          | JWT  | List business orgs                      |
+| GET    | `/stations`      | JWT  | List/cache plants                       |
+| POST   | `/stations/link` | JWT  | Map plant → ESO `siteId` + sync devices |
+| POST   | `/sync`          | JWT  | Re-sync linked plants                   |
+| POST   | `/disconnect`    | JWT  | Remove Solarman link                    |
 
 ## 7. Mobile env (optional)
 
@@ -112,9 +112,9 @@ Backend truth refreshes every **5 minutes**. The mobile app keeps the dashboard 
 
 ## 10. Troubleshooting
 
-| Issue | Fix |
-|-------|-----|
-| `Missing SOLARMAN_APP_ID` | Set Supabase secrets and redeploy |
-| No plants listed | Confirm account has authorized plants in Solarman portal |
-| Business login loops org step | Select correct org; password re-sent for business token |
-| Dashboard empty after link | Pull to refresh; verify plant linked to active site |
+| Issue                         | Fix                                                      |
+| ----------------------------- | -------------------------------------------------------- |
+| `Missing SOLARMAN_APP_ID`     | Set Supabase secrets and redeploy                        |
+| No plants listed              | Confirm account has authorized plants in Solarman portal |
+| Business login loops org step | Select correct org; password re-sent for business token  |
+| Dashboard empty after link    | Pull to refresh; verify plant linked to active site      |

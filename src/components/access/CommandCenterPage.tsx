@@ -61,7 +61,10 @@ export function CommandCenterPage() {
   return (
     <div className="deck-canvas min-h-screen px-5 py-10">
       <div className="mx-auto w-full max-w-lg">
-        <Link to="/" className="mb-8 inline-flex items-center gap-2 text-[11px] font-mono text-white/40 hover:text-white/70">
+        <Link
+          to="/"
+          className="mb-8 inline-flex items-center gap-2 text-[11px] font-mono text-white/40 hover:text-white/70"
+        >
           ← Back to website
         </Link>
 
@@ -74,8 +77,7 @@ export function CommandCenterPage() {
             className="mt-3 text-[clamp(2rem,6vw,2.75rem)] leading-tight tracking-tight text-white"
             style={{ fontFamily: '"Inter", ui-sans-serif, system-ui, sans-serif' }}
           >
-            Choose your{" "}
-            <span className="italic text-[#00E5C0]">command center</span>
+            Choose your <span className="italic text-[#00E5C0]">command center</span>
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-white/55">
             Pick the ESO module you want, then sign in or request access. Each product runs
@@ -94,7 +96,9 @@ export function CommandCenterPage() {
               >
                 <div
                   className="pointer-events-none absolute inset-x-0 top-0 h-px"
-                  style={{ background: `linear-gradient(90deg, transparent, ${module.accent}88, transparent)` }}
+                  style={{
+                    background: `linear-gradient(90deg, transparent, ${module.accent}88, transparent)`,
+                  }}
                 />
                 <div className="flex items-start gap-4">
                   <div
@@ -105,7 +109,9 @@ export function CommandCenterPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <h2 className="text-lg font-semibold text-white">{module.title}</h2>
-                    <p className="mt-1 text-sm leading-relaxed text-white/55">{module.description}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-white/55">
+                      {module.description}
+                    </p>
                     {module.id === "esopay" ? (
                       <p className="mt-2 text-[11px] text-white/40">
                         Full wallet experience on mobile · web sign-in syncs your account
@@ -113,7 +119,10 @@ export function CommandCenterPage() {
                     ) : null}
                     <ModuleActions product={module.id} accent={module.accent} />
                   </div>
-                  <ChevronRight className="mt-1 hidden h-5 w-5 shrink-0 text-white/25 sm:block" aria-hidden />
+                  <ChevronRight
+                    className="mt-1 hidden h-5 w-5 shrink-0 text-white/25 sm:block"
+                    aria-hidden
+                  />
                 </div>
               </article>
             );
@@ -121,7 +130,8 @@ export function CommandCenterPage() {
         </div>
 
         <p className="mt-8 text-center text-[11px] text-white/40">
-          Use your organization email · Monitoring uses password auth · Eso Pay uses the same identity
+          Use your organization email · Monitoring uses password auth · Eso Pay uses the same
+          identity
         </p>
       </div>
     </div>

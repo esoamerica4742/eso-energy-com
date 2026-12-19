@@ -56,11 +56,9 @@ export const APIRoute = createAPIFileRoute("/api/auth/totp/setup")({
 async function resolveUserId(request: Request): Promise<string | null> {
   const { createClient } = await import("@supabase/supabase-js");
   const token = request.headers.get("authorization")!.replace("Bearer ", "");
-  const supabase = createClient(
-    process.env.SUPABASE_URL!,
-    process.env.SUPABASE_PUBLISHABLE_KEY!,
-    { global: { headers: { Authorization: `Bearer ${token}` } } },
-  );
+  const supabase = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
   const { data, error } = await supabase.auth.getUser(token);
   return error || !data.user ? null : data.user.id;
 }

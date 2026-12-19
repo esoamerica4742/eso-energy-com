@@ -1,9 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { createAPIFileRoute } from "@tanstack/react-start/api";
-import {
-  ingestTelemetryWebhook,
-  verifyTelemetrySignature,
-} from "@/lib/telemetry/ingest";
+import { ingestTelemetryWebhook, verifyTelemetrySignature } from "@/lib/telemetry/ingest";
 import type { TelemetryWebhookPayload } from "@/lib/telemetry/types";
 import { logEvent, traceAsync } from "@/lib/observability/trace";
 

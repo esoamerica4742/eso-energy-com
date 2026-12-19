@@ -4,9 +4,9 @@ ESO Energy Command Deck uses **AES-256-GCM** (Web Crypto) with keys stored in **
 
 ## Keys
 
-| Secret name | Purpose |
-|-------------|---------|
-| `ENCRYPTION_MASTER_KEY` | Primary key (version 1) |
+| Secret name                | Purpose                     |
+| -------------------------- | --------------------------- |
+| `ENCRYPTION_MASTER_KEY`    | Primary key (version 1)     |
 | `ENCRYPTION_MASTER_KEY_V2` | Rotation target (version 2) |
 
 Each key: `openssl rand -hex 32` → 64 hex characters.

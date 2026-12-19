@@ -1,8 +1,5 @@
 import { createAPIFileRoute } from "@tanstack/react-start/api";
-import {
-  verifyWebhookSignature,
-  type EnodeWebhookEvent,
-} from "@/lib/enode-server/enode";
+import { verifyWebhookSignature, type EnodeWebhookEvent } from "@/lib/enode-server/enode";
 import { enqueueWebhookEvent, processWebhookQueueBatch } from "@/lib/enode-server/sync";
 import { ensureEnodeEnv } from "@/lib/enode-server/env";
 
@@ -11,8 +8,7 @@ export const APIRoute = createAPIFileRoute("/api/webhooks/enode")({
   POST: async ({ request }) => {
     ensureEnodeEnv();
     const rawBody = await request.text();
-    const deliveryId =
-      request.headers.get("x-enode-delivery") ?? crypto.randomUUID();
+    const deliveryId = request.headers.get("x-enode-delivery") ?? crypto.randomUUID();
     const signature = request.headers.get("x-enode-signature");
 
     if (!verifyWebhookSignature(rawBody, signature)) {
@@ -37,10 +33,7 @@ export const APIRoute = createAPIFileRoute("/api/webhooks/enode")({
         void processWebhookQueueBatch(50, 6);
       }
 
-      return Response.json(
-        { received: true, count: events.length, queued: true },
-        { status: 202 },
-      );
+      return Response.json({ received: true, count: events.length, queued: true }, { status: 202 });
     } catch (err) {
       return Response.json(
         { error: err instanceof Error ? err.message : "Processing failed" },

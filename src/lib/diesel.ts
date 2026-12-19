@@ -13,9 +13,7 @@ export async function fetchDieselWeek(): Promise<DieselDay[]> {
   since.setDate(since.getDate() - 6);
   since.setHours(0, 0, 0, 0);
 
-  const { data: branches, error: bErr } = await supabase
-    .from("branches")
-    .select("id");
+  const { data: branches, error: bErr } = await supabase.from("branches").select("id");
   if (bErr) throw bErr;
   const ids = (branches ?? []).map((b: { id: string }) => b.id);
   if (ids.length === 0) return [];

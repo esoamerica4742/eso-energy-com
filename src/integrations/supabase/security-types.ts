@@ -15,9 +15,4 @@ export type UserSecuritySettings = {
   updated_at: string;
 };
 
-export type UserRole =
-  | "SUPER_ADMIN"
-  | "ORG_ADMIN"
-  | "SITE_MANAGER"
-  | "ANALYST"
-  | "VIEWER";
+export type UserRole = "SUPER_ADMIN" | "ORG_ADMIN" | "SITE_MANAGER" | "ANALYST" | "VIEWER";

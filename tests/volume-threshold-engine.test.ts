@@ -69,12 +69,14 @@ describe("buildVolumeMeterProjection", () => {
     const lastPurchaseAt = new Date(Date.now() - 19.5 * 86_400_000).toISOString();
     const projection = buildVolumeMeterProjection(
       { daily_spend_kobo: null, learned_daily_spend_kobo: null, user_daily_kwh: 5 },
-      [{
-        amount_kobo: 6_500_00,
-        completed_at: lastPurchaseAt,
-        created_at: lastPurchaseAt,
-        token_or_receipt: "100 kWh",
-      }],
+      [
+        {
+          amount_kobo: 6_500_00,
+          completed_at: lastPurchaseAt,
+          created_at: lastPurchaseAt,
+          token_or_receipt: "100 kWh",
+        },
+      ],
       lastPurchaseAt,
       6_500_00,
     );

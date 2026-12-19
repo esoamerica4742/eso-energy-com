@@ -19,22 +19,12 @@ export const LEGACY_DEFAULT_DAILY_SPEND_KOBO = 50_000;
 /** Typical days of credit assumed for a first-time top-up estimate. */
 export const SINGLE_PURCHASE_ASSUMED_DAYS = 21;
 
-export type PowerShieldAlertLevel =
-  | "safe"
-  | "warn_10"
-  | "critical"
-  | "expired"
-  | "unknown";
+export type PowerShieldAlertLevel = "safe" | "warn_10" | "critical" | "expired" | "unknown";
 
 /** Active notification tiers (capacity-based). */
 export type PowerShieldAlertTier = "warn_10" | "critical";
 
-export type PowerShieldAlertState =
-  | "safe"
-  | "warn_10"
-  | "critical"
-  | "expired"
-  | "unknown";
+export type PowerShieldAlertState = "safe" | "warn_10" | "critical" | "expired" | "unknown";
 
 export type BurnConfidence = "high" | "medium" | "low";
 export type DailySpendSource = "user" | "learned" | "estimated_single" | "inferred_default";
@@ -180,9 +170,10 @@ export function hoursRemainingFromCapacity(
   return (remainingKobo / dailySpendKobo) * 24;
 }
 
-export function classifyCapacityAlertLevel(
-  capacityPct: number | null,
-): { level: PowerShieldAlertLevel; alertState: PowerShieldAlertState } {
+export function classifyCapacityAlertLevel(capacityPct: number | null): {
+  level: PowerShieldAlertLevel;
+  alertState: PowerShieldAlertState;
+} {
   if (capacityPct == null || Number.isNaN(capacityPct)) {
     return { level: "unknown", alertState: "unknown" };
   }
@@ -206,9 +197,7 @@ export function alertAlreadySentForTier(
   tier: PowerShieldAlertTier,
   lastPurchaseAt: string | null,
 ): boolean {
-  const sentAt = tier === "warn_10"
-    ? meter.last_alert_warn_10_at
-    : meter.last_alert_critical_5_at;
+  const sentAt = tier === "warn_10" ? meter.last_alert_warn_10_at : meter.last_alert_critical_5_at;
 
   if (!sentAt || !lastPurchaseAt) return false;
   return new Date(sentAt).getTime() >= new Date(lastPurchaseAt).getTime();

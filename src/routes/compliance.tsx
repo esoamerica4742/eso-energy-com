@@ -47,10 +47,10 @@ function CompliancePage() {
       updated="June 2, 2026"
     >
       <p className="text-white/75">
-        ESO Energy operates at the intersection of fintech and energy
-        infrastructure. We hold ourselves to bank-grade controls because the
-        capital, the meters, and the data we touch demand nothing less. This
-        page is a public, plain-language summary of our regulatory posture.
+        ESO Energy operates at the intersection of fintech and energy infrastructure. We hold
+        ourselves to bank-grade controls because the capital, the meters, and the data we touch
+        demand nothing less. This page is a public, plain-language summary of our regulatory
+        posture.
       </p>
 
       <div className="grid sm:grid-cols-2 gap-4 pt-2">
@@ -84,37 +84,44 @@ function CompliancePage() {
 
       <LegalSection heading="Audited Payment Processing">
         <p>
-          Every transaction passes through three independent reconciliation
-          checkpoints: (1) the payment switch, (2) the DISCO vending API, and
-          (3) our internal settlement ledger. Daily exception reports are
-          reviewed by our finance team, and weekly reports are escalated to
+          Every transaction passes through three independent reconciliation checkpoints: (1) the
+          payment switch, (2) the DISCO vending API, and (3) our internal settlement ledger. Daily
+          exception reports are reviewed by our finance team, and weekly reports are escalated to
           executive oversight.
         </p>
       </LegalSection>
 
       <LegalSection heading="Anti-Money-Laundering (AML)">
         <p>
-          We screen all wallet activity against CBN AML/CFT thresholds and
-          PEP/sanctions lists in real time. Suspicious-transaction reports
-          (STRs) are filed with the Nigerian Financial Intelligence Unit
-          (NFIU) where required.
+          We screen all wallet activity against CBN AML/CFT thresholds and PEP/sanctions lists in
+          real time. Suspicious-transaction reports (STRs) are filed with the Nigerian Financial
+          Intelligence Unit (NFIU) where required.
         </p>
       </LegalSection>
 
       <LegalSection heading="Customer Funds">
         <p>
-          Customer wallet balances are held in segregated client accounts
-          with our partner financial institutions. ESO does not co-mingle
-          customer funds with operating capital.
+          Customer wallet balances are held in segregated client accounts with our partner financial
+          institutions. ESO does not co-mingle customer funds with operating capital.
         </p>
       </LegalSection>
 
       <LegalSection heading="Open Disclosures">
         <ul className="list-disc pl-6 space-y-2">
-          <li><strong>Registered Office:</strong> 6 Uche Step by Step Street, off St. Christopher Road, Oyolu 33, Onitsha, Anambra, Nigeria.</li>
-          <li><strong>Support Line:</strong> +234 806 867 0809</li>
-          <li><strong>Email:</strong> info@eso-energy.com</li>
-          <li><strong>Complaints &amp; Whistle-blowing:</strong> info@eso-energy.com (marked "Compliance — Confidential")</li>
+          <li>
+            <strong>Registered Office:</strong> 6 Uche Step by Step Street, off St. Christopher
+            Road, Oyolu 33, Onitsha, Anambra, Nigeria.
+          </li>
+          <li>
+            <strong>Support Line:</strong> +234 806 867 0809
+          </li>
+          <li>
+            <strong>Email:</strong> info@eso-energy.com
+          </li>
+          <li>
+            <strong>Complaints &amp; Whistle-blowing:</strong> info@eso-energy.com (marked
+            "Compliance — Confidential")
+          </li>
         </ul>
       </LegalSection>
     </LegalLayout>

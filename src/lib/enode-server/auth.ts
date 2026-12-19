@@ -23,8 +23,7 @@ export async function resolveAuthContext(
 
   const token = authHeader.slice(7);
   const url = process.env.SUPABASE_URL;
-  const anonKey =
-    process.env.SUPABASE_ANON_KEY ?? process.env.SUPABASE_PUBLISHABLE_KEY;
+  const anonKey = process.env.SUPABASE_ANON_KEY ?? process.env.SUPABASE_PUBLISHABLE_KEY;
   const serviceRole = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !anonKey) return null;
 

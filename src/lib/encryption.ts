@@ -34,8 +34,7 @@ function bytesToBase64Url(bytes: Uint8Array): string {
 
 function base64UrlToBytes(encoded: string): Uint8Array {
   const padded =
-    encoded.replace(/-/g, "+").replace(/_/g, "/") +
-    "=".repeat((4 - (encoded.length % 4)) % 4);
+    encoded.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (encoded.length % 4)) % 4);
   const binary = atob(padded);
   const out = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) out[i] = binary.charCodeAt(i);
@@ -98,11 +97,7 @@ export async function encryptField(
     cryptoKey,
     encoded.buffer as ArrayBuffer,
   );
-  const packed = concat(
-    new Uint8Array([BLOB_VERSION]),
-    iv,
-    new Uint8Array(cipherBuf),
-  );
+  const packed = concat(new Uint8Array([BLOB_VERSION]), iv, new Uint8Array(cipherBuf));
   return { ciphertext: bytesToBase64Url(packed), keyVersion };
 }
 

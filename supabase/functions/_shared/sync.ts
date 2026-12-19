@@ -34,11 +34,7 @@ type QueueRow = {
   attempts: number;
 };
 
-function inverterRow(
-  companyId: string,
-  enodeUserId: string,
-  inv: EnodeInverter,
-): DeviceRow {
+function inverterRow(companyId: string, enodeUserId: string, inv: EnodeInverter): DeviceRow {
   const rate = inv.productionState?.productionRate ?? null;
   return {
     company_id: companyId,
@@ -58,11 +54,7 @@ function inverterRow(
   };
 }
 
-function chargerRow(
-  companyId: string,
-  enodeUserId: string,
-  ch: EnodeCharger,
-): DeviceRow {
+function chargerRow(companyId: string, enodeUserId: string, ch: EnodeCharger): DeviceRow {
   const rate = ch.chargeState?.chargeRate ?? null;
   return {
     company_id: companyId,
@@ -75,9 +67,8 @@ function chargerRow(
     connection_status: ch.isReachable ? "connected" : "offline",
     production_rate_kw: null,
     charge_rate_kw: rate,
-    battery_level_pct: ch.chargeState?.batteryLevel != null
-      ? Math.round(ch.chargeState.batteryLevel)
-      : null,
+    battery_level_pct:
+      ch.chargeState?.batteryLevel != null ? Math.round(ch.chargeState.batteryLevel) : null,
     grid_power_kw: rate,
     raw_state: ch as unknown as Record<string, unknown>,
     last_seen_at: ch.lastSeen ?? null,
@@ -157,18 +148,16 @@ export async function syncCompanyDevices(companyId: string): Promise<number> {
   }
 
   const supabase = createServiceClient();
-  await supabase
-    .from("enode_connections")
-    .upsert(
-      {
-        company_id: companyId,
-        enode_user_id: enodeUserId,
-        link_status: count > 0 ? "linked" : "pending",
-        linked_at: count > 0 ? new Date().toISOString() : null,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "company_id" },
-    );
+  await supabase.from("enode_connections").upsert(
+    {
+      company_id: companyId,
+      enode_user_id: enodeUserId,
+      link_status: count > 0 ? "linked" : "pending",
+      linked_at: count > 0 ? new Date().toISOString() : null,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "company_id" },
+  );
 
   return count;
 }
@@ -215,10 +204,7 @@ export async function handleWebhookEvent(
   if (!companyId) return;
 
   const eventName = event.event;
-  if (
-    eventName === "user:device:updated" ||
-    eventName === "user:device:discovered"
-  ) {
+  if (eventName === "user:device:updated" || eventName === "user:device:discovered") {
     const deviceId = event.device?.id;
     if (!deviceId) {
       await syncCompanyDevices(companyId);
@@ -274,7 +260,11 @@ export async function processWebhookQueueBatch(
           await handleWebhookEvent(row.delivery_id, row.payload);
           await supabase
             .from("enode_webhook_queue")
-            .update({ status: "processed", processed_at: new Date().toISOString(), last_error: null })
+            .update({
+              status: "processed",
+              processed_at: new Date().toISOString(),
+              last_error: null,
+            })
             .eq("id", row.id);
           processed++;
         } catch (err) {

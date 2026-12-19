@@ -4,12 +4,12 @@ Apply this after reviewing `supabase/migrations/20261219120000_esopay_fintech_ha
 
 ## New / required secrets
 
-| Secret | Purpose |
-| --- | --- |
-| `MONNIFY_SECRET_KEY` | HMAC-SHA512 webhook verification |
-| `ESO_PAY_PIN_PEPPER` | Server pepper for salted transaction PIN hashes |
-| `ESO_PAY_CRON_SECRET` | Cron auth for fulfillment, Power Shield, and reconciliation |
-| `MONNIFY_API_KEY`, `MONNIFY_CONTRACT_CODE`, `MONNIFY_ENV` | Existing Monnify credentials |
+| Secret                                                    | Purpose                                                     |
+| --------------------------------------------------------- | ----------------------------------------------------------- |
+| `MONNIFY_SECRET_KEY`                                      | HMAC-SHA512 webhook verification                            |
+| `ESO_PAY_PIN_PEPPER`                                      | Server pepper for salted transaction PIN hashes             |
+| `ESO_PAY_CRON_SECRET`                                     | Cron auth for fulfillment, Power Shield, and reconciliation |
+| `MONNIFY_API_KEY`, `MONNIFY_CONTRACT_CODE`, `MONNIFY_ENV` | Existing Monnify credentials                                |
 
 `ESO_PAY_PIN_SALT` is accepted as a fallback alias for the pepper.
 

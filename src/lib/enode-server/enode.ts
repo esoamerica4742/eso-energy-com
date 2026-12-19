@@ -13,8 +13,8 @@ export type EnodeEnvironment = "sandbox" | "production";
 export function isEnodeConfigured(): boolean {
   return Boolean(
     process.env.ENODE_CLIENT_ID &&
-      process.env.ENODE_CLIENT_SECRET &&
-      process.env.ENODE_WEBHOOK_SECRET,
+    process.env.ENODE_CLIENT_SECRET &&
+    process.env.ENODE_WEBHOOK_SECRET,
   );
 }
 
@@ -39,9 +39,7 @@ export function getEnodeConfig() {
     apiBase: isProd
       ? "https://enode-api.production.enode.io"
       : "https://enode-api.sandbox.enode.io",
-    oauthBase: isProd
-      ? "https://oauth.production.enode.io"
-      : "https://oauth.sandbox.enode.io",
+    oauthBase: isProd ? "https://oauth.production.enode.io" : "https://oauth.sandbox.enode.io",
   };
 }
 
@@ -190,14 +188,10 @@ export async function listInverters(enodeUserId: string): Promise<EnodeInverter[
   return page.data ?? [];
 }
 
-export async function getInverter(
-  enodeUserId: string,
-  inverterId: string,
-): Promise<EnodeInverter> {
-  return enodeFetch<EnodeInverter>(
-    `/users/${enodeUserId}/inverters/${inverterId}`,
-    { enodeUserId },
-  );
+export async function getInverter(enodeUserId: string, inverterId: string): Promise<EnodeInverter> {
+  return enodeFetch<EnodeInverter>(`/users/${enodeUserId}/inverters/${inverterId}`, {
+    enodeUserId,
+  });
 }
 
 export async function listChargers(enodeUserId: string): Promise<EnodeCharger[]> {
@@ -208,25 +202,19 @@ export async function listChargers(enodeUserId: string): Promise<EnodeCharger[]>
   return page.data ?? [];
 }
 
-export async function getCharger(
-  enodeUserId: string,
-  chargerId: string,
-): Promise<EnodeCharger> {
-  return enodeFetch<EnodeCharger>(
-    `/users/${enodeUserId}/chargers/${chargerId}`,
-    { enodeUserId },
-  );
+export async function getCharger(enodeUserId: string, chargerId: string): Promise<EnodeCharger> {
+  return enodeFetch<EnodeCharger>(`/users/${enodeUserId}/chargers/${chargerId}`, { enodeUserId });
 }
 
-export function verifyWebhookSignature(
-  rawBody: string,
-  signatureHeader: string | null,
-): boolean {
+export function verifyWebhookSignature(rawBody: string, signatureHeader: string | null): boolean {
   if (!signatureHeader || !process.env.ENODE_WEBHOOK_SECRET) return false;
   const expected = createHmac("sha256", process.env.ENODE_WEBHOOK_SECRET)
     .update(rawBody)
     .digest("hex");
-  const received = signatureHeader.replace(/^sha256=/i, "").trim().toLowerCase();
+  const received = signatureHeader
+    .replace(/^sha256=/i, "")
+    .trim()
+    .toLowerCase();
   if (received.length !== expected.length) return false;
   try {
     return timingSafeEqual(Buffer.from(received), Buffer.from(expected));

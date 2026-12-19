@@ -107,7 +107,9 @@ export function DashboardSidebar({ collapsed, onToggle }: Props) {
         aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         className="absolute -right-3 top-20 h-6 w-6 rounded-full border border-white/10 bg-[#1a1a18] flex items-center justify-center text-zinc-400 hover:text-[#D4AF37] hover:border-[#D4AF37]/40 transition-colors shadow-lg"
       >
-        <ChevronLeft className={`h-3.5 w-3.5 transition-transform ${collapsed ? "rotate-180" : ""}`} />
+        <ChevronLeft
+          className={`h-3.5 w-3.5 transition-transform ${collapsed ? "rotate-180" : ""}`}
+        />
       </button>
     </aside>
   );

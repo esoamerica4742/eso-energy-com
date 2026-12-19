@@ -1,10 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
-import {
-  motion,
-  useInView,
-  type Variants,
-} from "framer-motion";
+import { motion, useInView, type Variants } from "framer-motion";
 import { Clock, TrendingUp, Zap } from "lucide-react";
 import { LandingAuthActions } from "@/components/landing/LandingAuthActions";
 
@@ -106,9 +102,33 @@ const STEPS = [
 ];
 
 const STATS = [
-  { value: 1.2, suffix: " GWh", decimals: 1, label: "Total Generated", accent: TOKENS.teal, Icon: Zap, ghost: "01" },
-  { value: 99.4, suffix: "%", decimals: 1, label: "Platform Uptime", accent: TOKENS.amber, Icon: TrendingUp, ghost: "02" },
-  { value: 48, suffix: "hrs", decimals: 0, label: "Average Setup Time", accent: TOKENS.teal, Icon: Clock, ghost: "03" },
+  {
+    value: 1.2,
+    suffix: " GWh",
+    decimals: 1,
+    label: "Total Generated",
+    accent: TOKENS.teal,
+    Icon: Zap,
+    ghost: "01",
+  },
+  {
+    value: 99.4,
+    suffix: "%",
+    decimals: 1,
+    label: "Platform Uptime",
+    accent: TOKENS.amber,
+    Icon: TrendingUp,
+    ghost: "02",
+  },
+  {
+    value: 48,
+    suffix: "hrs",
+    decimals: 0,
+    label: "Average Setup Time",
+    accent: TOKENS.teal,
+    Icon: Clock,
+    ghost: "03",
+  },
 ];
 
 function GrainOverlay() {
@@ -176,7 +196,10 @@ export default function SovereignLandingPage() {
         }`}
       >
         <Link to="/welcome" className="flex min-h-12 items-center gap-2.5">
-          <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: TOKENS.teal }} />
+          <span
+            className="h-2 w-2 shrink-0 rounded-full"
+            style={{ backgroundColor: TOKENS.teal }}
+          />
           <span
             className="text-lg tracking-tight text-white md:text-xl"
             style={{ fontFamily: '"Inter", ui-sans-serif, system-ui, sans-serif' }}
@@ -220,7 +243,10 @@ export default function SovereignLandingPage() {
                     className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-75"
                     style={{ backgroundColor: TOKENS.teal }}
                   />
-                  <span className="relative inline-flex h-2 w-2 rounded-full" style={{ backgroundColor: TOKENS.teal }} />
+                  <span
+                    className="relative inline-flex h-2 w-2 rounded-full"
+                    style={{ backgroundColor: TOKENS.teal }}
+                  />
                 </span>
                 The sovereign infrastructure
               </span>
@@ -253,8 +279,8 @@ export default function SovereignLandingPage() {
               className="mb-10 max-w-xl text-lg leading-relaxed md:text-[18px]"
               style={{ color: TOKENS.muted }}
             >
-              Orchestrate solar, grid, and fuel assets in one place — built for African enterprises that
-              can&apos;t afford downtime.
+              Orchestrate solar, grid, and fuel assets in one place — built for African enterprises
+              that can&apos;t afford downtime.
             </motion.p>
 
             <motion.div variants={fadeUp} className="flex flex-col items-start gap-4">
@@ -309,7 +335,11 @@ export default function SovereignLandingPage() {
                 <span
                   key={`${name}-${i}`}
                   className="whitespace-nowrap rounded-full border px-5 py-2.5 text-sm font-medium"
-                  style={{ borderColor: TOKENS.glassBorder, backgroundColor: TOKENS.glass, color: TOKENS.muted }}
+                  style={{
+                    borderColor: TOKENS.glassBorder,
+                    backgroundColor: TOKENS.glass,
+                    color: TOKENS.muted,
+                  }}
                 >
                   {name}
                 </span>
@@ -348,7 +378,11 @@ export default function SovereignLandingPage() {
           >
             Infrastructure you can measure
           </motion.h2>
-          <motion.p variants={fadeUp} className="mb-12 max-w-lg text-base" style={{ color: TOKENS.muted }}>
+          <motion.p
+            variants={fadeUp}
+            className="mb-12 max-w-lg text-base"
+            style={{ color: TOKENS.muted }}
+          >
             Live telemetry and ledger data from day one.
           </motion.p>
 
@@ -409,7 +443,11 @@ export default function SovereignLandingPage() {
           >
             Set up in days, not months
           </motion.h2>
-          <motion.p variants={fadeUp} className="mb-12 max-w-xl text-base" style={{ color: TOKENS.muted }}>
+          <motion.p
+            variants={fadeUp}
+            className="mb-12 max-w-xl text-base"
+            style={{ color: TOKENS.muted }}
+          >
             Connect assets, let Eso orchestrate, and see savings on your next bill cycle.
           </motion.p>
 
@@ -423,7 +461,10 @@ export default function SovereignLandingPage() {
               >
                 <span
                   className="pointer-events-none absolute -right-1 -top-3 select-none text-[5.5rem] leading-none opacity-[0.06]"
-                  style={{ fontFamily: '"Inter", ui-sans-serif, system-ui, sans-serif', color: "#fff" }}
+                  style={{
+                    fontFamily: '"Inter", ui-sans-serif, system-ui, sans-serif',
+                    color: "#fff",
+                  }}
                   aria-hidden
                 >
                   {step.n}

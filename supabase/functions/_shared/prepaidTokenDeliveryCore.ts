@@ -39,9 +39,7 @@ export function buildPrepaidTokenSmsBody(input: PrepaidTokenDeliveryInput): stri
   const formatted = formatPrepaidTokenDisplay(input.token);
   const amount = formatNairaWhole(input.amountKobo);
   const meterName = input.meterName.trim() || input.accountNumber || "your meter";
-  return (
-    `Eso Pay: Your prepaid power token for ${meterName} is: ${formatted}. Amount: ₦${amount}. Thank you for using Power Shield!`
-  );
+  return `Eso Pay: Your prepaid power token for ${meterName} is: ${formatted}. Amount: ₦${amount}. Thank you for using Power Shield!`;
 }
 
 export function buildPrepaidTokenPushBody(token: string): string {

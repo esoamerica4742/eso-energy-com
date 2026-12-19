@@ -10,7 +10,11 @@ import {
   solarmanUserIdForCompany,
   tokenExpiresAt,
 } from "../_shared/solarman.ts";
-import { linkSolarmanStation, syncAllLinkedSolarmanCompanies, syncSolarmanCompany } from "../_shared/solarmanSync.ts";
+import {
+  linkSolarmanStation,
+  syncAllLinkedSolarmanCompanies,
+  syncSolarmanCompany,
+} from "../_shared/solarmanSync.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return optionsResponse();
@@ -32,10 +36,7 @@ Deno.serve(async (req) => {
       }
       return jsonResponse({ error: "Unknown job" }, 404);
     } catch (err) {
-      return jsonResponse(
-        { error: err instanceof Error ? err.message : "Job failed" },
-        500,
-      );
+      return jsonResponse({ error: err instanceof Error ? err.message : "Job failed" }, 500);
     }
   }
 
@@ -71,10 +72,7 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: "Not found" }, 404);
   } catch (err) {
     console.error("[solarman-api]", err);
-    return jsonResponse(
-      { error: err instanceof Error ? err.message : "Internal error" },
-      500,
-    );
+    return jsonResponse({ error: err instanceof Error ? err.message : "Internal error" }, 500);
   }
 });
 

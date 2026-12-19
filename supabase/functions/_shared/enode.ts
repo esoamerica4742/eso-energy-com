@@ -33,9 +33,7 @@ export function getEnodeConfig(): {
     apiBase: isProd
       ? "https://enode-api.production.enode.io"
       : "https://enode-api.sandbox.enode.io",
-    oauthBase: isProd
-      ? "https://oauth.production.enode.io"
-      : "https://oauth.sandbox.enode.io",
+    oauthBase: isProd ? "https://oauth.production.enode.io" : "https://oauth.sandbox.enode.io",
   };
 }
 
@@ -220,14 +218,10 @@ export async function listInverters(enodeUserId: string): Promise<EnodeInverter[
   return page.data ?? [];
 }
 
-export async function getInverter(
-  enodeUserId: string,
-  inverterId: string,
-): Promise<EnodeInverter> {
-  return enodeFetch<EnodeInverter>(
-    `/users/${enodeUserId}/inverters/${inverterId}`,
-    { enodeUserId },
-  );
+export async function getInverter(enodeUserId: string, inverterId: string): Promise<EnodeInverter> {
+  return enodeFetch<EnodeInverter>(`/users/${enodeUserId}/inverters/${inverterId}`, {
+    enodeUserId,
+  });
 }
 
 export async function listChargers(enodeUserId: string): Promise<EnodeCharger[]> {
@@ -238,14 +232,8 @@ export async function listChargers(enodeUserId: string): Promise<EnodeCharger[]>
   return page.data ?? [];
 }
 
-export async function getCharger(
-  enodeUserId: string,
-  chargerId: string,
-): Promise<EnodeCharger> {
-  return enodeFetch<EnodeCharger>(
-    `/users/${enodeUserId}/chargers/${chargerId}`,
-    { enodeUserId },
-  );
+export async function getCharger(enodeUserId: string, chargerId: string): Promise<EnodeCharger> {
+  return enodeFetch<EnodeCharger>(`/users/${enodeUserId}/chargers/${chargerId}`, { enodeUserId });
 }
 
 // ---------------------------------------------------------------------------
@@ -264,16 +252,15 @@ export async function verifyWebhookSignature(
     false,
     ["sign"],
   );
-  const mac = await crypto.subtle.sign(
-    "HMAC",
-    key,
-    new TextEncoder().encode(rawBody),
-  );
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(rawBody));
   const expected = Array.from(new Uint8Array(mac))
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
 
-  const received = signatureHeader.replace(/^sha256=/i, "").trim().toLowerCase();
+  const received = signatureHeader
+    .replace(/^sha256=/i, "")
+    .trim()
+    .toLowerCase();
   if (received.length !== expected.length) return false;
   let diff = 0;
   for (let i = 0; i < expected.length; i++) {

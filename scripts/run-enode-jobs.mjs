@@ -38,11 +38,15 @@ async function main() {
   console.log(queue);
 
   console.log("Running Enode offline detection...");
-  const offline = await call("/jobs/offline-check?staleMinutes=10&criticalMinutes=15&cooldownMinutes=30");
+  const offline = await call(
+    "/jobs/offline-check?staleMinutes=10&criticalMinutes=15&cooldownMinutes=30",
+  );
   console.log(offline);
 
   console.log("Running Enode rollups/prune...");
-  const rollups = await call("/jobs/rollups?hourlyHours=72&dailyDays=30&rawDays=14&fiveMinDays=120&hourlyRetainDays=730");
+  const rollups = await call(
+    "/jobs/rollups?hourlyHours=72&dailyDays=30&rawDays=14&fiveMinDays=120&hourlyRetainDays=730",
+  );
   console.log(rollups);
 }
 

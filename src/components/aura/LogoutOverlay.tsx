@@ -24,10 +24,13 @@ export function LogoutOverlay() {
           >
             <div className="mx-auto mb-5 h-px w-24 bg-gradient-to-r from-transparent via-[oklch(0.78_0.13_86)] to-transparent" />
             <p className="text-[11px] md:text-[12px] font-mono tracking-[0.42em] uppercase text-silver/90">
-              Terminating Encrypted Telemetry Stream<motion.span
+              Terminating Encrypted Telemetry Stream
+              <motion.span
                 animate={{ opacity: [0.2, 1, 0.2] }}
                 transition={{ duration: 1.2, repeat: Infinity }}
-              >...</motion.span>
+              >
+                ...
+              </motion.span>
             </p>
             <p className="mt-3 text-[10px] md:text-[11px] font-mono tracking-[0.38em] uppercase text-[var(--gold)]">
               Session Secured

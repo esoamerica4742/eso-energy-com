@@ -101,12 +101,12 @@ npx expo start -c
 
 Common issues:
 
-| Symptom | Fix |
-|--------|-----|
-| Hook 401 | Regenerate hook secret; re-set `SEND_SMS_HOOK_SECRET` |
-| Termii 401/403 | Wrong API key or sender ID not approved |
-| No SMS, hook 200 | Check Termii balance; number format `234803…` |
-| OTP invalid | Supabase issue, not Termii — check Auth logs |
+| Symptom          | Fix                                                   |
+| ---------------- | ----------------------------------------------------- |
+| Hook 401         | Regenerate hook secret; re-set `SEND_SMS_HOOK_SECRET` |
+| Termii 401/403   | Wrong API key or sender ID not approved               |
+| No SMS, hook 200 | Check Termii balance; number format `234803…`         |
+| OTP invalid      | Supabase issue, not Termii — check Auth logs          |
 
 ---
 

@@ -58,8 +58,8 @@ function LinkDevicePage() {
         </div>
 
         <p className="text-zinc-400 text-[15px] leading-relaxed">
-          Link solar inverters and EV chargers. Vendor credentials are handled by Enode —
-          never stored on ESO servers.
+          Link solar inverters and EV chargers. Vendor credentials are handled by Enode — never
+          stored on ESO servers.
         </p>
 
         <ul className="space-y-3">
@@ -94,8 +94,10 @@ function LinkDevicePage() {
               <Loader2 className="h-4 w-4 animate-spin" />
               Opening Enode…
             </>
+          ) : linked ? (
+            "Connect another device"
           ) : (
-            linked ? "Connect another device" : "Connect with Enode"
+            "Connect with Enode"
           )}
         </button>
 
@@ -110,7 +112,10 @@ function LinkDevicePage() {
           Refresh device list
         </button>
 
-        <Link to="/dashboard" className="block text-[11px] font-mono text-zinc-500 hover:text-[#D4AF37]">
+        <Link
+          to="/dashboard"
+          className="block text-[11px] font-mono text-zinc-500 hover:text-[#D4AF37]"
+        >
           ← Back to dashboard
         </Link>
       </div>

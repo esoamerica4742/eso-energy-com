@@ -107,7 +107,13 @@ function PowerPulseSvg({ values }: { values: number[] }) {
   );
 }
 
-function CardTitle({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+function CardTitle({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
     <h2
       className={`font-mono text-sm font-black uppercase leading-none tracking-widest text-white ${className}`}
@@ -165,7 +171,9 @@ export function LandingCommandDeck() {
           <p className="font-mono text-[11px] font-black uppercase tracking-[0.28em] text-white">
             ESO ENERGY
           </p>
-          <p className="mt-0.5 font-mono text-[9px] tracking-widest text-zinc-600">COMMAND DECK v2.6</p>
+          <p className="mt-0.5 font-mono text-[9px] tracking-widest text-zinc-600">
+            COMMAND DECK v2.6
+          </p>
         </div>
         <div className="flex items-center gap-3">
           <LandingAuthActions variant="header" />
@@ -187,8 +195,8 @@ export function LandingCommandDeck() {
             ESO ENERGY
           </h1>
           <p className="text-[15px] leading-relaxed text-zinc-400">
-            Africa&apos;s Premier B2B Architecture for Hybrid Solar-Grid Orchestration, Fuel Security,
-            and Real-Time Asset Intelligence.
+            Africa&apos;s Premier B2B Architecture for Hybrid Solar-Grid Orchestration, Fuel
+            Security, and Real-Time Asset Intelligence.
           </p>
         </section>
 
@@ -224,11 +232,7 @@ export function LandingCommandDeck() {
               <div className="relative mt-6 space-y-6">
                 <div className="grid grid-cols-2 gap-5">
                   <TealMetric label="CURRENT ARRAY LOAD" value={formatKw(loadKw)} />
-                  <TealMetric
-                    label="SYSTEM EFFICIENCY"
-                    value={formatPercent(efficiency)}
-                    accent
-                  />
+                  <TealMetric label="SYSTEM EFFICIENCY" value={formatPercent(efficiency)} accent />
                 </div>
                 <PowerPulseSvg values={pulseValues.length >= 2 ? pulseValues : []} />
               </div>

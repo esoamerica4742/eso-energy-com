@@ -191,7 +191,9 @@ async function syncSolarmanCompanyWithToken(
     .not("site_id", "is", null);
 
   for (const linked of linkedStations ?? []) {
-    const realtime = await fetchSolarmanStationRealtime(token, linked.solarman_station_id).catch(() => ({}));
+    const realtime = await fetchSolarmanStationRealtime(token, linked.solarman_station_id).catch(
+      () => ({}),
+    );
     const stationBattery =
       typeof realtime.batterySoc === "number"
         ? Math.round(realtime.batterySoc)
@@ -201,9 +203,11 @@ async function syncSolarmanCompanyWithToken(
 
     const devices = await listSolarmanStationDevices(token, linked.solarman_station_id, 1, 100);
     for (const device of devices.devices) {
-      const current = await fetchSolarmanDeviceCurrentData(token, device.deviceId, device.deviceSn).catch(
-        () => ({ dataList: [], deviceState: device.connectStatus }),
-      );
+      const current = await fetchSolarmanDeviceCurrentData(
+        token,
+        device.deviceId,
+        device.deviceSn,
+      ).catch(() => ({ dataList: [], deviceState: device.connectStatus }));
       const map = dataListToMap(current.dataList);
       const productionKw = wattsToKw(
         map.get("APo_t1") ?? map.get("DPi_t1") ?? map.get("PG_Pt1") ?? undefined,
@@ -303,7 +307,10 @@ export async function syncAllLinkedSolarmanCompanies(): Promise<{
   };
 }
 
-async function upsertSolarmanStationRow(companyId: string, station: SolarmanStation): Promise<void> {
+async function upsertSolarmanStationRow(
+  companyId: string,
+  station: SolarmanStation,
+): Promise<void> {
   const supabase = createServiceClient();
   await supabase.from("solarman_stations").upsert(
     {

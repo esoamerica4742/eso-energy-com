@@ -94,10 +94,7 @@ export async function verifyTotpCode(userId: string, token: string): Promise<boo
 
   let secret: string;
   try {
-    secret = await decryptTotpSecret(
-      data.totp_secret_encrypted,
-      data.totp_key_version ?? 1,
-    );
+    secret = await decryptTotpSecret(data.totp_secret_encrypted, data.totp_key_version ?? 1);
   } catch {
     return false;
   }

@@ -1,15 +1,9 @@
-export type EnodeConnectionStatus = 'connected' | 'syncing' | 'error' | 'offline';
+export type EnodeConnectionStatus = "connected" | "syncing" | "error" | "offline";
 
-export type EnodeLinkStatus = 'pending' | 'linked' | 'error' | 'disconnected';
+export type EnodeLinkStatus = "pending" | "linked" | "error" | "disconnected";
 
 export type EnodeDeviceType =
-  | 'inverter'
-  | 'charger'
-  | 'battery'
-  | 'vehicle'
-  | 'hvac'
-  | 'meter'
-  | 'unknown';
+  "inverter" | "charger" | "battery" | "vehicle" | "hvac" | "meter" | "unknown";
 
 export type EnodeDevice = {
   id: string;

@@ -14,12 +14,8 @@ for (const line of readFileSync(envPath, "utf8").split(/\r?\n/)) {
   process.env[m[1].trim()] = m[2].trim().replace(/^["']|["']$/g, "");
 }
 
-const {
-  SUPABASE_URL,
-  SUPABASE_SERVICE_ROLE_KEY,
-  SUPABASE_PUBLISHABLE_KEY,
-  ENCRYPTION_MASTER_KEY,
-} = process.env;
+const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_PUBLISHABLE_KEY, ENCRYPTION_MASTER_KEY } =
+  process.env;
 
 let passed = 0;
 let failed = 0;
@@ -38,7 +34,9 @@ function assert(cond, msg) {
 // Inline encryption (mirrors src/lib/encryption.ts)
 async function encryptField(plaintext) {
   const raw = Buffer.from(ENCRYPTION_MASTER_KEY, "hex");
-  const cryptoKey = await crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, ["encrypt"]);
+  const cryptoKey = await crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, [
+    "encrypt",
+  ]);
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const cipherBuf = await crypto.subtle.encrypt(
     { name: "AES-GCM", iv, tagLength: 128 },
@@ -54,7 +52,9 @@ async function decryptField(ciphertext, keyVersion = 1) {
   const iv = packed.subarray(1, 13);
   const cipherWithTag = packed.subarray(13);
   const raw = Buffer.from(ENCRYPTION_MASTER_KEY, "hex");
-  const cryptoKey = await crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, ["decrypt"]);
+  const cryptoKey = await crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, [
+    "decrypt",
+  ]);
   const plainBuf = await crypto.subtle.decrypt(
     { name: "AES-GCM", iv, tagLength: 128 },
     cryptoKey,
@@ -184,7 +184,9 @@ try {
       console.log(`  (API setup returned ${setupRes.status} — check server env vars)`);
     }
   } else {
-    console.log(`  (skipped HTTP — start dev server: npm run dev, then BASE_URL=${baseUrl} npm run test:totp-e2e)`);
+    console.log(
+      `  (skipped HTTP — start dev server: npm run dev, then BASE_URL=${baseUrl} npm run test:totp-e2e)`,
+    );
   }
 
   console.log(`\n=== Results: ${passed} passed, ${failed} failed ===\n`);

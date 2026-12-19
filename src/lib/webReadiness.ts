@@ -15,7 +15,12 @@ export const WEB_APP_READINESS = {
   categories: [
     { id: "api", label: "API & backend", percent: 85, note: "Enode BFF, health, webhooks, jobs" },
     { id: "monitor", label: "Monitor", percent: 78, note: "Live device grid + Enode link" },
-    { id: "deploy", label: "Deploy & env", percent: 70, note: "Wrangler + env docs; no auto-deploy" },
+    {
+      id: "deploy",
+      label: "Deploy & env",
+      percent: 70,
+      note: "Wrangler + env docs; no auto-deploy",
+    },
     { id: "auth", label: "Auth", percent: 65, note: "Login works; guards & 2FA UI pending" },
     { id: "routes", label: "Routes & pages", percent: 62, note: "9 routes; some nav stubs" },
     { id: "dashboard", label: "Dashboard", percent: 50, note: "Mixed live data and mock widgets" },

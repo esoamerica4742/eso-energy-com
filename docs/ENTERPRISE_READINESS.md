@@ -28,6 +28,7 @@ npm run deploy:web
   - `GET /api/health/enterprise?probe=enode`
 
 Response fields:
+
 - `overall`: `pass | warn | fail`
 - `checks.env`: validated against `src/lib/env.ts`
 - `checks.supabase`: service-role runtime health
@@ -76,6 +77,7 @@ Use this in CI for a baseline gate:
 ## 6) Enode 5-minute telemetry pipeline (new)
 
 Implemented components:
+
 - Queue table: `enode_webhook_queue`
 - Delta ingest RPC: `enode_ingest_telemetry(...)`
 - Aggregations: `enode_telemetry_5m`, `enode_telemetry_hourly`, `enode_telemetry_daily`
@@ -84,20 +86,24 @@ Implemented components:
 - Retention: `enode_prune_telemetry(...)`
 
 Operational job endpoints (job token required):
+
 - `POST /api/enode/jobs/process-webhook-queue`
 - `POST /api/enode/jobs/offline-check`
 - `POST /api/enode/jobs/rollups`
 
 Scheduler recommendation:
+
 - Every minute: `process-webhook-queue`
 - Every 5 minutes: `offline-check`
 - Every 15 minutes: `rollups`
 
 Required env for job execution:
+
 - `ENODE_JOB_TOKEN`
 - `ENODE_JOBS_BASE_URL` for `npm run jobs:enode` script
 
 GitHub Actions scheduler:
+
 - Workflow: `.github/workflows/enode-jobs-scheduler.yml`
 - Required repository secrets:
   - `ENODE_JOBS_BASE_URL` (example: `https://app.eso-energy.com/api/enode`)

@@ -40,4 +40,6 @@ if (additions.length > 0) {
   console.log("Enode env keys already present.");
 }
 
-console.log("\nNext: add ENODE_CLIENT_ID and ENODE_CLIENT_SECRET from https://developers.enode.com");
+console.log(
+  "\nNext: add ENODE_CLIENT_ID and ENODE_CLIENT_SECRET from https://developers.enode.com",
+);
