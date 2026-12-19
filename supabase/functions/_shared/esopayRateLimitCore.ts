@@ -1,10 +1,5 @@
 export type RateLimitBucket =
-  | "wallet_spend"
-  | "pin_verify"
-  | "pin_set"
-  | "funding_intent"
-  | "fee_quote"
-  | "admin";
+  "wallet_spend" | "pin_verify" | "pin_set" | "funding_intent" | "fee_quote" | "admin";
 
 export const RATE_LIMITS: Record<RateLimitBucket, { max: number; windowSeconds: number }> = {
   wallet_spend: { max: 8, windowSeconds: 60 },

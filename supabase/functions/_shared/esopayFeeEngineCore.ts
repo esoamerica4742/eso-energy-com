@@ -3,14 +3,7 @@
  */
 
 export type FeeCategory =
-  | "electricity"
-  | "airtime"
-  | "data"
-  | "tv"
-  | "betting"
-  | "water"
-  | "other"
-  | "deposit";
+  "electricity" | "airtime" | "data" | "tv" | "betting" | "water" | "other" | "deposit";
 
 export type DepositFeeMode = "absorb" | "passthrough";
 
