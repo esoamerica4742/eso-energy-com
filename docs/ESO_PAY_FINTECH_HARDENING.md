@@ -52,10 +52,17 @@ Alternatively: `POST /functions/v1/eso-pay-api/reconciliation/cron` with the sam
 
 Caller must be `SUPER_ADMIN` or `ORG_ADMIN` on `profiles.role`.
 
+The web console lives at `/admin` and is gated by the same role check. Non-admins see an access-denied state and no finance data is requested.
+
+- `GET /admin/session`
 - `GET /admin/finance/summary?from=&to=`
+- `GET /admin/transactions?status=&reference=&user=&service=`
 - `GET /admin/transactions/stuck`
 - `POST /admin/transactions/requery`
-- `POST /admin/transactions/refund`
+- `POST /admin/transactions/refund` (`payment_reference`, `audit_note`)
+- `GET /admin/users/search?q=`
 - `GET /admin/wallets/:userId/ledger`
-- `GET /admin/webhooks`
+- `GET /admin/webhooks?reference=&event_type=`
+- `GET /admin/fees/rules`
 - `POST /admin/fees/rules`
+- `GET /admin/audit?action=`
