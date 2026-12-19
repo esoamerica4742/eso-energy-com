@@ -7,15 +7,11 @@ import {
 
 describe("prepaid token formatting", () => {
   it("formats 20 digits in five groups", () => {
-    expect(formatPrepaidTokenDisplay("12345678901234567890")).toBe(
-      "1234-5678-9012-3456-7890",
-    );
+    expect(formatPrepaidTokenDisplay("12345678901234567890")).toBe("1234-5678-9012-3456-7890");
   });
 
   it("normalizes non-digit separators", () => {
-    expect(normalizePrepaidTokenDigits("1234-5678-9012-3456-7890")).toBe(
-      "12345678901234567890",
-    );
+    expect(normalizePrepaidTokenDigits("1234-5678-9012-3456-7890")).toBe("12345678901234567890");
   });
 });
 

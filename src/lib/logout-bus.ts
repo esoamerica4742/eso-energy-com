@@ -24,10 +24,7 @@ export async function triggerLogout() {
   active = true;
   emit();
   // Hold the luxury blackout for exactly 1.5s while we close out the session.
-  const [, ] = await Promise.all([
-    supabase.auth.signOut(),
-    new Promise((r) => setTimeout(r, 1500)),
-  ]);
+  const [,] = await Promise.all([supabase.auth.signOut(), new Promise((r) => setTimeout(r, 1500))]);
   active = false;
   emit();
 }

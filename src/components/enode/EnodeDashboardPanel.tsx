@@ -11,14 +11,7 @@ import { enodeClient, EnodeApiError } from "@/services/enode";
 
 export function EnodeDashboardPanel() {
   const queryClient = useQueryClient();
-  const {
-    data: devices = [],
-    isLoading,
-    isError,
-    error,
-    isFetching,
-    refetch,
-  } = useEnodeDevices();
+  const { data: devices = [], isLoading, isError, error, isFetching, refetch } = useEnodeDevices();
 
   const primaryId = devices[0]?.id;
   const { data: primaryDevice } = useEnodeDevice(primaryId);
@@ -118,21 +111,13 @@ export function EnodeDashboardPanel() {
   );
 }
 
-function SectionHeading({
-  children,
-  meta,
-}: {
-  children: React.ReactNode;
-  meta?: string;
-}) {
+function SectionHeading({ children, meta }: { children: React.ReactNode; meta?: string }) {
   return (
     <div>
       <h2 className="text-[11px] font-mono tracking-[0.28em] uppercase text-zinc-500">
         {children}
       </h2>
-      {meta ? (
-        <p className="text-[10px] font-mono text-zinc-600 mt-1">{meta}</p>
-      ) : null}
+      {meta ? <p className="text-[10px] font-mono text-zinc-600 mt-1">{meta}</p> : null}
     </div>
   );
 }

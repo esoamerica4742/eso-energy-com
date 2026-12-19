@@ -12,7 +12,12 @@ const SEVERITY_COLOR: Record<string, string> = {
 };
 
 function fmtTime(ts: string) {
-  return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+  return new Date(ts).toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  });
 }
 
 export function DieselOffset() {
@@ -34,7 +39,9 @@ export function DieselOffset() {
     <div className="glass-card p-6 md:p-7 flex flex-col gap-6">
       <header className="flex items-start justify-between">
         <div>
-          <p className="text-[11px] tracking-[0.22em] text-silver uppercase">Diesel Offset & Fuel Theft</p>
+          <p className="text-[11px] tracking-[0.22em] text-silver uppercase">
+            Diesel Offset & Fuel Theft
+          </p>
           <h3 className="text-lg font-semibold mt-1 tracking-tight">Revenue Intelligence</h3>
         </div>
         <span className="hairline rounded-full px-3 py-1 text-[10px] tracking-[0.18em] uppercase text-silver">
@@ -43,10 +50,15 @@ export function DieselOffset() {
       </header>
 
       <div>
-        <p className="text-[10px] tracking-[0.22em] text-silver uppercase">Total Daily Monetary Offset</p>
+        <p className="text-[10px] tracking-[0.22em] text-silver uppercase">
+          Total Daily Monetary Offset
+        </p>
         <p
           className="num mt-2 text-5xl md:text-6xl font-semibold tracking-tight"
-          style={{ color: "oklch(0.82 0.16 165)", textShadow: "0 0 30px oklch(0.74 0.17 165 / 0.35)" }}
+          style={{
+            color: "oklch(0.82 0.16 165)",
+            textShadow: "0 0 30px oklch(0.74 0.17 165 / 0.35)",
+          }}
         >
           {offset.isLoading ? "₦—" : `₦${naira}`}
         </p>
@@ -58,7 +70,10 @@ export function DieselOffset() {
 
       <div
         className="rounded-xl hairline p-4"
-        style={{ background: "linear-gradient(160deg, oklch(0.20 0.04 25 / 0.25), oklch(0.14 0.02 265 / 0.6))" }}
+        style={{
+          background:
+            "linear-gradient(160deg, oklch(0.20 0.04 25 / 0.25), oklch(0.14 0.02 265 / 0.6))",
+        }}
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">

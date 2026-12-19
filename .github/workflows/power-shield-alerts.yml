@@ -3,7 +3,7 @@ name: Eso Pay Power Shield alerts
 on:
   schedule:
     # Every 15 minutes — aligns with scheduled alert grace windows.
-    - cron: '*/15 * * * *'
+    - cron: "*/15 * * * *"
   workflow_dispatch:
 
 jobs:

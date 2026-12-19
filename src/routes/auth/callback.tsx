@@ -38,7 +38,14 @@ async function establishSessionFromUrl(search: CallbackSearch): Promise<{ error:
 
   if (search.token_hash && search.type) {
     type OtpType = "signup" | "email" | "recovery" | "invite" | "magiclink" | "email_change";
-    const allowed: OtpType[] = ["signup", "email", "recovery", "invite", "magiclink", "email_change"];
+    const allowed: OtpType[] = [
+      "signup",
+      "email",
+      "recovery",
+      "invite",
+      "magiclink",
+      "email_change",
+    ];
     const otpType: OtpType = allowed.includes(search.type as OtpType)
       ? (search.type as OtpType)
       : "signup";
@@ -74,7 +81,9 @@ function AuthCallbackPage() {
       if (cancelled) return;
 
       if (!data.session) {
-        setMessage("Email verified, but no session was created. Please sign in with your password.");
+        setMessage(
+          "Email verified, but no session was created. Please sign in with your password.",
+        );
         return;
       }
 
@@ -95,9 +104,7 @@ function AuthCallbackPage() {
     <div className="deck-canvas flex min-h-screen items-center justify-center px-5 py-10">
       <div className="deck-card max-w-md px-8 py-10 text-center">
         <EsoLogo size="md" variant="display" className="mx-auto" />
-        {!failed ? (
-          <Loader2 className="mx-auto mt-8 h-8 w-8 animate-spin text-[#14b8a6]" />
-        ) : null}
+        {!failed ? <Loader2 className="mx-auto mt-8 h-8 w-8 animate-spin text-[#14b8a6]" /> : null}
         <p className="mt-6 text-sm leading-relaxed text-white/70">{message}</p>
         {failed ? (
           <button

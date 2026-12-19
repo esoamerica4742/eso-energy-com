@@ -66,10 +66,7 @@ export function reservedAccountToApi(row: CompanyWalletRow) {
   };
 }
 
-export async function assertCanPay(
-  _supabase: SupabaseClient,
-  _userId: string,
-): Promise<void> {
+export async function assertCanPay(_supabase: SupabaseClient, _userId: string): Promise<void> {
   // Individual Eso Pay — any signed-in user may fund and pay utilities.
 }
 
@@ -79,8 +76,7 @@ export async function resolveEsoPayAuth(req: Request): Promise<EsoPayAuthContext
 
   const token = authHeader.slice(7);
   const url = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ??
-    Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
   if (!url || !anonKey) return null;
 
   const supabaseAnon = createClient(url, anonKey, {
@@ -94,13 +90,8 @@ export async function resolveEsoPayAuth(req: Request): Promise<EsoPayAuthContext
 }
 
 /** Wallet scope is the authenticated user (legacy headers may still send X-Company-Id). */
-export async function resolveWalletUserId(
-  req: Request,
-  auth: EsoPayAuthContext,
-): Promise<string> {
-  const header =
-    req.headers.get("X-Eso-Pay-User-Id") ??
-    req.headers.get("X-Company-Id");
+export async function resolveWalletUserId(req: Request, auth: EsoPayAuthContext): Promise<string> {
+  const header = req.headers.get("X-Eso-Pay-User-Id") ?? req.headers.get("X-Company-Id");
   if (header && header !== auth.userId) {
     const err = new Error("Wallet scope does not match your account") as Error & {
       status?: number;
@@ -133,9 +124,8 @@ export async function ensureUserWallet(
   const { data: authUser } = await supabase.auth.admin.getUserById(userId);
   const customerEmail =
     profile?.email ?? authUser?.user?.email ?? `wallet+${userId}@eso-energy.local`;
-  const customerName = profile?.full_name ??
-    authUser?.user?.user_metadata?.full_name ??
-    "ESO Pay User";
+  const customerName =
+    profile?.full_name ?? authUser?.user?.user_metadata?.full_name ?? "ESO Pay User";
 
   const accountReference = `eso-user-${userId}`;
 
@@ -279,9 +269,8 @@ export async function ensureReservedAccountOnWallet(
   const { data: authUser } = await supabase.auth.admin.getUserById(userId);
   const customerEmail =
     profile?.email ?? authUser?.user?.email ?? `wallet+${userId}@eso-energy.local`;
-  const customerName = profile?.full_name ??
-    authUser?.user?.user_metadata?.full_name ??
-    "ESO Pay User";
+  const customerName =
+    profile?.full_name ?? authUser?.user?.user_metadata?.full_name ?? "ESO Pay User";
 
   let reserved;
   let createError: unknown;
@@ -297,9 +286,8 @@ export async function ensureReservedAccountOnWallet(
     try {
       reserved = await getReservedAccount(accountReference);
     } catch {
-      const message = err instanceof Error
-        ? err.message
-        : "Monnify reserved account creation failed";
+      const message =
+        err instanceof Error ? err.message : "Monnify reserved account creation failed";
       const needsKyc = /bvn|nin|kyc/i.test(message);
       const apiErr = new Error(message) as Error & { status?: number; code?: string };
       apiErr.status = 503;
@@ -310,9 +298,10 @@ export async function ensureReservedAccountOnWallet(
 
   const primary = reserved.accounts?.[0];
   if (!primary?.accountNumber) {
-    const fallbackMessage = createError instanceof Error
-      ? createError.message
-      : "Monnify did not return a virtual account number.";
+    const fallbackMessage =
+      createError instanceof Error
+        ? createError.message
+        : "Monnify did not return a virtual account number.";
     const needsKyc = /bvn|nin|kyc/i.test(fallbackMessage);
     const err = new Error(
       needsKyc
@@ -354,14 +343,14 @@ export async function syncUtilityProviders(
   for (const biller of billers.slice(0, 80)) {
     const products = await listBillerProducts(biller.code);
     for (const product of products) {
-      const minKobo = product.minimumAmount != null
-        ? Math.round(product.minimumAmount * 100)
-        : null;
-      const maxKobo = product.maximumAmount != null
-        ? Math.round(product.maximumAmount * 100)
-        : product.amount != null
-        ? Math.round(product.amount * 100)
-        : null;
+      const minKobo =
+        product.minimumAmount != null ? Math.round(product.minimumAmount * 100) : null;
+      const maxKobo =
+        product.maximumAmount != null
+          ? Math.round(product.maximumAmount * 100)
+          : product.amount != null
+            ? Math.round(product.amount * 100)
+            : null;
       rows.push({
         name: `${biller.name} — ${product.name}`,
         category: inferUtilityCategory(biller.name, product.name),
@@ -430,15 +419,55 @@ const FALLBACK_UTILITY_PROVIDERS: Array<{
   monnify_biller_code: string;
   monnify_product_code: string;
 }> = [
-  { name: "Ikeja Electric (IE)", category: "electricity", monnify_biller_code: "IE", monnify_product_code: "PREPAID" },
-  { name: "Eko Electric (EKEDC)", category: "electricity", monnify_biller_code: "EKEDC", monnify_product_code: "PREPAID" },
-  { name: "Abuja Electric (AEDC)", category: "electricity", monnify_biller_code: "AEDC", monnify_product_code: "PREPAID" },
-  { name: "MTN Airtime", category: "airtime", monnify_biller_code: "MTN", monnify_product_code: "AIRTIME" },
-  { name: "Airtel Airtime", category: "airtime", monnify_biller_code: "AIRTEL", monnify_product_code: "AIRTIME" },
-  { name: "Glo Airtime", category: "airtime", monnify_biller_code: "GLO", monnify_product_code: "AIRTIME" },
+  {
+    name: "Ikeja Electric (IE)",
+    category: "electricity",
+    monnify_biller_code: "IE",
+    monnify_product_code: "PREPAID",
+  },
+  {
+    name: "Eko Electric (EKEDC)",
+    category: "electricity",
+    monnify_biller_code: "EKEDC",
+    monnify_product_code: "PREPAID",
+  },
+  {
+    name: "Abuja Electric (AEDC)",
+    category: "electricity",
+    monnify_biller_code: "AEDC",
+    monnify_product_code: "PREPAID",
+  },
+  {
+    name: "MTN Airtime",
+    category: "airtime",
+    monnify_biller_code: "MTN",
+    monnify_product_code: "AIRTIME",
+  },
+  {
+    name: "Airtel Airtime",
+    category: "airtime",
+    monnify_biller_code: "AIRTEL",
+    monnify_product_code: "AIRTIME",
+  },
+  {
+    name: "Glo Airtime",
+    category: "airtime",
+    monnify_biller_code: "GLO",
+    monnify_product_code: "AIRTIME",
+  },
   { name: "MTN Data", category: "data", monnify_biller_code: "MTN", monnify_product_code: "DATA" },
-  { name: "DStv", category: "tv", monnify_biller_code: "DSTV", monnify_product_code: "SUBSCRIPTION" },
-  { name: "GOtv", category: "tv", monnify_biller_code: "GOTV", monnify_product_code: "SUBSCRIPTION" },
+  {
+    name: "DStv",
+    category: "tv",
+    monnify_biller_code: "DSTV",
+    monnify_product_code: "SUBSCRIPTION",
+  },
+  {
+    name: "GOtv",
+    category: "tv",
+    monnify_biller_code: "GOTV",
+    monnify_product_code: "SUBSCRIPTION",
+  },
 ];
 
 async function seedFallbackUtilityProviders(supabase: SupabaseClient): Promise<void> {

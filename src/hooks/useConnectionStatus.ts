@@ -11,7 +11,9 @@ export function useConnectionStatus(): ConnectionStatus {
   const queries = qc.getQueryCache().getAll();
   const fetching = queries.some((q) => q.state.fetchStatus === "fetching");
   const errored = queries.some(
-    (q) => q.state.status === "error" && (q.queryKey[0] === "latest-power-logs" || q.queryKey[0] === "branches"),
+    (q) =>
+      q.state.status === "error" &&
+      (q.queryKey[0] === "latest-power-logs" || q.queryKey[0] === "branches"),
   );
 
   if (errored) return "offline";

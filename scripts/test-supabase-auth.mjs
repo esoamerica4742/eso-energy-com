@@ -6,8 +6,7 @@ import { loadProjectEnv } from "./load-env.mjs";
 loadProjectEnv({ force: true });
 
 const url = process.env.SUPABASE_URL;
-const key =
-  process.env.SUPABASE_ANON_KEY ?? process.env.SUPABASE_PUBLISHABLE_KEY;
+const key = process.env.SUPABASE_ANON_KEY ?? process.env.SUPABASE_PUBLISHABLE_KEY;
 const email = process.argv[2];
 const password = process.argv[3];
 
@@ -35,7 +34,9 @@ const res = await fetch(`${url}/auth/v1/token?grant_type=password`, {
 const body = await res.json();
 if (!res.ok) {
   console.error("✗ Sign-in failed:", body.error_description ?? body.msg ?? body);
-  console.error("\nIf you see Invalid API key, replace keys with JWT anon from Supabase Dashboard → API.");
+  console.error(
+    "\nIf you see Invalid API key, replace keys with JWT anon from Supabase Dashboard → API.",
+  );
   process.exit(1);
 }
 

@@ -22,11 +22,7 @@ export function LiveIndicator({ status }: { status: ConnectionStatus }) {
   );
 }
 
-export function ConnectionOfflineBanner({
-  lastUpdated,
-}: {
-  lastUpdated?: string;
-}) {
+export function ConnectionOfflineBanner({ lastUpdated }: { lastUpdated?: string }) {
   return (
     <div
       className="px-5 py-2 flex items-center gap-2 text-[12px] font-medium"

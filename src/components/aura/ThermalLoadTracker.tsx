@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
 import { Thermometer, Activity, AlertCircle, CheckCircle2 } from "lucide-react";
-import { AreaChart, Area, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from "recharts";
+import {
+  AreaChart,
+  Area,
+  CartesianGrid,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  Legend,
+} from "recharts";
 
 type Props = { siteLabel?: string };
 
@@ -33,7 +42,10 @@ function buildSeries(seed: number): Point[] {
 
 function ChartSkeleton() {
   return (
-    <div className="h-[280px] rounded-xl hairline relative overflow-hidden" style={{ background: "oklch(0.16 0.015 265 / 0.5)" }}>
+    <div
+      className="h-[280px] rounded-xl hairline relative overflow-hidden"
+      style={{ background: "oklch(0.16 0.015 265 / 0.5)" }}
+    >
       <div className="absolute inset-0 flex items-end gap-1.5 px-4 pb-4">
         {[...Array(24)].map((_, i) => (
           <div
@@ -41,7 +53,8 @@ function ChartSkeleton() {
             className="flex-1 rounded-sm"
             style={{
               height: `${20 + ((i * 13) % 60)}%`,
-              background: "linear-gradient(180deg, oklch(0.30 0.10 165 / 0.35), oklch(0.20 0.05 265 / 0.4))",
+              background:
+                "linear-gradient(180deg, oklch(0.30 0.10 165 / 0.35), oklch(0.20 0.05 265 / 0.4))",
               animation: `pulse 1.6s ease-in-out ${i * 60}ms infinite`,
             }}
           />
@@ -54,33 +67,54 @@ function ChartSkeleton() {
   );
 }
 
-function LuxTooltip({ active, payload, label }: any) {
+type ThermalTooltipEntry = { dataKey?: string; value?: number };
+
+function LuxTooltip({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean;
+  payload?: ThermalTooltipEntry[];
+  label?: string;
+}) {
   if (!active || !payload?.length) return null;
-  const temp = payload.find((p: any) => p.dataKey === "temp")?.value;
-  const load = payload.find((p: any) => p.dataKey === "load")?.value;
+  const temp = payload.find((p) => p.dataKey === "temp")?.value ?? 0;
+  const load = payload.find((p) => p.dataKey === "load")?.value ?? 0;
   const stress = temp > 38 || load > 130;
   return (
     <div
       className="rounded-xl hairline px-3 py-2.5 text-[11px] backdrop-blur-md"
-      style={{ background: "oklch(0.13 0.003 265 / 0.92)", boxShadow: "0 12px 40px oklch(0 0 0 / 0.6)" }}
+      style={{
+        background: "oklch(0.13 0.003 265 / 0.92)",
+        boxShadow: "0 12px 40px oklch(0 0 0 / 0.6)",
+      }}
     >
       <p className="text-[10px] tracking-[0.22em] uppercase text-silver/80">{label} WAT</p>
       <div className="mt-1.5 grid grid-cols-2 gap-3">
         <div>
           <p className="text-[9px] uppercase tracking-[0.18em] text-silver/70">Cell Temp</p>
-          <p className="num font-semibold" style={{ color: temp > 38 ? "oklch(0.85 0.18 28)" : "oklch(0.92 0.12 165)" }}>
+          <p
+            className="num font-semibold"
+            style={{ color: temp > 38 ? "oklch(0.85 0.18 28)" : "oklch(0.92 0.12 165)" }}
+          >
             {temp}°C
           </p>
         </div>
         <div>
           <p className="text-[9px] uppercase tracking-[0.18em] text-silver/70">Load</p>
-          <p className="num font-semibold" style={{ color: load > 130 ? "oklch(0.92 0.14 75)" : "oklch(1 0 0)" }}>
+          <p
+            className="num font-semibold"
+            style={{ color: load > 130 ? "oklch(0.92 0.14 75)" : "oklch(1 0 0)" }}
+          >
             {load} kW
           </p>
         </div>
       </div>
       {stress && (
-        <p className="mt-2 text-[10px] text-[oklch(0.92_0.14_75)]">Overnight cooling load detected — review HVAC schedule.</p>
+        <p className="mt-2 text-[10px] text-[oklch(0.92_0.14_75)]">
+          Overnight cooling load detected — review HVAC schedule.
+        </p>
       )}
     </div>
   );
@@ -98,7 +132,9 @@ export function ThermalLoadTracker({ siteLabel }: Props) {
     <section className="glass-card p-6 md:p-8">
       <header className="flex flex-wrap items-end justify-between gap-4 mb-5">
         <div>
-          <p className="text-[11px] tracking-[0.32em] uppercase text-silver">Battery Lifespan Guard · Thermal & Load</p>
+          <p className="text-[11px] tracking-[0.32em] uppercase text-silver">
+            Battery Lifespan Guard · Thermal & Load
+          </p>
           <h2 className="mt-1 text-xl md:text-2xl font-semibold tracking-tight">
             <span className="shimmer-text">Cell Temperature vs Total Load</span> · 24h trace
           </h2>
@@ -109,7 +145,8 @@ export function ThermalLoadTracker({ siteLabel }: Props) {
             style={{
               color: "oklch(0.92 0.12 165)",
               background: "oklch(0.30 0.10 165 / 0.18)",
-              boxShadow: "inset 0 0 0 1px oklch(0.74 0.17 165 / 0.45), 0 0 18px oklch(0.74 0.17 165 / 0.35)",
+              boxShadow:
+                "inset 0 0 0 1px oklch(0.74 0.17 165 / 0.45), 0 0 18px oklch(0.74 0.17 165 / 0.35)",
             }}
           >
             <CheckCircle2 className="h-3 w-3" />
@@ -119,14 +156,17 @@ export function ThermalLoadTracker({ siteLabel }: Props) {
       </header>
 
       <p className="text-[12px] text-silver/80 mb-4 max-w-3xl">
-        Thermal & Load Stress Tracker correlates cell temperature with active load demand — instantly detecting if staff
-        left heavy cooling units running on overnight battery banks.
+        Thermal & Load Stress Tracker correlates cell temperature with active load demand —
+        instantly detecting if staff left heavy cooling units running on overnight battery banks.
       </p>
 
       {!data ? (
         <ChartSkeleton />
       ) : (
-        <div className="h-[280px] rounded-xl hairline p-2" style={{ background: "oklch(0.16 0.015 265 / 0.4)" }}>
+        <div
+          className="h-[280px] rounded-xl hairline p-2"
+          style={{ background: "oklch(0.16 0.015 265 / 0.4)" }}
+        >
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={data} margin={{ top: 12, right: 16, left: 0, bottom: 4 }}>
               <defs>
@@ -164,12 +204,20 @@ export function ThermalLoadTracker({ siteLabel }: Props) {
                 axisLine={{ stroke: "oklch(1 0 0 / 0.08)" }}
                 width={36}
               />
-              <Tooltip content={<LuxTooltip />} cursor={{ stroke: "oklch(1 0 0 / 0.18)", strokeDasharray: "3 3" }} />
+              <Tooltip
+                content={<LuxTooltip />}
+                cursor={{ stroke: "oklch(1 0 0 / 0.18)", strokeDasharray: "3 3" }}
+              />
               <Legend
                 verticalAlign="top"
                 align="right"
                 iconType="plainline"
-                wrapperStyle={{ fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "oklch(0.78 0.01 265)" }}
+                wrapperStyle={{
+                  fontSize: 10,
+                  letterSpacing: "0.18em",
+                  textTransform: "uppercase",
+                  color: "oklch(0.78 0.01 265)",
+                }}
               />
               <Area
                 yAxisId="temp"
@@ -197,22 +245,53 @@ export function ThermalLoadTracker({ siteLabel }: Props) {
       )}
 
       <footer className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-3">
-        <Stat icon={<Thermometer className="h-3 w-3" />} label="Peak cell temp" value="38.4 °C" tone="emerald" />
+        <Stat
+          icon={<Thermometer className="h-3 w-3" />}
+          label="Peak cell temp"
+          value="38.4 °C"
+          tone="emerald"
+        />
         <Stat icon={<Activity className="h-3 w-3" />} label="Avg overnight load" value="84 kW" />
-        <Stat icon={<AlertCircle className="h-3 w-3" />} label="Stress events (24h)" value={siteLabel ? "1" : "2"} tone="amber" />
+        <Stat
+          icon={<AlertCircle className="h-3 w-3" />}
+          label="Stress events (24h)"
+          value={siteLabel ? "1" : "2"}
+          tone="amber"
+        />
       </footer>
     </section>
   );
 }
 
 function Stat({
-  icon, label, value, tone,
-}: { icon: React.ReactNode; label: string; value: string; tone?: "emerald" | "amber" }) {
-  const color = tone === "emerald" ? "oklch(0.92 0.12 165)" : tone === "amber" ? "oklch(0.92 0.14 75)" : "oklch(1 0 0)";
+  icon,
+  label,
+  value,
+  tone,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+  tone?: "emerald" | "amber";
+}) {
+  const color =
+    tone === "emerald"
+      ? "oklch(0.92 0.12 165)"
+      : tone === "amber"
+        ? "oklch(0.92 0.14 75)"
+        : "oklch(1 0 0)";
   return (
-    <div className="rounded-xl hairline px-3 py-2.5" style={{ background: "oklch(0.16 0.015 265 / 0.5)" }}>
-      <p className="text-[9px] tracking-[0.22em] uppercase text-silver/70 flex items-center gap-1">{icon}{label}</p>
-      <p className="num text-[15px] font-semibold mt-1" style={{ color }}>{value}</p>
+    <div
+      className="rounded-xl hairline px-3 py-2.5"
+      style={{ background: "oklch(0.16 0.015 265 / 0.5)" }}
+    >
+      <p className="text-[9px] tracking-[0.22em] uppercase text-silver/70 flex items-center gap-1">
+        {icon}
+        {label}
+      </p>
+      <p className="num text-[15px] font-semibold mt-1" style={{ color }}>
+        {value}
+      </p>
     </div>
   );
 }

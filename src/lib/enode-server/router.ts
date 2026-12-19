@@ -4,7 +4,11 @@ import {
   enodeUserIdForCompany,
   isEnodeConfigured,
 } from "@/lib/enode-server/enode";
-import { processWebhookQueueBatch, syncCompanyDevices, syncSingleDevice } from "@/lib/enode-server/sync";
+import {
+  processWebhookQueueBatch,
+  syncCompanyDevices,
+  syncSingleDevice,
+} from "@/lib/enode-server/sync";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -12,8 +16,7 @@ const db = supabaseAdmin as any;
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 
@@ -73,20 +76,27 @@ export async function handleEnodeApiRequest(req: Request): Promise<Response> {
       const fiveMinDays = Number(url.searchParams.get("fiveMinDays") ?? "120");
       const hourlyRetainDays = Number(url.searchParams.get("hourlyRetainDays") ?? "730");
 
-      const [{ data: hourly, error: hourlyError }, { data: daily, error: dailyError }, { data: prune, error: pruneError }] =
-        await Promise.all([
-          db.rpc("enode_rollup_hourly", { p_hours_back: hourlyHours }),
-          db.rpc("enode_rollup_daily", { p_days_back: dailyDays }),
-          db.rpc("enode_prune_telemetry", {
-            p_raw_days: rawDays,
-            p_5m_days: fiveMinDays,
-            p_hourly_days: hourlyRetainDays,
-          }),
-        ]);
+      const [
+        { data: hourly, error: hourlyError },
+        { data: daily, error: dailyError },
+        { data: prune, error: pruneError },
+      ] = await Promise.all([
+        db.rpc("enode_rollup_hourly", { p_hours_back: hourlyHours }),
+        db.rpc("enode_rollup_daily", { p_days_back: dailyDays }),
+        db.rpc("enode_prune_telemetry", {
+          p_raw_days: rawDays,
+          p_5m_days: fiveMinDays,
+          p_hourly_days: hourlyRetainDays,
+        }),
+      ]);
       if (hourlyError || dailyError || pruneError) {
         return json(
           {
-            error: hourlyError?.message ?? dailyError?.message ?? pruneError?.message ?? "Rollup job failed",
+            error:
+              hourlyError?.message ??
+              dailyError?.message ??
+              pruneError?.message ??
+              "Rollup job failed",
           },
           500,
         );
@@ -189,11 +199,7 @@ export async function handleEnodeApiRequest(req: Request): Promise<Response> {
 
       if (url.searchParams.get("refresh") === "true") {
         try {
-          await syncSingleDevice(
-            auth.companyId,
-            row.enode_device_id,
-            row.device_type,
-          );
+          await syncSingleDevice(auth.companyId, row.enode_device_id, row.device_type);
           const { data: refreshed } = await db
             .from("enode_devices")
             .select("*")
@@ -219,11 +225,7 @@ export async function handleEnodeApiRequest(req: Request): Promise<Response> {
         .eq("id", deviceId)
         .maybeSingle();
       if (!row) return json({ error: "Device not found" }, 404);
-      await syncSingleDevice(
-        auth.companyId,
-        row.enode_device_id,
-        row.device_type,
-      );
+      await syncSingleDevice(auth.companyId, row.enode_device_id, row.device_type);
       return json({ ok: true });
     }
 
@@ -249,7 +251,10 @@ export async function handleEnodeApiRequest(req: Request): Promise<Response> {
           user_id: auth.userId,
           company_id: auth.companyId,
           expo_push_token: expoPushToken,
-          platform: body.platform === "android" || body.platform === "ios" || body.platform === "web" ? body.platform : "web",
+          platform:
+            body.platform === "android" || body.platform === "ios" || body.platform === "web"
+              ? body.platform
+              : "web",
           app_version: body.appVersion ?? "1.0.0",
           enabled: true,
           last_seen_at: new Date().toISOString(),
@@ -265,7 +270,9 @@ export async function handleEnodeApiRequest(req: Request): Promise<Response> {
       const siteId = url.searchParams.get("siteId");
       const q = db
         .from("telemetry_latest_state")
-        .select("device_id,site_id,solar_output_kw,load_draw_kw,battery_soc_percent,inverter_status,grid_status,fault_code,warning_code,system_timestamp,updated_at")
+        .select(
+          "device_id,site_id,solar_output_kw,load_draw_kw,battery_soc_percent,inverter_status,grid_status,fault_code,warning_code,system_timestamp,updated_at",
+        )
         .eq("tenant_id", auth.companyId)
         .order("updated_at", { ascending: false })
         .limit(500);
@@ -281,34 +288,38 @@ export async function handleEnodeApiRequest(req: Request): Promise<Response> {
 
       const { data: fallback, error: fallbackError } = await db
         .from("enode_telemetry_latest")
-        .select("device_id,production_kw,charge_kw,battery_level_pct,connection_status,fault_state,last_seen_at,updated_at")
+        .select(
+          "device_id,production_kw,charge_kw,battery_level_pct,connection_status,fault_state,last_seen_at,updated_at",
+        )
         .eq("company_id", auth.companyId)
         .order("updated_at", { ascending: false })
         .limit(500);
       if (fallbackError) return json({ error: fallbackError.message }, 500);
 
-      const points = (fallback ?? []).map((row: {
-        device_id: string;
-        production_kw: number | null;
-        charge_kw: number | null;
-        battery_level_pct: number | null;
-        connection_status: string | null;
-        fault_state: string | null;
-        last_seen_at: string | null;
-        updated_at: string;
-      }) => ({
-        device_id: row.device_id,
-        site_id: null,
-        solar_output_kw: Number(row.production_kw ?? 0),
-        load_draw_kw: Number(row.charge_kw ?? 0),
-        battery_soc_percent: row.battery_level_pct,
-        inverter_status: row.connection_status ?? "unknown",
-        grid_status: "unknown",
-        fault_code: row.fault_state ?? null,
-        warning_code: null,
-        system_timestamp: row.last_seen_at ?? row.updated_at,
-        updated_at: row.updated_at,
-      }));
+      const points = (fallback ?? []).map(
+        (row: {
+          device_id: string;
+          production_kw: number | null;
+          charge_kw: number | null;
+          battery_level_pct: number | null;
+          connection_status: string | null;
+          fault_state: string | null;
+          last_seen_at: string | null;
+          updated_at: string;
+        }) => ({
+          device_id: row.device_id,
+          site_id: null,
+          solar_output_kw: Number(row.production_kw ?? 0),
+          load_draw_kw: Number(row.charge_kw ?? 0),
+          battery_soc_percent: row.battery_level_pct,
+          inverter_status: row.connection_status ?? "unknown",
+          grid_status: "unknown",
+          fault_code: row.fault_state ?? null,
+          warning_code: null,
+          system_timestamp: row.last_seen_at ?? row.updated_at,
+          updated_at: row.updated_at,
+        }),
+      );
       return json({ points, source: "enode_telemetry_latest_fallback" });
     }
 
@@ -338,12 +349,19 @@ export async function handleEnodeApiRequest(req: Request): Promise<Response> {
         .limit(500);
       if (error) return json({ error: error.message }, 500);
       return json({
-        points: (data ?? []).map((p: { production_kw: number; charge_kw: number; grid_kw: number; bucket_start: string }) => ({
-          production_kw: p.production_kw,
-          charge_kw: p.charge_kw,
-          grid_kw: p.grid_kw,
-          recorded_at: p.bucket_start,
-        })),
+        points: (data ?? []).map(
+          (p: {
+            production_kw: number;
+            charge_kw: number;
+            grid_kw: number;
+            bucket_start: string;
+          }) => ({
+            production_kw: p.production_kw,
+            charge_kw: p.charge_kw,
+            grid_kw: p.grid_kw,
+            recorded_at: p.bucket_start,
+          }),
+        ),
       });
     }
 
@@ -359,9 +377,6 @@ export async function handleEnodeApiRequest(req: Request): Promise<Response> {
     return json({ error: "Not found" }, 404);
   } catch (err) {
     console.error("[enode-api]", err);
-    return json(
-      { error: err instanceof Error ? err.message : "Internal error" },
-      500,
-    );
+    return json({ error: err instanceof Error ? err.message : "Internal error" }, 500);
   }
 }

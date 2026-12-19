@@ -96,33 +96,29 @@ export function evaluateTokenReserveThreshold(
   now = new Date(),
 ): WalletThresholdEvaluation {
   const spend = resolveDailySpend(meter, purchases);
-  const volume = meter.last_purchase_at && meter.last_purchase_amount_kobo
-    ? buildVolumeMeterProjection(
-      meter,
-      purchases as VolumePurchaseRow[],
-      meter.last_purchase_at,
-      meter.last_purchase_amount_kobo,
-      now,
-    )
-    : null;
+  const volume =
+    meter.last_purchase_at && meter.last_purchase_amount_kobo
+      ? buildVolumeMeterProjection(
+          meter,
+          purchases as VolumePurchaseRow[],
+          meter.last_purchase_at,
+          meter.last_purchase_amount_kobo,
+          now,
+        )
+      : null;
 
   const volumePct = volume?.volume_remaining_pct ?? null;
   const { level } = classifyCapacityAlertLevel(volumePct);
-  const tier = pickCapacityAlertTier(
-    meter,
-    level,
-    volumePct,
-    now,
-  );
+  const tier = pickCapacityAlertTier(meter, level, volumePct, now);
 
   const remainingKobo =
     meter.last_purchase_amount_kobo && meter.last_purchase_at
       ? computeRemainingKobo(
-        meter.last_purchase_amount_kobo,
-        meter.last_purchase_at,
-        spend.dailySpendKobo,
-        now,
-      )
+          meter.last_purchase_amount_kobo,
+          meter.last_purchase_at,
+          spend.dailySpendKobo,
+          now,
+        )
       : null;
 
   return {

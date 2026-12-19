@@ -39,19 +39,14 @@ export function LegalLayout({
               className="grid place-items-center h-9 w-9 rounded-lg border"
               style={{
                 borderColor: "rgba(255,215,0,0.35)",
-                background:
-                  "linear-gradient(135deg, rgba(255,215,0,0.15), rgba(0,255,157,0.08))",
+                background: "linear-gradient(135deg, rgba(255,215,0,0.15), rgba(0,255,157,0.08))",
               }}
             >
               <Sun className="h-4 w-4" style={{ color: GOLD }} />
             </span>
             <div className="leading-tight">
-              <p className="text-[12px] font-bold tracking-[0.18em]">
-                ESO ENERGY TECH LIMITED
-              </p>
-              <p className="text-[9px] tracking-[0.32em] text-white/40 font-mono">
-                RC · NIGERIA
-              </p>
+              <p className="text-[12px] font-bold tracking-[0.18em]">ESO ENERGY TECH LIMITED</p>
+              <p className="text-[9px] tracking-[0.32em] text-white/40 font-mono">RC · NIGERIA</p>
             </div>
           </Link>
           <Link
@@ -74,9 +69,7 @@ export function LegalLayout({
           {eyebrow}
         </p>
         <h1 className="text-3xl md:text-5xl font-bold tracking-tight">{title}</h1>
-        <p className="mt-3 text-sm text-white/50 font-mono">
-          Last updated: {updated}
-        </p>
+        <p className="mt-3 text-sm text-white/50 font-mono">Last updated: {updated}</p>
       </section>
 
       {/* Body */}
@@ -85,8 +78,7 @@ export function LegalLayout({
           className="rounded-2xl border p-6 md:p-10 space-y-8 text-[15px] leading-relaxed text-white/80"
           style={{
             borderColor: "rgba(255,255,255,0.08)",
-            background:
-              "linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01))",
+            background: "linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01))",
           }}
         >
           {children}
@@ -94,18 +86,11 @@ export function LegalLayout({
       </main>
 
       {/* Footer */}
-      <footer
-        className="border-t"
-        style={{ borderColor: "rgba(255,255,255,0.06)" }}
-      >
+      <footer className="border-t" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
         <div className="mx-auto max-w-7xl px-4 md:px-8 py-10 grid md:grid-cols-3 gap-6 text-sm text-white/70">
           <p className="flex items-start gap-2">
-            <MapPin
-              className="h-4 w-4 mt-0.5 shrink-0"
-              style={{ color: GOLD }}
-            />
-            6 Uche Step by Step Street, off St. Christopher Road, Oyolu 33,
-            Onitsha, Anambra, Nigeria.
+            <MapPin className="h-4 w-4 mt-0.5 shrink-0" style={{ color: GOLD }} />6 Uche Step by
+            Step Street, off St. Christopher Road, Oyolu 33, Onitsha, Anambra, Nigeria.
           </p>
           <p className="flex items-center gap-2">
             <Phone className="h-4 w-4 shrink-0" style={{ color: GOLD }} />

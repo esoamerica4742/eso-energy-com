@@ -17,16 +17,17 @@ Use **Sandbox** for testing (`MONNIFY_ENV=sandbox`).
 
 Set on the project (`pndsuzscjedumjhadtio` or your ref):
 
-| Secret | Description |
-|--------|-------------|
-| `MONNIFY_API_KEY` | Merchant API key |
-| `MONNIFY_SECRET_KEY` | Merchant secret (also used for webhook HMAC) |
-| `MONNIFY_CONTRACT_CODE` | Contract code |
-| `MONNIFY_ENV` | `sandbox` or `live` |
-| `MONNIFY_BASE_URL` | Optional override (`https://sandbox.monnify.com` / `https://api.monnify.com`) |
-| `ESO_PAY_LOW_TOKEN_WEBHOOK_URL` | Optional — receives `eso_pay.low_token_warning` events at 10% / 5% |
-| `ESO_PAY_LOW_TOKEN_WEBHOOK_SECRET` | Optional — HMAC-SHA512 for `X-Eso-Pay-Signature` |
-| `ESO_PAY_CRON_SECRET` | Protects `/power-shield/cron` and `/utilities/fulfillment/cron` |
+| Secret                             | Description                                                                                                   |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `MONNIFY_API_KEY`                  | Merchant API key                                                                                              |
+| `MONNIFY_SECRET_KEY`               | Merchant secret (also used for webhook HMAC)                                                                  |
+| `MONNIFY_CONTRACT_CODE`            | Contract code                                                                                                 |
+| `MONNIFY_ENV`                      | `sandbox` or `live`                                                                                           |
+| `MONNIFY_BASE_URL`                 | Optional override (`https://sandbox.monnify.com` / `https://api.monnify.com`)                                 |
+| `ESO_PAY_LOW_TOKEN_WEBHOOK_URL`    | Optional — receives `eso_pay.low_token_warning` events at 10% / 5%                                            |
+| `ESO_PAY_LOW_TOKEN_WEBHOOK_SECRET` | Optional — HMAC-SHA512 for `X-Eso-Pay-Signature`                                                              |
+| `ESO_PAY_CRON_SECRET`              | Protects `/power-shield/cron`, `/utilities/fulfillment/cron`, `/reconciliation/cron`, and `eso-pay-reconcile` |
+| `ESO_PAY_PIN_PEPPER`               | Server-side pepper for salted transaction PIN hashes (required before wallet spend)                           |
 
 Existing Supabase vars (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY`) are required by edge functions.
 
@@ -118,14 +119,14 @@ If the screen only shows “Transfer any amount” with no account number:
 
 ## API surface (mobile → BFF)
 
-| Method | Path | Purpose |
-|--------|------|---------|
-| GET | `/wallet` | Balance |
-| GET/POST | `/wallet/reserved-account` | NUBAN funding |
-| GET | `/utilities/providers` | Billers (synced from Monnify) |
-| POST | `/utilities/validate` | Meter validation |
-| POST | `/utilities/purchase` | Quick Pay |
-| POST | `/bills/:id/pay` | Pay invoice from wallet (legacy / monitoring) |
+| Method   | Path                       | Purpose                                       |
+| -------- | -------------------------- | --------------------------------------------- |
+| GET      | `/wallet`                  | Balance                                       |
+| GET/POST | `/wallet/reserved-account` | NUBAN funding                                 |
+| GET      | `/utilities/providers`     | Billers (synced from Monnify)                 |
+| POST     | `/utilities/validate`      | Meter validation                              |
+| POST     | `/utilities/purchase`      | Quick Pay                                     |
+| POST     | `/bills/:id/pay`           | Pay invoice from wallet (legacy / monitoring) |
 
 ## Troubleshooting
 

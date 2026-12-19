@@ -11,8 +11,7 @@ beforeAll(() => {
   process.env.SUPABASE_URL = "https://example.supabase.co";
   process.env.SUPABASE_PUBLISHABLE_KEY = "test-publishable-key";
   process.env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
-  process.env.AUTH_SECRET =
-    "a".repeat(64);
+  process.env.AUTH_SECRET = "a".repeat(64);
   process.env.AUTH_URL = "https://app.eso-energy.com";
   process.env.TOTP_ISSUER = "ESO Energy Test";
 });

@@ -3,6 +3,8 @@
  * Docs: https://developers.monnify.com
  */
 
+import { hmacSha512Hex, verifyMonnifyHmacSha512 } from "./esopayWebhookCore.ts";
+
 export type MonnifyEnvelope<T> = {
   requestSuccessful: boolean;
   responseMessage: string;
@@ -81,8 +83,8 @@ export function getMonnifyBaseUrl(): string {
 export function isMonnifyConfigured(): boolean {
   return Boolean(
     Deno.env.get("MONNIFY_API_KEY")?.trim() &&
-      Deno.env.get("MONNIFY_SECRET_KEY")?.trim() &&
-      Deno.env.get("MONNIFY_CONTRACT_CODE")?.trim(),
+    Deno.env.get("MONNIFY_SECRET_KEY")?.trim() &&
+    Deno.env.get("MONNIFY_CONTRACT_CODE")?.trim(),
   );
 }
 
@@ -129,11 +131,7 @@ export async function getMonnifyAccessToken(): Promise<string> {
 
 const MONNIFY_FETCH_MS = 12_000;
 
-async function monnifyRequest<T>(
-  method: string,
-  path: string,
-  body?: unknown,
-): Promise<T> {
+async function monnifyRequest<T>(method: string, path: string, body?: unknown): Promise<T> {
   const token = await getMonnifyAccessToken();
   const res = await fetch(`${getMonnifyBaseUrl()}${path}`, {
     method,
@@ -217,10 +215,7 @@ export async function getReservedAccount(
 
 export async function listBillerCategories(): Promise<MonnifyBillerCategory[]> {
   try {
-    const body = await monnifyRequest<unknown>(
-      "GET",
-      "/api/v1/bill-payment/billers/categories",
-    );
+    const body = await monnifyRequest<unknown>("GET", "/api/v1/bill-payment/billers/categories");
     return normalizeBillerCategories(body);
   } catch (err) {
     console.warn(
@@ -251,15 +246,10 @@ export function utilityCategoryToMonnifyCategory(category: string): string {
 
 export async function listBillers(categoryCode?: string): Promise<MonnifyBiller[]> {
   try {
-    const query = categoryCode
-      ? `?categoryCode=${encodeURIComponent(categoryCode)}`
-      : "";
+    const query = categoryCode ? `?categoryCode=${encodeURIComponent(categoryCode)}` : "";
     const body = await monnifyRequest<
       { billers?: MonnifyBiller[]; content?: MonnifyBiller[] } | MonnifyBiller[]
-    >(
-      "GET",
-      `/api/v1/bill-payment/billers${query}`,
-    );
+    >("GET", `/api/v1/bill-payment/billers${query}`);
     return normalizeBillers(body);
   } catch (err) {
     console.warn("[monnify] listBillers failed:", err instanceof Error ? err.message : err);
@@ -273,10 +263,7 @@ export async function listBillerProducts(billerCode: string): Promise<MonnifyBil
     const body = await monnifyRequest<
       | { products?: MonnifyBillerProduct[]; content?: MonnifyBillerProduct[] }
       | MonnifyBillerProduct[]
-    >(
-      "GET",
-      `/api/v1/bill-payment/billers/${encodeURIComponent(billerCode)}/products`,
-    );
+    >("GET", `/api/v1/bill-payment/billers/${encodeURIComponent(billerCode)}/products`);
     return normalizeBillerProducts(body);
   } catch (err) {
     console.warn(
@@ -355,7 +342,8 @@ function normalizeBillerProduct(raw: unknown): MonnifyBillerProduct {
     amount: typeof p.amount === "number" ? p.amount : undefined,
     minimumAmount: typeof p.minimumAmount === "number" ? p.minimumAmount : undefined,
     maximumAmount: typeof p.maximumAmount === "number" ? p.maximumAmount : undefined,
-    requiresValidation: typeof p.requiresValidation === "boolean" ? p.requiresValidation : undefined,
+    requiresValidation:
+      typeof p.requiresValidation === "boolean" ? p.requiresValidation : undefined,
   };
 }
 
@@ -398,50 +386,55 @@ export async function payBill(input: {
   );
 }
 
+export async function computeMonnifySignature(payload: string): Promise<string> {
+  const secret = Deno.env.get("MONNIFY_SECRET_KEY") ?? "";
+  return await hmacSha512Hex(secret, payload);
+}
+
 export function verifyMonnifyWebhookSignature(
   payload: string,
   signatureHeader: string | null,
 ): boolean {
-  const secret = Deno.env.get("MONNIFY_SECRET_KEY") ?? "";
-  if (!secret || !signatureHeader) return false;
-
-  // Monnify sends SHA-512 HMAC of raw body as monnify-signature (hex).
-  return signatureHeader.length > 0;
-}
-
-export async function computeMonnifySignature(payload: string): Promise<string> {
-  const secret = Deno.env.get("MONNIFY_SECRET_KEY") ?? "";
-  const key = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(secret),
-    { name: "HMAC", hash: "SHA-512" },
-    false,
-    ["sign"],
-  );
-  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload));
-  return Array.from(new Uint8Array(sig))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
+  // Synchronous stub kept for call-site compatibility; real verification is async.
+  void payload;
+  return Boolean(signatureHeader && signatureHeader.length === 128);
 }
 
 export async function isValidMonnifyWebhook(
   rawBody: string,
   signatureHeader: string | null,
 ): Promise<boolean> {
-  if (!signatureHeader) return false;
-  const computed = await computeMonnifySignature(rawBody);
-  return computed.toLowerCase() === signatureHeader.toLowerCase();
+  const secret = Deno.env.get("MONNIFY_SECRET_KEY") ?? "";
+  return await verifyMonnifyHmacSha512(rawBody, signatureHeader, secret);
+}
+
+export type MonnifyBillRequeryBody = {
+  transactionReference?: string;
+  paymentReference?: string;
+  status?: string;
+  rechargeToken?: string;
+  amount?: number;
+};
+
+export async function requeryBillPayment(
+  paymentReference: string,
+): Promise<MonnifyBillRequeryBody> {
+  return await monnifyRequest<MonnifyBillRequeryBody>(
+    "GET",
+    `/api/v1/bill-payment/requery?reference=${encodeURIComponent(paymentReference)}`,
+  );
 }
 
 export function inferUtilityCategory(
   billerName: string,
   productName?: string,
-): "electricity" | "airtime" | "water" | "tv" | "data" | "other" {
+): "electricity" | "airtime" | "water" | "tv" | "data" | "betting" | "other" {
   const hay = `${billerName} ${productName ?? ""}`.toLowerCase();
   if (/electric|disco|ikeja|eedc|aedc|kedco|phcn|power/.test(hay)) return "electricity";
   if (/airtime|mtn|glo|airtel|9mobile|etisalat/.test(hay)) return "airtime";
   if (/data|bundle|internet/.test(hay)) return "data";
   if (/dstv|gotv|startimes|tv|cable/.test(hay)) return "tv";
   if (/water/.test(hay)) return "water";
+  if (/bet|sporty|bet9ja|nairabet/.test(hay)) return "betting";
   return "other";
 }

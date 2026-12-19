@@ -28,6 +28,10 @@ Write-Host "Deploying eso-pay-api..." -ForegroundColor Cyan
 npx supabase@latest functions deploy eso-pay-api
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+Write-Host "Deploying eso-pay-reconcile..." -ForegroundColor Cyan
+npx supabase@latest functions deploy eso-pay-reconcile --no-verify-jwt
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
 Write-Host "`nRunning API smoke test..." -ForegroundColor Cyan
 node scripts/probe-eso-pay-api.mjs
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

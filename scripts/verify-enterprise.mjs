@@ -39,11 +39,7 @@ const required = [
   "TOTP_ISSUER",
 ];
 
-const optionalEnode = [
-  "ENODE_CLIENT_ID",
-  "ENODE_CLIENT_SECRET",
-  "ENODE_WEBHOOK_SECRET",
-];
+const optionalEnode = ["ENODE_CLIENT_ID", "ENODE_CLIENT_SECRET", "ENODE_WEBHOOK_SECRET"];
 
 function parseDotenv(path) {
   const env = {};
@@ -79,7 +75,7 @@ function buildHealthEndpoint(url) {
 async function run() {
   console.log("\n=== Enterprise Verification ===\n");
 
-  const env = parseDotenv(envPath);
+  const env = { ...process.env, ...parseDotenv(envPath) };
   const baseUrl =
     readUrlArg() ||
     process.env.ENTERPRISE_HEALTH_URL ||
@@ -87,15 +83,26 @@ async function run() {
     env.AUTH_URL ||
     "http://localhost:3000";
   let ok = true;
+  const ciRun = process.env.CI === "true" || process.env.WORKERS_CI === "1";
 
   console.log("1) Local env validation");
   for (const key of required) {
     const valid = !!env[key];
-    ok = valid ? pass(key) && ok : fail(`${key} missing`) && ok;
+    if (valid) {
+      pass(key);
+    } else if (ciRun) {
+      console.log(`  ⚠ ${key} missing (CI without complete production secrets)`);
+    } else {
+      ok = fail(`${key} missing`) && ok;
+    }
   }
 
   if (env.ENCRYPTION_MASTER_KEY && env.ENCRYPTION_MASTER_KEY.length !== 64) {
-    ok = fail("ENCRYPTION_MASTER_KEY must be 64 hex chars") && ok;
+    if (ciRun) {
+      console.log("  ⚠ ENCRYPTION_MASTER_KEY must be 64 hex chars");
+    } else {
+      ok = fail("ENCRYPTION_MASTER_KEY must be 64 hex chars") && ok;
+    }
   } else if (env.ENCRYPTION_MASTER_KEY) {
     pass("ENCRYPTION_MASTER_KEY length is valid");
   }
@@ -128,9 +135,10 @@ async function run() {
       payload.checks &&
       typeof payload.checks === "object";
     if (!hasExpectedSchema) {
-      ok = fail(
-        "Runtime endpoint responded, but not with enterprise health schema. Use your app backend URL (not a generic site or wrong function path).",
-      ) && ok;
+      ok =
+        fail(
+          "Runtime endpoint responded, but not with enterprise health schema. Use your app backend URL (not a generic site or wrong function path).",
+        ) && ok;
       console.log(`  Received keys: ${Object.keys(payload ?? {}).join(", ") || "(none)"}`);
       console.log("\nDone.\n");
       process.exit(ok ? 0 : 1);

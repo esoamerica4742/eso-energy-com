@@ -29,16 +29,13 @@ function getApiBase(): string {
   if (typeof window !== "undefined") {
     return `${window.location.origin}/api/enode`;
   }
-  const supabaseUrl =
-    (import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? "";
+  const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? "";
   return `${supabaseUrl.replace(/\/$/, "")}/functions/v1/enode-api`;
 }
 
 function getRedirectUri(): string {
   if (typeof window !== "undefined") {
-    const fromEnv = import.meta.env.VITE_ENODE_LINK_REDIRECT_URI as
-      | string
-      | undefined;
+    const fromEnv = import.meta.env.VITE_ENODE_LINK_REDIRECT_URI as string | undefined;
     if (fromEnv) return fromEnv;
     return `${window.location.origin}/link-device/callback`;
   }
@@ -46,9 +43,11 @@ function getRedirectUri(): string {
 }
 
 function getAnonKey(): string {
-  return (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string) ??
+  return (
+    (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string) ??
     (import.meta.env.VITE_SUPABASE_ANON_KEY as string) ??
-    "";
+    ""
+  );
 }
 
 async function getAccessToken(): Promise<string> {
@@ -138,9 +137,7 @@ export const enodeClient = {
   },
 
   getDevice(deviceId: string, refresh = false) {
-    return request<EnodeDeviceResponse>(
-      `/devices/${deviceId}${refresh ? "?refresh=true" : ""}`,
-    );
+    return request<EnodeDeviceResponse>(`/devices/${deviceId}${refresh ? "?refresh=true" : ""}`);
   },
 
   syncAll() {
@@ -148,9 +145,7 @@ export const enodeClient = {
   },
 
   getTelemetry(deviceId: string, hours = 24) {
-    return request<EnodeTelemetryResponse>(
-      `/telemetry/${deviceId}?hours=${hours}`,
-    );
+    return request<EnodeTelemetryResponse>(`/telemetry/${deviceId}?hours=${hours}`);
   },
 };
 

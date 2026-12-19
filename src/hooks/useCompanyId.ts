@@ -10,10 +10,7 @@ export function useCompanyId() {
   return useQuery({
     queryKey: COMPANY_ID_KEY,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("company_id")
-        .maybeSingle();
+      const { data, error } = await supabase.from("profiles").select("company_id").maybeSingle();
       if (error) throw error;
       return data?.company_id ?? null;
     },

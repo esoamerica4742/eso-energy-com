@@ -69,9 +69,15 @@ export async function fetchLatestPowerLogs(): Promise<
   if (error) throw error;
   const latest = new Map<string, PowerLog>();
   for (const row of (data ?? []) as Array<{
-    id: number; branch_id: string; solar_generation_kw: number; load_consumption_kw: number;
-    battery_percentage: number; battery_temperature_c: number; grid_status: string;
-    diesel_saved_naira: number; logged_at: string;
+    id: number;
+    branch_id: string;
+    solar_generation_kw: number;
+    load_consumption_kw: number;
+    battery_percentage: number;
+    battery_temperature_c: number;
+    grid_status: string;
+    diesel_saved_naira: number;
+    logged_at: string;
   }>) {
     if (!latest.has(row.branch_id)) {
       latest.set(row.branch_id, {
@@ -102,8 +108,7 @@ export async function fetchDailyOffsetNaira(): Promise<number> {
     .gte("logged_at", since);
   if (error) throw error;
   return (data ?? []).reduce(
-    (acc, r: { diesel_saved_naira: number | null }) =>
-      acc + Number(r.diesel_saved_naira ?? 0),
+    (acc, r: { diesel_saved_naira: number | null }) => acc + Number(r.diesel_saved_naira ?? 0),
     0,
   );
 }

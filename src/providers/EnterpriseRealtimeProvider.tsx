@@ -66,7 +66,8 @@ export function EnterpriseRealtimeProvider({ children }: { children: React.React
           const row = payload.new as EnodeEventRow | null;
           if (!row?.event_type) return;
           if (row.event_type.includes("device")) toast.info("Device status updated");
-          if (row.event_type === "charger:action:updated") toast.success("Charger action completed");
+          if (row.event_type === "charger:action:updated")
+            toast.success("Charger action completed");
           void queryClientRef.current.invalidateQueries({ queryKey: ENODE_DEVICES_KEY });
         },
       )

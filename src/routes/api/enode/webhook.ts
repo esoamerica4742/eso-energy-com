@@ -1,7 +1,5 @@
 import { createAPIFileRoute } from "@tanstack/react-start/api";
-import {
-  verifyWebhookSignature, type EnodeWebhookEvent,
-} from "@/lib/enode-server/enode";
+import { verifyWebhookSignature, type EnodeWebhookEvent } from "@/lib/enode-server/enode";
 import { enqueueWebhookEvent, processWebhookQueueBatch } from "@/lib/enode-server/sync";
 import { ensureEnodeEnv } from "@/lib/enode-server/env";
 
@@ -9,8 +7,7 @@ export const APIRoute = createAPIFileRoute("/api/enode/webhook")({
   POST: async ({ request }) => {
     ensureEnodeEnv();
     const rawBody = await request.text();
-    const deliveryId =
-      request.headers.get("x-enode-delivery") ?? crypto.randomUUID();
+    const deliveryId = request.headers.get("x-enode-delivery") ?? crypto.randomUUID();
     const signature = request.headers.get("x-enode-signature");
 
     if (!verifyWebhookSignature(rawBody, signature)) {

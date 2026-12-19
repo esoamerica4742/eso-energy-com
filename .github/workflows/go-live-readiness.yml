@@ -12,10 +12,6 @@ jobs:
   readiness:
     name: Go Live Readiness
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: eso-energy-com
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -25,10 +21,10 @@ jobs:
         with:
           node-version: "20"
           cache: "npm"
-          cache-dependency-path: eso-energy-com/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --legacy-peer-deps
 
       - name: Static gates
         run: |

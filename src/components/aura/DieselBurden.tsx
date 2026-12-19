@@ -23,23 +23,16 @@ export function DieselBurden({ data, isLoading }: DieselBurdenProps = {}) {
   });
 
   // Resolve effective state: explicit props win over the internal query.
-  const effectiveLoading =
-    isLoading ?? (query.isLoading || query.isFetching);
-  const effectiveData = data !== undefined ? data : query.data ?? null;
+  const effectiveLoading = isLoading ?? (query.isLoading || query.isFetching);
+  const effectiveData = data !== undefined ? data : (query.data ?? null);
   const isEmpty =
-    effectiveData === null ||
-    (Array.isArray(effectiveData) && effectiveData.length === 0);
+    effectiveData === null || (Array.isArray(effectiveData) && effectiveData.length === 0);
 
   if (effectiveLoading && (isEmpty || query.isLoading)) {
     return <DieselBurdenSkeleton />;
   }
   if (isEmpty) {
-    return (
-      <DieselBurdenEmpty
-        onRetry={() => query.refetch()}
-        isRetrying={query.isFetching}
-      />
-    );
+    return <DieselBurdenEmpty onRetry={() => query.refetch()} isRetrying={query.isFetching} />;
   }
 
   const week = effectiveData as DieselDay[];
@@ -48,7 +41,6 @@ export function DieselBurden({ data, isLoading }: DieselBurdenProps = {}) {
   const AVG = Math.round(TOTAL / week.length);
   const totalFmt = TOTAL.toLocaleString("en-US");
   const monetary = Math.round(TOTAL * 1180).toLocaleString("en-US");
-
 
   return (
     <div className="glass-card p-4 md:p-7 flex flex-col gap-4 md:gap-6">
@@ -110,9 +102,7 @@ export function DieselBurden({ data, isLoading }: DieselBurdenProps = {}) {
               borderColor: "oklch(0.74 0.17 165 / 0.35)",
             }}
           >
-            <span
-              className="absolute -top-3.5 right-0 md:-top-2 md:right-[-44px] text-[9px] tracking-[0.18em] uppercase font-mono text-[oklch(0.82_0.16_165)]"
-            >
+            <span className="absolute -top-3.5 right-0 md:-top-2 md:right-[-44px] text-[9px] tracking-[0.18em] uppercase font-mono text-[oklch(0.82_0.16_165)]">
               avg {AVG}L
             </span>
           </div>
@@ -170,10 +160,17 @@ export function DieselBurden({ data, isLoading }: DieselBurdenProps = {}) {
       </div>
 
       {/* Footer ledger */}
-      <div className="hairline rounded-xl px-3 md:px-4 py-2.5 md:py-3 flex items-center justify-between gap-2"
-        style={{ background: "linear-gradient(160deg, oklch(0.18 0.04 175 / 0.18), oklch(0.12 0.02 265 / 0.5))" }}>
+      <div
+        className="hairline rounded-xl px-3 md:px-4 py-2.5 md:py-3 flex items-center justify-between gap-2"
+        style={{
+          background:
+            "linear-gradient(160deg, oklch(0.18 0.04 175 / 0.18), oklch(0.12 0.02 265 / 0.5))",
+        }}
+      >
         <div className="flex flex-col md:flex-row md:items-baseline md:gap-2 min-w-0">
-          <span className="text-[9px] md:text-[10px] tracking-[0.22em] uppercase text-silver">Monetary Equivalent</span>
+          <span className="text-[9px] md:text-[10px] tracking-[0.22em] uppercase text-silver">
+            Monetary Equivalent
+          </span>
           <span className="num text-[14px] md:text-[15px] font-semibold tracking-tight text-[oklch(0.92_0.05_165)]">
             ₦{monetary}
           </span>
@@ -290,12 +287,10 @@ function DieselBurdenEmpty({
           <CloudOff className="absolute -bottom-1 -right-1 h-4 w-4 text-[oklch(0.74_0.06_220)] bg-[oklch(0.10_0.02_265)] rounded-full p-[2px]" />
         </div>
         <div className="space-y-1 max-w-[260px]">
-          <p className="text-sm font-medium tracking-tight">
-            7-day regression dataset unavailable
-          </p>
+          <p className="text-sm font-medium tracking-tight">7-day regression dataset unavailable</p>
           <p className="text-[11px] leading-relaxed text-silver/70">
-            Fuel-flow telemetry from the EsoEnergy mesh hasn't synchronized yet.
-            Bars will materialize the moment a site reports.
+            Fuel-flow telemetry from the EsoEnergy mesh hasn't synchronized yet. Bars will
+            materialize the moment a site reports.
           </p>
         </div>
         <button

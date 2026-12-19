@@ -61,4 +61,6 @@ console.log("\nDeploy complete.");
 console.log("  https://app.eso-energy.com/welcome");
 console.log("  https://app.eso-energy.com/api/health/enterprise");
 console.log("\nIf DNS is not live yet, attach eso-energy.com zone to this Cloudflare account,");
-console.log("then re-run deploy or add a proxied CNAME: app -> eso-energy-app.<account>.workers.dev");
+console.log(
+  "then re-run deploy or add a proxied CNAME: app -> eso-energy-app.<account>.workers.dev",
+);

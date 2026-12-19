@@ -1,11 +1,6 @@
 import { useState } from "react";
 import { Sun, Zap, Fuel, MapPin, Activity } from "lucide-react";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 type PowerSource = "solar" | "grid" | "diesel";
 
@@ -24,17 +19,91 @@ type Branch = {
 };
 
 const BRANCHES: Branch[] = [
-  { id: "vi",  name: "Victoria Island Branch",   city: "Lagos",        region: "Lagos State",        source: "solar",  loadKw: 142.4, batterySoc: 88, uptime: "99.98%", x: 22, y: 78 },
-  { id: "ab",  name: "Abuja Central Hub",        city: "Abuja",        region: "FCT",                source: "grid",   loadKw: 218.7, batterySoc: 64, uptime: "99.91%", x: 50, y: 50 },
-  { id: "ph",  name: "Port Harcourt Supermarket",city: "Port Harcourt",region: "Rivers State",       source: "diesel", loadKw: 96.2,  batterySoc: 31, uptime: "99.62%", x: 48, y: 84 },
-  { id: "kn",  name: "Kano Logistics Depot",     city: "Kano",         region: "Kano State",         source: "solar",  loadKw: 174.0, batterySoc: 92, uptime: "99.95%", x: 52, y: 20 },
-  { id: "ib",  name: "Ibadan Regional Office",   city: "Ibadan",       region: "Oyo State",          source: "solar",  loadKw: 88.3,  batterySoc: 79, uptime: "99.93%", x: 28, y: 70 },
-  { id: "en",  name: "Enugu Trade Centre",       city: "Enugu",        region: "Enugu State",        source: "grid",   loadKw: 121.5, batterySoc: 70, uptime: "99.88%", x: 56, y: 70 },
+  {
+    id: "vi",
+    name: "Victoria Island Branch",
+    city: "Lagos",
+    region: "Lagos State",
+    source: "solar",
+    loadKw: 142.4,
+    batterySoc: 88,
+    uptime: "99.98%",
+    x: 22,
+    y: 78,
+  },
+  {
+    id: "ab",
+    name: "Abuja Central Hub",
+    city: "Abuja",
+    region: "FCT",
+    source: "grid",
+    loadKw: 218.7,
+    batterySoc: 64,
+    uptime: "99.91%",
+    x: 50,
+    y: 50,
+  },
+  {
+    id: "ph",
+    name: "Port Harcourt Supermarket",
+    city: "Port Harcourt",
+    region: "Rivers State",
+    source: "diesel",
+    loadKw: 96.2,
+    batterySoc: 31,
+    uptime: "99.62%",
+    x: 48,
+    y: 84,
+  },
+  {
+    id: "kn",
+    name: "Kano Logistics Depot",
+    city: "Kano",
+    region: "Kano State",
+    source: "solar",
+    loadKw: 174.0,
+    batterySoc: 92,
+    uptime: "99.95%",
+    x: 52,
+    y: 20,
+  },
+  {
+    id: "ib",
+    name: "Ibadan Regional Office",
+    city: "Ibadan",
+    region: "Oyo State",
+    source: "solar",
+    loadKw: 88.3,
+    batterySoc: 79,
+    uptime: "99.93%",
+    x: 28,
+    y: 70,
+  },
+  {
+    id: "en",
+    name: "Enugu Trade Centre",
+    city: "Enugu",
+    region: "Enugu State",
+    source: "grid",
+    loadKw: 121.5,
+    batterySoc: 70,
+    uptime: "99.88%",
+    x: 56,
+    y: 70,
+  },
 ];
 
 const SOURCE_META: Record<
   PowerSource,
-  { label: string; fg: string; bg: string; ring: string; glow: string; pin: string; icon: typeof Sun }
+  {
+    label: string;
+    fg: string;
+    bg: string;
+    ring: string;
+    glow: string;
+    pin: string;
+    icon: typeof Sun;
+  }
 > = {
   solar: {
     label: "Running on Solar",
@@ -83,11 +152,7 @@ function StatusTag({ source }: { source: PowerSource }) {
   );
 }
 
-function NigeriaMap({
-  onSelectPin,
-}: {
-  onSelectPin: (b: Branch) => void;
-}) {
+function NigeriaMap({ onSelectPin }: { onSelectPin: (b: Branch) => void }) {
   return (
     <div
       className="relative overflow-hidden rounded-2xl hairline h-full min-h-[420px]"
@@ -100,7 +165,12 @@ function NigeriaMap({
       <svg className="absolute inset-0 h-full w-full opacity-[0.18]" aria-hidden>
         <defs>
           <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="oklch(0.85 0.02 255)" strokeWidth="0.5" />
+            <path
+              d="M 40 0 L 0 0 0 40"
+              fill="none"
+              stroke="oklch(0.85 0.02 255)"
+              strokeWidth="0.5"
+            />
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill="url(#grid)" />
@@ -155,15 +225,20 @@ function NigeriaMap({
       })}
 
       {/* Legend */}
-      <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 rounded-xl hairline px-3 py-2 backdrop-blur-md"
-        style={{ background: "oklch(0.13 0.003 265 / 0.6)" }}>
+      <div
+        className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 rounded-xl hairline px-3 py-2 backdrop-blur-md"
+        style={{ background: "oklch(0.13 0.003 265 / 0.6)" }}
+      >
         <p className="text-[10px] tracking-[0.22em] uppercase text-silver/80">
           <MapPin className="inline h-3 w-3 mr-1" /> Nigeria · {BRANCHES.length} sites
         </p>
         <div className="flex items-center gap-3 text-[10px] text-silver">
           {(["solar", "grid", "diesel"] as PowerSource[]).map((s) => (
             <span key={s} className="inline-flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full" style={{ background: SOURCE_META[s].pin }} />
+              <span
+                className="h-1.5 w-1.5 rounded-full"
+                style={{ background: SOURCE_META[s].pin }}
+              />
               {s === "solar" ? "Solar" : s === "grid" ? "Grid" : "Diesel"}
             </span>
           ))}
@@ -228,17 +303,33 @@ function BranchCard({
       </div>
 
       <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-lg hairline py-2" style={{ background: "oklch(0.16 0.015 265 / 0.5)" }}>
+        <div
+          className="rounded-lg hairline py-2"
+          style={{ background: "oklch(0.16 0.015 265 / 0.5)" }}
+        >
           <dt className="text-[9px] tracking-[0.18em] uppercase text-silver/70">Load</dt>
-          <dd className="num text-[13px] font-semibold mt-0.5">{branch.loadKw.toFixed(1)} <span className="text-silver/70 text-[10px]">kW</span></dd>
+          <dd className="num text-[13px] font-semibold mt-0.5">
+            {branch.loadKw.toFixed(1)} <span className="text-silver/70 text-[10px]">kW</span>
+          </dd>
         </div>
-        <div className="rounded-lg hairline py-2" style={{ background: "oklch(0.16 0.015 265 / 0.5)" }}>
+        <div
+          className="rounded-lg hairline py-2"
+          style={{ background: "oklch(0.16 0.015 265 / 0.5)" }}
+        >
           <dt className="text-[9px] tracking-[0.18em] uppercase text-silver/70">Battery</dt>
-          <dd className="num text-[13px] font-semibold mt-0.5" style={{ color: branch.batterySoc < 40 ? "oklch(0.85 0.16 75)" : "oklch(0.88 0.16 165)" }}>
+          <dd
+            className="num text-[13px] font-semibold mt-0.5"
+            style={{
+              color: branch.batterySoc < 40 ? "oklch(0.85 0.16 75)" : "oklch(0.88 0.16 165)",
+            }}
+          >
             {branch.batterySoc}%
           </dd>
         </div>
-        <div className="rounded-lg hairline py-2" style={{ background: "oklch(0.16 0.015 265 / 0.5)" }}>
+        <div
+          className="rounded-lg hairline py-2"
+          style={{ background: "oklch(0.16 0.015 265 / 0.5)" }}
+        >
           <dt className="text-[9px] tracking-[0.18em] uppercase text-silver/70">Uptime</dt>
           <dd className="num text-[13px] font-semibold mt-0.5">{branch.uptime}</dd>
         </div>
@@ -272,9 +363,13 @@ export function FleetCommandView({ selectedId, onSelect }: FleetProps = {}) {
           </h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Pill icon={<Sun className="h-3 w-3" />} label={`${counts.solar} Solar`}  source="solar" />
-          <Pill icon={<Zap className="h-3 w-3" />}  label={`${counts.grid} Grid`}   source="grid" />
-          <Pill icon={<Fuel className="h-3 w-3" />} label={`${counts.diesel} Diesel`} source="diesel" />
+          <Pill icon={<Sun className="h-3 w-3" />} label={`${counts.solar} Solar`} source="solar" />
+          <Pill icon={<Zap className="h-3 w-3" />} label={`${counts.grid} Grid`} source="grid" />
+          <Pill
+            icon={<Fuel className="h-3 w-3" />}
+            label={`${counts.diesel} Diesel`}
+            source="diesel"
+          />
           <span className="inline-flex items-center gap-1.5 text-[11px] text-silver ml-1">
             <Activity className="h-3 w-3" /> Realtime · 60 Hz
           </span>
@@ -309,7 +404,9 @@ export function FleetCommandView({ selectedId, onSelect }: FleetProps = {}) {
               <SheetHeader>
                 <SheetTitle className="text-white">{mapPin.name}</SheetTitle>
               </SheetHeader>
-              <p className="text-sm text-zinc-400 mt-1">{mapPin.city} · {mapPin.region}</p>
+              <p className="text-sm text-zinc-400 mt-1">
+                {mapPin.city} · {mapPin.region}
+              </p>
               <div className="mt-3">
                 <StatusTag source={mapPin.source} />
               </div>
@@ -331,7 +428,15 @@ export function FleetCommandView({ selectedId, onSelect }: FleetProps = {}) {
   );
 }
 
-function Pill({ icon, label, source }: { icon: React.ReactNode; label: string; source: PowerSource }) {
+function Pill({
+  icon,
+  label,
+  source,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  source: PowerSource;
+}) {
   const m = SOURCE_META[source];
   return (
     <span

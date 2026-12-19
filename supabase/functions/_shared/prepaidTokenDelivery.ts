@@ -12,7 +12,10 @@ import {
 } from "./prepaidTokenDeliveryCore.ts";
 import { sendTermiiSms } from "./termiiSms.ts";
 
-export type { PrepaidTokenDeliveryInput, PrepaidTokenDeliveryPayload } from "./prepaidTokenDeliveryCore.ts";
+export type {
+  PrepaidTokenDeliveryInput,
+  PrepaidTokenDeliveryPayload,
+} from "./prepaidTokenDeliveryCore.ts";
 export {
   buildPrepaidTokenDeliveryPayload,
   buildPrepaidTokenPushBody,
@@ -81,9 +84,7 @@ export async function deliverPrepaidTokenMultiChannel(
 
   await Promise.all([
     pushMessages.length > 0 ? sendExpoPush(pushMessages) : Promise.resolve(),
-    profile?.phone
-      ? sendTermiiSms(profile.phone, payload.sms_body)
-      : Promise.resolve(),
+    profile?.phone ? sendTermiiSms(profile.phone, payload.sms_body) : Promise.resolve(),
   ]);
 
   return payload;

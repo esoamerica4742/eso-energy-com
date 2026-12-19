@@ -24,9 +24,21 @@ const SITES = [
 ];
 
 const ALERT_TYPES = [
-  { type: "FUEL_DROP_ANOMALY", severity: "critical", msg: (l: number) => `Unauthorised ${l}L fuel drop while asset offline.` },
-  { type: "WIRING_AUDIT_PENDING", severity: "warning", msg: () => "Installer hardware checksum awaiting re-verification." },
-  { type: "PERIMETER_HANDSHAKE", severity: "info", msg: () => "Perimeter sensor handshake verified." },
+  {
+    type: "FUEL_DROP_ANOMALY",
+    severity: "critical",
+    msg: (l: number) => `Unauthorised ${l}L fuel drop while asset offline.`,
+  },
+  {
+    type: "WIRING_AUDIT_PENDING",
+    severity: "warning",
+    msg: () => "Installer hardware checksum awaiting re-verification.",
+  },
+  {
+    type: "PERIMETER_HANDSHAKE",
+    severity: "info",
+    msg: () => "Perimeter sensor handshake verified.",
+  },
 ];
 
 async function ensureCompanyAndBranches(): Promise<string[]> {
@@ -101,7 +113,12 @@ export function DevSeeder() {
 
   const [streaming, setStreaming] = useState(false);
   const [elapsed, setElapsed] = useState(0);
-  const [latestAlert, setLatestAlert] = useState<{ id: string; site: string; code: string; message: string } | null>(null);
+  const [latestAlert, setLatestAlert] = useState<{
+    id: string;
+    site: string;
+    code: string;
+    message: string;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const tickRef = useRef<number | null>(null);
@@ -110,7 +127,10 @@ export function DevSeeder() {
 
   useEffect(() => {
     const url = new URL(window.location.href);
-    const enabled = import.meta.env.DEV || url.searchParams.get("dev") === "1" || localStorage.getItem("aura_dev") === "1";
+    const enabled =
+      import.meta.env.DEV ||
+      url.searchParams.get("dev") === "1" ||
+      localStorage.getItem("aura_dev") === "1";
     setVisible(enabled);
   }, []);
 
@@ -213,8 +233,10 @@ export function DevSeeder() {
           role="alert"
           className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] hairline rounded-xl px-4 py-3 flex items-center gap-3 backdrop-blur-md animate-in fade-in slide-in-from-top-2"
           style={{
-            background: "linear-gradient(135deg, oklch(0.20 0.08 25 / 0.85), oklch(0.14 0.02 265 / 0.92))",
-            boxShadow: "0 0 0 1px oklch(0.66 0.24 25 / 0.55), 0 20px 60px -10px oklch(0.66 0.24 25 / 0.45)",
+            background:
+              "linear-gradient(135deg, oklch(0.20 0.08 25 / 0.85), oklch(0.14 0.02 265 / 0.92))",
+            boxShadow:
+              "0 0 0 1px oklch(0.66 0.24 25 / 0.55), 0 20px 60px -10px oklch(0.66 0.24 25 / 0.45)",
             maxWidth: "min(560px, calc(100vw - 2rem))",
           }}
         >
@@ -224,7 +246,9 @@ export function DevSeeder() {
             <p className="text-[10px] tracking-[0.22em] uppercase font-semibold text-[oklch(0.88_0.16_25)]">
               {latestAlert.code} · {latestAlert.site}
             </p>
-            <p className="text-xs text-[oklch(0.92_0.05_25)] mt-0.5 truncate">{latestAlert.message}</p>
+            <p className="text-xs text-[oklch(0.92_0.05_25)] mt-0.5 truncate">
+              {latestAlert.message}
+            </p>
           </div>
           <button
             type="button"
@@ -240,7 +264,10 @@ export function DevSeeder() {
       {error && (
         <div
           className="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 hairline rounded-md px-3 py-2 text-[11px] text-[oklch(0.85_0.18_25)] backdrop-blur-md"
-          style={{ background: "oklch(0.20 0.08 25 / 0.85)", maxWidth: "min(520px, calc(100vw - 2rem))" }}
+          style={{
+            background: "oklch(0.20 0.08 25 / 0.85)",
+            maxWidth: "min(520px, calc(100vw - 2rem))",
+          }}
         >
           {error}
         </div>
@@ -256,7 +283,9 @@ export function DevSeeder() {
           maxWidth: "calc(100vw - 1.5rem)",
         }}
       >
-        <span className="text-[9px] tracking-[0.28em] uppercase text-silver/70 hidden sm:inline">Dev</span>
+        <span className="text-[9px] tracking-[0.28em] uppercase text-silver/70 hidden sm:inline">
+          Dev
+        </span>
         <span className="hidden sm:inline h-3 w-px bg-[oklch(0.30_0.03_265)] mx-1" />
 
         <button
@@ -268,14 +297,21 @@ export function DevSeeder() {
           style={
             seedFlash
               ? {
-                  boxShadow: "0 0 0 1px oklch(0.74 0.17 165 / 0.7), 0 0 30px oklch(0.74 0.17 165 / 0.5)",
+                  boxShadow:
+                    "0 0 0 1px oklch(0.74 0.17 165 / 0.7), 0 0 30px oklch(0.74 0.17 165 / 0.5)",
                   color: "oklch(0.92 0.14 165)",
                 }
               : undefined
           }
         >
-          {seeding ? <Loader2 className="h-3 w-3 animate-spin" /> : <FlaskConical className="h-3 w-3" />}
-          <span className="hidden md:inline">{seeding ? "Seeding…" : seedFlash ? "Seeded" : "Seed 7d"}</span>
+          {seeding ? (
+            <Loader2 className="h-3 w-3 animate-spin" />
+          ) : (
+            <FlaskConical className="h-3 w-3" />
+          )}
+          <span className="hidden md:inline">
+            {seeding ? "Seeding…" : seedFlash ? "Seeded" : "Seed 7d"}
+          </span>
         </button>
 
         {streaming ? (
@@ -298,9 +334,11 @@ export function DevSeeder() {
             aria-label="Generate live insert stream"
             className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[10px] tracking-[0.2em] uppercase font-semibold transition-all"
             style={{
-              background: "linear-gradient(135deg, oklch(0.78 0.17 165 / 0.22), oklch(0.74 0.13 215 / 0.22))",
+              background:
+                "linear-gradient(135deg, oklch(0.78 0.17 165 / 0.22), oklch(0.74 0.13 215 / 0.22))",
               color: "oklch(0.92 0.14 165)",
-              boxShadow: "0 0 0 1px oklch(0.74 0.17 165 / 0.45), 0 0 24px -4px oklch(0.74 0.17 165 / 0.4)",
+              boxShadow:
+                "0 0 0 1px oklch(0.74 0.17 165 / 0.45), 0 0 24px -4px oklch(0.74 0.17 165 / 0.4)",
             }}
           >
             <Radio className="h-3 w-3" />

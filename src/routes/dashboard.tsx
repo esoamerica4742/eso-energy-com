@@ -27,10 +27,7 @@ export const Route = createFileRoute("/dashboard")({
 
 function DashboardPage() {
   return (
-    <DashboardShell
-      subtitle="Fleet operations · B2B solar monitoring"
-      title="Dashboard"
-    >
+    <DashboardShell subtitle="Fleet operations · B2B solar monitoring" title="Dashboard">
       <div className="space-y-8">
         <DashboardQuickStats />
 

@@ -5,8 +5,11 @@
 
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { getUtilityProvider } from "./esopay.ts";
-import type { MonnifyPayBillBody } from "./monnify.ts";
+import { payBill, requeryBillPayment, type MonnifyPayBillBody } from "./monnify.ts";
 import { executeMonnifyBillPipelineForProvider } from "./monnifyBillPipeline.ts";
+import { classifyProviderStatus } from "./esopayWebhookCore.ts";
+import { failAndRefund, finalizeSuccess } from "./esopayPayments.ts";
+import { DEFAULT_FEE_RULES, quotePayment, resolveFeeRule } from "./esopayFeeEngineCore.ts";
 import {
   deliverPrepaidTokenMultiChannel,
   resolveMeterDisplayName,
@@ -126,6 +129,7 @@ type PendingPurchaseRow = {
   monnify_payment_reference: string;
   wallet_transaction_id: string | null;
   fulfillment_attempts: number;
+  total_debit_kobo: number | null;
 };
 
 export async function processPendingUtilityFulfillment(
@@ -138,9 +142,9 @@ export async function processPendingUtilityFulfillment(
   const { data: rows, error } = await supabase
     .from("utility_purchases")
     .select(
-      "id, user_id, utility_provider_id, account_number, amount_kobo, monnify_payment_reference, wallet_transaction_id, fulfillment_attempts",
+      "id, user_id, utility_provider_id, account_number, amount_kobo, total_debit_kobo, monnify_payment_reference, wallet_transaction_id, fulfillment_attempts",
     )
-    .eq("status", PENDING_FULFILLMENT_STATUS)
+    .in("payment_state", ["PENDING"])
     .or(`fulfillment_next_attempt_at.is.null,fulfillment_next_attempt_at.lte.${now}`)
     .order("fulfillment_queued_at", { ascending: true })
     .limit(limit);
@@ -160,31 +164,58 @@ export async function processPendingUtilityFulfillment(
     const attempts = (row.fulfillment_attempts ?? 0) + 1;
 
     try {
+      const requery = await requeryBillPayment(row.monnify_payment_reference);
+      const requeryOutcome = classifyProviderStatus(requery.status);
+      if (requeryOutcome === "SUCCESS") {
+        const quote = quotePayment(
+          row.amount_kobo,
+          resolveFeeRule(provider.category, DEFAULT_FEE_RULES),
+        );
+        await finalizeSuccess(supabase, {
+          userId: row.user_id,
+          paymentReference: row.monnify_payment_reference,
+          txRef: requery.transactionReference ?? row.monnify_payment_reference,
+          token: requery.rechargeToken ?? null,
+          quote,
+        });
+        fulfilled++;
+        continue;
+      }
+      if (requeryOutcome === "FAILED") {
+        throw new UtilityBillPayError("Monnify requery returned FAILED", { discoDowntime: false });
+      }
+      if (requeryOutcome === "PENDING" && requery.status) {
+        throw new UtilityBillPayError("Provider still pending", { discoDowntime: true });
+      }
+
+      // Requery found no terminal status — retry pay with the SAME payment reference only.
       const pipeline = await executeMonnifyBillPipelineForProvider(provider, {
         customerId: row.account_number,
         amountKobo: row.amount_kobo,
         paymentReference: row.monnify_payment_reference,
       });
       const result = pipeline.payResult;
+      const payOutcome = classifyProviderStatus(result.status);
 
-      if (result.status === "FAILED") {
-        throw new UtilityBillPayError("Monnify returned failure", { discoDowntime: true });
+      if (payOutcome === "FAILED") {
+        throw new UtilityBillPayError("Monnify returned failure", { discoDowntime: false });
+      }
+      if (payOutcome !== "SUCCESS") {
+        throw new UtilityBillPayError("Provider still pending", { discoDowntime: true });
       }
 
       const txRef = result.transactionReference ?? row.monnify_payment_reference;
-
-      await supabase
-        .from("utility_purchases")
-        .update({
-          status: "success",
-          monnify_transaction_reference: txRef,
-          token_or_receipt: result.rechargeToken ?? null,
-          completed_at: new Date().toISOString(),
-          failure_code: null,
-          failure_message: null,
-          fulfillment_next_attempt_at: null,
-        })
-        .eq("id", row.id);
+      const quote = quotePayment(
+        row.amount_kobo,
+        resolveFeeRule(provider.category, DEFAULT_FEE_RULES),
+      );
+      await finalizeSuccess(supabase, {
+        userId: row.user_id,
+        paymentReference: row.monnify_payment_reference,
+        txRef,
+        token: result.rechargeToken ?? null,
+        quote,
+      });
 
       const { refreshMeterAfterPurchase } = await import("./powerShield.ts");
       await refreshMeterAfterPurchase(
@@ -218,15 +249,14 @@ export async function processPendingUtilityFulfillment(
           .eq("id", row.id);
         requeued++;
       } else {
-        await supabase
-          .from("utility_purchases")
-          .update({
-            status: "failed",
-            failure_code: "FULFILLMENT_EXHAUSTED",
-            failure_message: normalized.message,
-            completed_at: new Date().toISOString(),
-          })
-          .eq("id", row.id);
+        const refundAmount = row.total_debit_kobo ?? row.amount_kobo;
+        await failAndRefund(supabase, {
+          userId: row.user_id,
+          paymentReference: row.monnify_payment_reference,
+          amountKobo: refundAmount,
+          message: normalized.message,
+          code: "FULFILLMENT_EXHAUSTED",
+        });
         failed++;
       }
     }

@@ -25,8 +25,11 @@ export function MonitorDashboard() {
     [devices],
   );
 
-  const connectionTone: "offline" | "online" | "live" =
-    hasLiveAsset ? "live" : devices.length > 0 ? "online" : "offline";
+  const connectionTone: "offline" | "online" | "live" = hasLiveAsset
+    ? "live"
+    : devices.length > 0
+      ? "online"
+      : "offline";
   const showEmpty = !isLoading && devices.length === 0;
 
   const onAddSite = () => {

@@ -2,11 +2,11 @@
 
 Power Shield estimates **prepaid volume remaining** as a percentage of the **total kWh vended** in the last Monnify electricity purchase (parsed from token/receipt or inferred from amount ÷ tariff). Alerts fire on **volume %**, not a fixed countdown:
 
-| Tier | Threshold | Behavior |
-|------|-----------|----------|
-| Warning Shield | ≤ **10%** of last batch kWh | Push + SMS: `Power Shield: 10% Remaining (Approx. X kWh left. Secure your utility reserve.)` |
-| Critical Shield | ≤ **5%** of last batch kWh | Push + SMS: `Power Shield: 5% Remaining (Approx. Y kWh left. Tap to top up immediately.)` |
-| Auto-Top Up (5% only) | ≤ **5%** + user opt-in | Debit **Monnify wallet**, vend token via **Monnify bill-pay** (discovery → validation → pay), store token on `utility_purchases` |
+| Tier                  | Threshold                   | Behavior                                                                                                                         |
+| --------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Warning Shield        | ≤ **10%** of last batch kWh | Push + SMS: `Power Shield: 10% Remaining (Approx. X kWh left. Secure your utility reserve.)`                                     |
+| Critical Shield       | ≤ **5%** of last batch kWh  | Push + SMS: `Power Shield: 5% Remaining (Approx. Y kWh left. Tap to top up immediately.)`                                        |
+| Auto-Top Up (5% only) | ≤ **5%** + user opt-in      | Debit **Monnify wallet**, vend token via **Monnify bill-pay** (discovery → validation → pay), store token on `utility_purchases` |
 
 ## Legacy note (v3)
 
@@ -16,16 +16,16 @@ v3 used kobo burn vs last purchase amount. v4 keeps kobo helpers for wallet rese
 
 Each meter includes:
 
-| Field | Purpose |
-|-------|---------|
-| `capacity_remaining_pct` | Volume % remaining (alias of `volume_remaining_pct`) |
-| `volume_remaining_pct` | % of last vend kWh batch still estimated available |
-| `batch_total_kwh` / `remaining_kwh` | Batch size and estimated units left |
-| `shield_context_text` | Buffered hour-range label for UI (non-triggering) |
-| `alert_state` | `safe` \| `warn_10` \| `critical` \| `expired` |
-| `auto_top_up_enabled` | User opt-in for 5% auto reload |
-| `auto_top_up_execute_at` | When scheduled auto top-up runs |
-| `notify_warn_10` / `notify_critical_5` | Notification toggles |
+| Field                                  | Purpose                                              |
+| -------------------------------------- | ---------------------------------------------------- |
+| `capacity_remaining_pct`               | Volume % remaining (alias of `volume_remaining_pct`) |
+| `volume_remaining_pct`                 | % of last vend kWh batch still estimated available   |
+| `batch_total_kwh` / `remaining_kwh`    | Batch size and estimated units left                  |
+| `shield_context_text`                  | Buffered hour-range label for UI (non-triggering)    |
+| `alert_state`                          | `safe` \| `warn_10` \| `critical` \| `expired`       |
+| `auto_top_up_enabled`                  | User opt-in for 5% auto reload                       |
+| `auto_top_up_execute_at`               | When scheduled auto top-up runs                      |
+| `notify_warn_10` / `notify_critical_5` | Notification toggles                                 |
 
 `summary.alert_engine_version` is **4**; `summary.threshold_basis` is `volume_pct`.
 
@@ -52,9 +52,9 @@ The cron job runs the **wallet threshold monitor**, which:
 
 ### Low-token webhook
 
-| Secret | Purpose |
-|--------|---------|
-| `ESO_PAY_LOW_TOKEN_WEBHOOK_URL` | HTTPS endpoint for threshold events |
+| Secret                             | Purpose                                         |
+| ---------------------------------- | ----------------------------------------------- |
+| `ESO_PAY_LOW_TOKEN_WEBHOOK_URL`    | HTTPS endpoint for threshold events             |
 | `ESO_PAY_LOW_TOKEN_WEBHOOK_SECRET` | HMAC-SHA512 signing key (`X-Eso-Pay-Signature`) |
 
 Deliveries are idempotent in `eso_pay_low_token_webhook_deliveries`.

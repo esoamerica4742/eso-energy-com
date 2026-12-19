@@ -106,9 +106,7 @@ export const APIRoute = createAPIFileRoute("/api/health/enterprise")({
         enodeProbeCheck = {
           status: "fail",
           message:
-            error instanceof Error
-              ? `Enode probe failed: ${error.message}`
-              : "Enode probe failed",
+            error instanceof Error ? `Enode probe failed: ${error.message}` : "Enode probe failed",
           latencyMs: Date.now() - probeStart,
         };
       }

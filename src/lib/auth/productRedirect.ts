@@ -10,7 +10,9 @@ export function productDestination(product: AuthProduct): "/dashboard" | "/esopa
 
 /** Supabase email-confirm redirect — must be allowlisted in Supabase Auth URL config. */
 export function buildAuthCallbackUrl(product: AuthProduct, origin?: string): string {
-  const base = origin ?? (typeof window !== "undefined" ? window.location.origin : "https://app.eso-energy.com");
+  const base =
+    origin ??
+    (typeof window !== "undefined" ? window.location.origin : "https://app.eso-energy.com");
   return `${base}/auth/callback?product=${product}`;
 }
 

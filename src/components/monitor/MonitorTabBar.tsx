@@ -23,9 +23,7 @@ export function MonitorTabBar({ active }: { active: TabId }) {
                 to={tab.href}
                 className={cn(
                   "flex min-h-[44px] flex-col items-center justify-center rounded-xl px-1 text-[9px] font-bold tracking-[0.12em] transition-colors",
-                  isActive
-                    ? "bg-[#D4AF37]/15 text-[#F5C842]"
-                    : "text-zinc-500 hover:text-zinc-300",
+                  isActive ? "bg-[#D4AF37]/15 text-[#F5C842]" : "text-zinc-500 hover:text-zinc-300",
                 )}
               >
                 {tab.label}

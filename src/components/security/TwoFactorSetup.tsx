@@ -97,12 +97,7 @@ export function TwoFactorSetup({ onComplete }: { onComplete?: () => void }) {
       </div>
 
       {step === "idle" && (
-        <button
-          type="button"
-          onClick={startSetup}
-          disabled={loading}
-          className="deck-cta w-full"
-        >
+        <button type="button" onClick={startSetup} disabled={loading} className="deck-cta w-full">
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Enable 2FA"}
         </button>
       )}

@@ -37,11 +37,7 @@ type QueueRow = {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabaseAdmin as any;
 
-function inverterRow(
-  companyId: string,
-  enodeUserId: string,
-  inv: EnodeInverter,
-): DeviceRow {
+function inverterRow(companyId: string, enodeUserId: string, inv: EnodeInverter): DeviceRow {
   const rate = inv.productionState?.productionRate ?? null;
   return {
     company_id: companyId,
@@ -61,11 +57,7 @@ function inverterRow(
   };
 }
 
-function chargerRow(
-  companyId: string,
-  enodeUserId: string,
-  ch: EnodeCharger,
-): DeviceRow {
+function chargerRow(companyId: string, enodeUserId: string, ch: EnodeCharger): DeviceRow {
   const rate = ch.chargeState?.chargeRate ?? null;
   return {
     company_id: companyId,
@@ -79,9 +71,7 @@ function chargerRow(
     production_rate_kw: null,
     charge_rate_kw: rate,
     battery_level_pct:
-      ch.chargeState?.batteryLevel != null
-        ? Math.round(ch.chargeState.batteryLevel)
-        : null,
+      ch.chargeState?.batteryLevel != null ? Math.round(ch.chargeState.batteryLevel) : null,
     grid_power_kw: rate,
     raw_state: ch as unknown as Record<string, unknown>,
     last_seen_at: ch.lastSeen ?? null,
@@ -91,9 +81,12 @@ function chargerRow(
 export async function upsertDevice(row: DeviceRow): Promise<string | null> {
   const { data, error } = await db
     .from("enode_devices")
-    .upsert({ ...row, updated_at: new Date().toISOString() }, {
-      onConflict: "company_id,enode_device_id",
-    })
+    .upsert(
+      { ...row, updated_at: new Date().toISOString() },
+      {
+        onConflict: "company_id,enode_device_id",
+      },
+    )
     .select("id")
     .single();
 
@@ -195,8 +188,7 @@ export async function handleWebhookEvent(
     delivery_id: deliveryId,
     event_type: event.event,
     enode_user_id: enodeUserId || null,
-    enode_device_id:
-      event.device?.id ?? event.charger?.id ?? event.action?.targetId ?? null,
+    enode_device_id: event.device?.id ?? event.charger?.id ?? event.action?.targetId ?? null,
     payload: event,
   });
 
@@ -205,10 +197,7 @@ export async function handleWebhookEvent(
 
   if (!companyId) return;
 
-  if (
-    event.event === "user:device:updated" ||
-    event.event === "user:device:discovered"
-  ) {
+  if (event.event === "user:device:updated" || event.event === "user:device:discovered") {
     const deviceId = event.device?.id;
     if (!deviceId) {
       await syncCompanyDevices(companyId);
@@ -262,7 +251,11 @@ export async function processWebhookQueueBatch(
           await handleWebhookEvent(row.delivery_id, row.payload);
           await db
             .from("enode_webhook_queue")
-            .update({ status: "processed", processed_at: new Date().toISOString(), last_error: null })
+            .update({
+              status: "processed",
+              processed_at: new Date().toISOString(),
+              last_error: null,
+            })
             .eq("id", row.id);
           processed++;
         } catch (err) {

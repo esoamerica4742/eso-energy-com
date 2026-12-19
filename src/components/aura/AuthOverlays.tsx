@@ -132,11 +132,14 @@ export function SignupSuccessCard({
             {/* outer halo */}
             <motion.span
               className="absolute inset-0 rounded-full"
-              animate={reduce ? { opacity: 0.35 } : { scale: [1, 1.18, 1], opacity: [0.45, 0.15, 0.45] }}
-              transition={reduce ? { duration: 0 } : { duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+              animate={
+                reduce ? { opacity: 0.35 } : { scale: [1, 1.18, 1], opacity: [0.45, 0.15, 0.45] }
+              }
+              transition={
+                reduce ? { duration: 0 } : { duration: 2.4, repeat: Infinity, ease: "easeInOut" }
+              }
               style={{
-                background:
-                  "radial-gradient(circle, oklch(0.74 0.17 165 / 0.55), transparent 65%)",
+                background: "radial-gradient(circle, oklch(0.74 0.17 165 / 0.55), transparent 65%)",
                 filter: "blur(8px)",
               }}
             />
@@ -154,11 +157,14 @@ export function SignupSuccessCard({
             <motion.div
               initial={reduce ? { opacity: 0 } : { scale: 0.4, opacity: 0 }}
               animate={reduce ? { opacity: 1 } : { scale: 1, opacity: 1 }}
-              transition={reduce ? { duration: 0.2 } : { type: "spring", stiffness: 200, damping: 14, delay: 0.15 }}
+              transition={
+                reduce
+                  ? { duration: 0.2 }
+                  : { type: "spring", stiffness: 200, damping: 14, delay: 0.15 }
+              }
               className="absolute inset-2 rounded-full flex items-center justify-center"
               style={{
-                background:
-                  "linear-gradient(135deg, oklch(0.74 0.17 165), oklch(0.62 0.18 175))",
+                background: "linear-gradient(135deg, oklch(0.74 0.17 165), oklch(0.62 0.18 175))",
                 boxShadow:
                   "0 14px 30px -10px oklch(0.74 0.17 165 / 0.7), inset 0 1px 0 oklch(1 0 0 / 0.4)",
               }}
@@ -198,8 +204,7 @@ export function SignupSuccessCard({
               className="group relative w-full overflow-hidden inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-[12px] font-semibold tracking-[0.22em] uppercase cursor-pointer transition-[letter-spacing,box-shadow] duration-300 hover:tracking-[0.30em]"
               style={{
                 color: "oklch(0.10 0.02 265)",
-                background:
-                  "linear-gradient(135deg, oklch(0.78 0.13 86), oklch(0.89 0.07 88))",
+                background: "linear-gradient(135deg, oklch(0.78 0.13 86), oklch(0.89 0.07 88))",
                 boxShadow:
                   "inset 0 1px 0 oklch(1 0 0 / 0.4), 0 18px 40px -12px oklch(0.78 0.13 86 / 0.45)",
               }}
@@ -235,8 +240,7 @@ export function SignupSuccessCard({
 
           <div className="mt-7 pt-4 border-t border-white/5 flex items-center justify-center gap-2 text-[9.5px] tracking-[0.28em] uppercase text-silver/55">
             <ShieldCheck className="h-3 w-3" />
-            Encrypted handshake · ref #
-            {Math.random().toString(36).slice(2, 8).toUpperCase()}
+            Encrypted handshake · ref #{Math.random().toString(36).slice(2, 8).toUpperCase()}
           </div>
         </div>
       </motion.div>
@@ -305,8 +309,7 @@ export function AuthenticatingOverlay() {
             "linear-gradient(160deg, oklch(0.18 0.02 265 / 0.55), oklch(0.10 0.015 265 / 0.55))",
           border: "1px solid oklch(1 0 0 / 0.08)",
           backdropFilter: "blur(28px) saturate(180%)",
-          boxShadow:
-            "0 40px 90px -20px oklch(0 0 0 / 0.8), inset 0 1px 0 oklch(1 0 0 / 0.08)",
+          boxShadow: "0 40px 90px -20px oklch(0 0 0 / 0.8), inset 0 1px 0 oklch(1 0 0 / 0.08)",
         }}
       >
         {/* concentric pulsing rings */}
@@ -339,8 +342,7 @@ export function AuthenticatingOverlay() {
             style={{
               background:
                 "radial-gradient(circle, oklch(0.78 0.13 86 / 0.95), oklch(0.62 0.20 282 / 0.4))",
-              boxShadow:
-                "0 0 40px oklch(0.62 0.20 282 / 0.7), inset 0 1px 0 oklch(1 0 0 / 0.4)",
+              boxShadow: "0 0 40px oklch(0.62 0.20 282 / 0.7), inset 0 1px 0 oklch(1 0 0 / 0.4)",
             }}
           />
         </div>

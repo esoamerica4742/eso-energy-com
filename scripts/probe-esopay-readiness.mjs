@@ -1,41 +1,41 @@
 /**
  * Eso Pay production readiness probe (DB + edge + Monnify local env).
  */
-import pg from 'pg';
-import { loadProjectEnv } from './load-env.mjs';
+import pg from "pg";
+import { loadProjectEnv } from "./load-env.mjs";
 
 loadProjectEnv({ force: true });
 
-const url = process.env.SUPABASE_URL ?? '';
-const anon = process.env.SUPABASE_ANON_KEY ?? process.env.VITE_SUPABASE_ANON_KEY ?? '';
-const ref = url.match(/https:\/\/([^.]+)\.supabase\.co/)?.[1] ?? '?';
+const url = process.env.SUPABASE_URL ?? "";
+const anon = process.env.SUPABASE_ANON_KEY ?? process.env.VITE_SUPABASE_ANON_KEY ?? "";
+const ref = url.match(/https:\/\/([^.]+)\.supabase\.co/)?.[1] ?? "?";
 
 const tables = [
-  'companies',
-  'profiles',
-  'company_wallets',
-  'bills',
-    'utility_providers',
-    'utility_purchases',
-    'wallet_transactions',
-  'eso_pay_funding_intents',
-  'monnify_bill_payments',
+  "companies",
+  "profiles",
+  "company_wallets",
+  "bills",
+  "utility_providers",
+  "utility_purchases",
+  "wallet_transactions",
+  "eso_pay_funding_intents",
+  "monnify_bill_payments",
 ];
 
-console.log('\n=== Eso Pay Readiness ===\n');
-console.log('Project:', ref);
+console.log("\n=== Eso Pay Readiness ===\n");
+console.log("Project:", ref);
 
 // Edge
 if (anon) {
-  const base = `${url.replace(/\/$/, '')}/functions/v1/eso-pay-api`;
+  const base = `${url.replace(/\/$/, "")}/functions/v1/eso-pay-api`;
   for (const path of [
-    '/health/monnify',
-    '/wallet',
-    '/wallet/reserved-account',
-    '/bills',
-    '/utilities/providers',
-    '/utilities/recent',
-    '/wallet/transactions?category=bills',
+    "/health/monnify",
+    "/wallet",
+    "/wallet/reserved-account",
+    "/bills",
+    "/utilities/providers",
+    "/utilities/recent",
+    "/wallet/transactions?category=bills",
   ]) {
     const res = await fetch(`${base}${path}`, {
       headers: { apikey: anon, Authorization: `Bearer ${anon}` },
@@ -49,13 +49,13 @@ const mKey = process.env.MONNIFY_API_KEY?.trim();
 const mSec = process.env.MONNIFY_SECRET_KEY?.trim();
 const mCon = process.env.MONNIFY_CONTRACT_CODE?.trim();
 console.log(
-  'Monnify in eso-energy-com/.env:',
-  mKey && mSec && mCon ? 'keys present' : 'MISSING (run secrets set on Supabase too)',
+  "Monnify in eso-energy-com/.env:",
+  mKey && mSec && mCon ? "keys present" : "MISSING (run secrets set on Supabase too)",
 );
 
 // DB
 if (!process.env.DATABASE_URL) {
-  console.log('\nDB: skip (no DATABASE_URL)');
+  console.log("\nDB: skip (no DATABASE_URL)");
   process.exit(0);
 }
 
@@ -66,7 +66,7 @@ const client = new pg.Client({
 
 try {
   await client.connect();
-  console.log('\nDatabase:');
+  console.log("\nDatabase:");
   let schemaOk = true;
   for (const t of tables) {
     const r = await client.query(`select to_regclass('public.${t}') as reg`);
@@ -76,7 +76,9 @@ try {
   }
 
   if (schemaOk) {
-    const { rows: [stats] } = await client.query(`
+    const {
+      rows: [stats],
+    } = await client.query(`
       select
         (select count(*)::int from companies) as companies,
         (select count(*)::int from profiles) as profiles,
@@ -87,12 +89,12 @@ try {
         (select count(*)::int from utility_providers) as utility_providers,
         (select count(*)::int from utility_purchases where status = 'success') as utility_purchases_success
     `);
-    console.log('\nData:', stats);
+    console.log("\nData:", stats);
   }
 } catch (err) {
-  console.error('\nDB error:', err.message);
+  console.error("\nDB error:", err.message);
 } finally {
   await client.end();
 }
 
-console.log('');
+console.log("");

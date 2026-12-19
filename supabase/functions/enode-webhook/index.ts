@@ -41,9 +41,6 @@ Deno.serve(async (req) => {
     return jsonResponse({ received: true, count: events.length, queued: true }, 202);
   } catch (err) {
     console.error("[enode-webhook]", err);
-    return jsonResponse(
-      { error: err instanceof Error ? err.message : "Processing failed" },
-      500,
-    );
+    return jsonResponse({ error: err instanceof Error ? err.message : "Processing failed" }, 500);
   }
 });

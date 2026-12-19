@@ -9,20 +9,11 @@ type Props = {
 
 export function EnodeDeviceCard({ device, onClick }: Props) {
   const Icon =
-    device.device_type === "charger"
-      ? Zap
-      : device.device_type === "battery"
-        ? Battery
-        : Sun;
+    device.device_type === "charger" ? Zap : device.device_type === "battery" ? Battery : Sun;
 
-  const powerKw =
-    device.production_rate_kw ??
-    device.charge_rate_kw ??
-    device.grid_power_kw ??
-    0;
+  const powerKw = device.production_rate_kw ?? device.charge_rate_kw ?? device.grid_power_kw ?? 0;
 
-  const className =
-    "glass-card p-5 w-full text-left transition-transform active:scale-[0.99]";
+  const className = "glass-card p-5 w-full text-left transition-transform active:scale-[0.99]";
 
   const inner = (
     <>
@@ -75,7 +66,11 @@ export function EnodeDeviceCard({ device, onClick }: Props) {
 
   if (onClick) {
     return (
-      <button type="button" onClick={onClick} className={`${className} hover:bg-white/[0.02] cursor-pointer`}>
+      <button
+        type="button"
+        onClick={onClick}
+        className={`${className} hover:bg-white/[0.02] cursor-pointer`}
+      >
         {inner}
       </button>
     );

@@ -1,4 +1,5 @@
 # Eso Pay — Product Specification Document
+
 ### For: Cursor Composer 2.5 | Version: 1.1.0 | Classification: Internal Engineering
 
 ---
@@ -33,24 +34,24 @@ All colors are defined as design tokens and consumed via a central `theme.ts` to
 
 #### Core Palette
 
-| Token Name | Value | Usage |
-|---|---|---|
-| `color.bg.void` | `#080A0F` | Root screen background — deepest obsidian |
-| `color.bg.surface` | `#0E1118` | Card and panel surfaces |
-| `color.bg.elevated` | `#141822` | Modal overlays, bottom sheets |
-| `color.bg.inset` | `#1C2130` | Input fields, table row hover states |
-| `color.gold.primary` | `#C9A84C` | Brushed gold — primary CTA, active nav, key headings |
-| `color.gold.shimmer` | `#E8CC7A` | Gold highlight — icon glints, focus rings, gradient terminus |
-| `color.gold.muted` | `#7A6430` | Tertiary gold — disabled states, placeholder text |
-| `color.emerald.live` | `#00FF88` | Neon emerald — live/active utility status indicator |
-| `color.emerald.dim` | `#00994D` | Dimmed emerald — secondary status, partial offset |
-| `color.red.alert` | `#FF3B55` | Overdue bills, critical alerts, error states |
-| `color.red.dim` | `#8B1A28` | Alert background tint |
-| `color.text.primary` | `#F0EDE6` | Off-white — primary body and label text |
-| `color.text.secondary` | `#8A8FA8` | Secondary metadata, subtitles |
-| `color.text.disabled` | `#3E4256` | Disabled/inactive text |
-| `color.border.subtle` | `#1E2436` | Card borders, dividers |
-| `color.border.active` | `#C9A84C33` | Gold border at 20% opacity — focused inputs |
+| Token Name             | Value       | Usage                                                        |
+| ---------------------- | ----------- | ------------------------------------------------------------ |
+| `color.bg.void`        | `#080A0F`   | Root screen background — deepest obsidian                    |
+| `color.bg.surface`     | `#0E1118`   | Card and panel surfaces                                      |
+| `color.bg.elevated`    | `#141822`   | Modal overlays, bottom sheets                                |
+| `color.bg.inset`       | `#1C2130`   | Input fields, table row hover states                         |
+| `color.gold.primary`   | `#C9A84C`   | Brushed gold — primary CTA, active nav, key headings         |
+| `color.gold.shimmer`   | `#E8CC7A`   | Gold highlight — icon glints, focus rings, gradient terminus |
+| `color.gold.muted`     | `#7A6430`   | Tertiary gold — disabled states, placeholder text            |
+| `color.emerald.live`   | `#00FF88`   | Neon emerald — live/active utility status indicator          |
+| `color.emerald.dim`    | `#00994D`   | Dimmed emerald — secondary status, partial offset            |
+| `color.red.alert`      | `#FF3B55`   | Overdue bills, critical alerts, error states                 |
+| `color.red.dim`        | `#8B1A28`   | Alert background tint                                        |
+| `color.text.primary`   | `#F0EDE6`   | Off-white — primary body and label text                      |
+| `color.text.secondary` | `#8A8FA8`   | Secondary metadata, subtitles                                |
+| `color.text.disabled`  | `#3E4256`   | Disabled/inactive text                                       |
+| `color.border.subtle`  | `#1E2436`   | Card borders, dividers                                       |
+| `color.border.active`  | `#C9A84C33` | Gold border at 20% opacity — focused inputs                  |
 
 #### Micro-Indicator Semantic Colors
 
@@ -69,28 +70,28 @@ Font choices are loaded via `expo-font` or the platform's native font loader. Do
 
 #### Typefaces
 
-| Role | Family | Weight | Notes |
-|---|---|---|---|
-| Display / Hero Numbers | `Cormorant Garamond` | 300 Light | Used for large currency figures (e.g., `$12,840.00`). The serifs convey legacy banking authority. |
-| Heading | `Syne` | 700 Bold | Section titles, modal headers, card labels |
-| Sub-heading | `Syne` | 400 Regular | Card subtitles, table column headers |
-| Body / Labels | `DM Sans` | 400 Regular | All descriptive text, form labels, input values |
-| Monospace / Data | `JetBrains Mono` | 400 Regular | Invoice IDs, transaction hashes, kWh readings |
-| Caption / Legal | `DM Sans` | 300 Light | Timestamps, terms references, footnote-level text |
+| Role                   | Family               | Weight      | Notes                                                                                             |
+| ---------------------- | -------------------- | ----------- | ------------------------------------------------------------------------------------------------- |
+| Display / Hero Numbers | `Cormorant Garamond` | 300 Light   | Used for large currency figures (e.g., `$12,840.00`). The serifs convey legacy banking authority. |
+| Heading                | `Syne`               | 700 Bold    | Section titles, modal headers, card labels                                                        |
+| Sub-heading            | `Syne`               | 400 Regular | Card subtitles, table column headers                                                              |
+| Body / Labels          | `DM Sans`            | 400 Regular | All descriptive text, form labels, input values                                                   |
+| Monospace / Data       | `JetBrains Mono`     | 400 Regular | Invoice IDs, transaction hashes, kWh readings                                                     |
+| Caption / Legal        | `DM Sans`            | 300 Light   | Timestamps, terms references, footnote-level text                                                 |
 
 #### Type Scale (in `sp` / React Native units)
 
-| Scale Token | Size | Line Height | Tracking |
-|---|---|---|---|
-| `type.hero` | 48sp | 52sp | -1.5 |
-| `type.display` | 36sp | 40sp | -1.0 |
-| `type.h1` | 24sp | 30sp | -0.5 |
-| `type.h2` | 18sp | 24sp | -0.25 |
-| `type.h3` | 15sp | 20sp | 0 |
-| `type.body` | 14sp | 22sp | 0 |
-| `type.label` | 12sp | 16sp | +0.5 |
-| `type.caption` | 11sp | 15sp | +0.75 |
-| `type.mono` | 13sp | 18sp | 0 |
+| Scale Token    | Size | Line Height | Tracking |
+| -------------- | ---- | ----------- | -------- |
+| `type.hero`    | 48sp | 52sp        | -1.5     |
+| `type.display` | 36sp | 40sp        | -1.0     |
+| `type.h1`      | 24sp | 30sp        | -0.5     |
+| `type.h2`      | 18sp | 24sp        | -0.25    |
+| `type.h3`      | 15sp | 20sp        | 0        |
+| `type.body`    | 14sp | 22sp        | 0        |
+| `type.label`   | 12sp | 16sp        | +0.5     |
+| `type.caption` | 11sp | 15sp        | +0.75    |
+| `type.mono`    | 13sp | 18sp        | 0        |
 
 ---
 
@@ -131,11 +132,12 @@ The neon emerald micro-indicator (`●`) beside an active inverter offset pulses
 After a successful **wallet debit / Monnify bill settlement**, the "Total Offset Savings" figure on the dashboard animates from its previous value to the new value using a frame-by-frame number interpolation. Duration: 1200ms, easing: `Easing.out(Easing.cubic)`.
 
 **5. Haptic Orchestration**
+
 - **Light impact:** Row tap, tab switch, toggle.
 - **Medium impact:** CTA button press, filter apply.
 - **Heavy impact + 120ms delay + medium impact:** Payment success confirmation (a "ker-chunk" feel).
 - **Error pattern (3x light at 80ms intervals):** Payment failure, validation error.
-Use `expo-haptics` exclusively. Never trigger haptics on passive/non-interactive events.
+  Use `expo-haptics` exclusively. Never trigger haptics on passive/non-interactive events.
 
 **6. Bottom Sheet Physics**
 All Eso Pay bottom sheets (invoice detail, payment confirmation, filter panel) use `@gorhom/bottom-sheet` with a custom `snapPoints` of `['50%', '90%']`. The sheet's backdrop is a `BlurView` (`intensity: 20`) over a dark scrim — not a flat black overlay. The drag indicator is a 36dp × 4dp pill in `color.border.subtle`.
@@ -164,15 +166,15 @@ The parent app must expose the following typed context via a React Context provi
 
 #### `EsoPayHostContext` Interface
 
-| Field | Type | Description |
-|---|---|---|
-| `authToken` | `string` | Short-lived JWT issued by the parent app's auth stack. Eso Pay treats this as opaque. |
-| `refreshAuthToken` | `() => Promise<string>` | Callable that forces a token refresh and returns the new token. Eso Pay calls this on any 401 response. |
-| `companyId` | `string` (UUID v4) | The currently active tenant's company ID. Used as a partition key on all Eso Pay API requests. |
-| `userId` | `string` (UUID v4) | The authenticated user's ID. Used for audit logging on payment actions. |
-| `userRole` | `'owner' \| 'admin' \| 'viewer'` | RBAC role from the parent app. Eso Pay uses this to gate destructive actions (manual bill void, payment override). |
-| `activeInverterIds` | `string[]` | Array of inverter IDs currently associated with the company. Used to pre-populate offset attribution without a second lookup. |
-| `onSessionExpired` | `() => void` | Callback Eso Pay fires if all token refresh attempts fail. The parent app handles logout UI. |
+| Field               | Type                             | Description                                                                                                                   |
+| ------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `authToken`         | `string`                         | Short-lived JWT issued by the parent app's auth stack. Eso Pay treats this as opaque.                                         |
+| `refreshAuthToken`  | `() => Promise<string>`          | Callable that forces a token refresh and returns the new token. Eso Pay calls this on any 401 response.                       |
+| `companyId`         | `string` (UUID v4)               | The currently active tenant's company ID. Used as a partition key on all Eso Pay API requests.                                |
+| `userId`            | `string` (UUID v4)               | The authenticated user's ID. Used for audit logging on payment actions.                                                       |
+| `userRole`          | `'owner' \| 'admin' \| 'viewer'` | RBAC role from the parent app. Eso Pay uses this to gate destructive actions (manual bill void, payment override).            |
+| `activeInverterIds` | `string[]`                       | Array of inverter IDs currently associated with the company. Used to pre-populate offset attribution without a second lookup. |
+| `onSessionExpired`  | `() => void`                     | Callback Eso Pay fires if all token refresh attempts fail. The parent app handles logout UI.                                  |
 
 The parent app renders:
 
@@ -203,21 +205,21 @@ The client is instantiated once per app session in `src/esopay/api/client.ts` an
 
 The React Native app **never** calls Monnify directly. All Monnify Wallet, Reserved Account, and Bill Payment APIs are invoked server-side. The mobile client uses these BFF routes:
 
-| Domain | Method | Path | Purpose |
-|---|---|---|---|
-| Wallet | GET | `/wallet` | Company wallet balance (kobo) |
-| Wallet | GET | `/wallet/transactions` | Ledger (credits/debits/bill payments) |
-| Wallet | GET/POST | `/wallet/reserved-account` | Monnify reserved virtual account (NUBAN) for bank-transfer funding |
-| Wallet | POST | `/wallet/funding-intents` | Track inbound transfer intent + return VA details |
-| Bills | GET | `/bills` | Paginated bill list |
-| Bills | GET | `/bills/summary` | Dashboard hero stats + wallet balance |
-| Bills | GET | `/bills/:id` | Bill detail |
-| Bills | GET | `/bills/:id/offsets` | Inverter offset breakdown |
-| Bills | GET | `/bills/:id/payments` | Monnify settlement history for bill |
-| Bills | POST | `/bills/:id/pay` | **Pay bill from wallet** (backend debits Monnify wallet + Monnify bill pay) |
-| Utilities | GET | `/utilities/providers` | Disco / biller catalog (Monnify biller codes) |
-| Utilities | POST | `/utilities/validate` | Validate meter / account before purchase |
-| Utilities | POST | `/utilities/purchase` | Ad-hoc utility purchase from wallet |
+| Domain    | Method   | Path                       | Purpose                                                                     |
+| --------- | -------- | -------------------------- | --------------------------------------------------------------------------- |
+| Wallet    | GET      | `/wallet`                  | Company wallet balance (kobo)                                               |
+| Wallet    | GET      | `/wallet/transactions`     | Ledger (credits/debits/bill payments)                                       |
+| Wallet    | GET/POST | `/wallet/reserved-account` | Monnify reserved virtual account (NUBAN) for bank-transfer funding          |
+| Wallet    | POST     | `/wallet/funding-intents`  | Track inbound transfer intent + return VA details                           |
+| Bills     | GET      | `/bills`                   | Paginated bill list                                                         |
+| Bills     | GET      | `/bills/summary`           | Dashboard hero stats + wallet balance                                       |
+| Bills     | GET      | `/bills/:id`               | Bill detail                                                                 |
+| Bills     | GET      | `/bills/:id/offsets`       | Inverter offset breakdown                                                   |
+| Bills     | GET      | `/bills/:id/payments`      | Monnify settlement history for bill                                         |
+| Bills     | POST     | `/bills/:id/pay`           | **Pay bill from wallet** (backend debits Monnify wallet + Monnify bill pay) |
+| Utilities | GET      | `/utilities/providers`     | Disco / biller catalog (Monnify biller codes)                               |
+| Utilities | POST     | `/utilities/validate`      | Validate meter / account before purchase                                    |
+| Utilities | POST     | `/utilities/purchase`      | Ad-hoc utility purchase from wallet                                         |
 
 Typed access: `const api = useEsoPayApiClient()` → `api.wallet.get()`, `api.bills.payFromWallet(...)`, etc.
 
@@ -227,8 +229,8 @@ Typed access: `const api = useEsoPayApiClient()` → `api.wallet.get()`, `api.bi
 
 Eso Pay is mounted as a **nested stack navigator** inside the parent app's bottom tab navigator. The parent app adds a single tab entry:
 
-| Tab | Icon | Navigator |
-|---|---|---|
+| Tab     | Icon                                | Navigator              |
+| ------- | ----------------------------------- | ---------------------- |
 | Billing | `CurrencyDollar` (Phosphor Duotone) | `EsoPayStackNavigator` |
 
 `EsoPayStackNavigator` owns all screens under the `/billing/` route namespace. It does not share a header with the parent app — it renders its own custom `EsoPayHeader` component with the gold wordmark and context-aware back navigation.
@@ -242,6 +244,7 @@ Deep links into Eso Pay follow the scheme: `esopay://billing/{screen}?{params}`.
 Eso Pay does not poll inverter telemetry independently. Instead, the parent app's existing WebSocket connection to the inverter fleet is leveraged via a shared Zustand store slice named `inverterTelemetrySlice`.
 
 Eso Pay reads from this slice (read-only) to:
+
 1. Display real-time generation kWh alongside each bill's current period consumption.
 2. Calculate live offset percentages for the `inverter_offsets` records.
 3. Drive the status micro-indicator (emerald / amber / red) without additional API calls.
@@ -300,29 +303,30 @@ Eso Pay uses a **wallet-first** model for Nigerian B2B clients:
 
 Primary entity representing a single utility billing period for one company.
 
-| Column | Type | Constraints | Description |
-|---|---|---|---|
-| `id` | `UUID` | `PRIMARY KEY DEFAULT gen_random_uuid()` | Unique bill identifier |
-| `company_id` | `UUID` | `NOT NULL` | Foreign key → `companies.id`. Tenant partition key. Indexed. |
-| `billing_period_start` | `TIMESTAMPTZ` | `NOT NULL` | Start of billing cycle (inclusive) |
-| `billing_period_end` | `TIMESTAMPTZ` | `NOT NULL` | End of billing cycle (exclusive) |
-| `utility_provider` | `TEXT` | `NOT NULL` | Name of utility company (e.g., "Ikeja Electric") |
-| `account_number` | `TEXT` | `NOT NULL` | Utility account number for this site |
-| `site_id` | `UUID` | `NOT NULL` | Foreign key → `sites.id`. Which physical site this bill applies to. |
-| `gross_amount_kobo` | `BIGINT` | `NOT NULL CHECK (gross_amount_kobo >= 0)` | Total bill before any solar offset, in smallest currency unit (kobo for NGN, cents for USD). Stored as integer to avoid float drift. |
-| `offset_amount_kobo` | `BIGINT` | `NOT NULL DEFAULT 0 CHECK (offset_amount_kobo >= 0)` | Amount offset by inverter generation. Populated after offset calculation runs. |
-| `net_amount_kobo` | `BIGINT` | `GENERATED ALWAYS AS (gross_amount_kobo - offset_amount_kobo) STORED` | Computed: what the company actually owes. |
-| `currency` | `CHAR(3)` | `NOT NULL DEFAULT 'NGN'` | ISO 4217 currency code |
-| `status` | `TEXT` | `NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'offset_calculated', 'payment_initiated', 'paid', 'overdue', 'void'))` | Bill lifecycle state |
-| `due_date` | `TIMESTAMPTZ` | `NOT NULL` | Payment due date |
-| `invoice_pdf_url` | `TEXT` | `NULLABLE` | Signed S3/GCS URL to the generated PDF invoice |
-| `raw_meter_reading_kwh` | `NUMERIC(12,4)` | `NULLABLE` | Utility meter reading for the period in kWh |
-| `notes` | `TEXT` | `NULLABLE` | Internal admin notes |
-| `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` | Record creation timestamp |
-| `updated_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` | Last mutation timestamp. Updated via trigger. |
-| `created_by` | `UUID` | `NOT NULL` | Foreign key → `users.id`. Who created this bill record. |
+| Column                  | Type            | Constraints                                                                                                                     | Description                                                                                                                          |
+| ----------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `id`                    | `UUID`          | `PRIMARY KEY DEFAULT gen_random_uuid()`                                                                                         | Unique bill identifier                                                                                                               |
+| `company_id`            | `UUID`          | `NOT NULL`                                                                                                                      | Foreign key → `companies.id`. Tenant partition key. Indexed.                                                                         |
+| `billing_period_start`  | `TIMESTAMPTZ`   | `NOT NULL`                                                                                                                      | Start of billing cycle (inclusive)                                                                                                   |
+| `billing_period_end`    | `TIMESTAMPTZ`   | `NOT NULL`                                                                                                                      | End of billing cycle (exclusive)                                                                                                     |
+| `utility_provider`      | `TEXT`          | `NOT NULL`                                                                                                                      | Name of utility company (e.g., "Ikeja Electric")                                                                                     |
+| `account_number`        | `TEXT`          | `NOT NULL`                                                                                                                      | Utility account number for this site                                                                                                 |
+| `site_id`               | `UUID`          | `NOT NULL`                                                                                                                      | Foreign key → `sites.id`. Which physical site this bill applies to.                                                                  |
+| `gross_amount_kobo`     | `BIGINT`        | `NOT NULL CHECK (gross_amount_kobo >= 0)`                                                                                       | Total bill before any solar offset, in smallest currency unit (kobo for NGN, cents for USD). Stored as integer to avoid float drift. |
+| `offset_amount_kobo`    | `BIGINT`        | `NOT NULL DEFAULT 0 CHECK (offset_amount_kobo >= 0)`                                                                            | Amount offset by inverter generation. Populated after offset calculation runs.                                                       |
+| `net_amount_kobo`       | `BIGINT`        | `GENERATED ALWAYS AS (gross_amount_kobo - offset_amount_kobo) STORED`                                                           | Computed: what the company actually owes.                                                                                            |
+| `currency`              | `CHAR(3)`       | `NOT NULL DEFAULT 'NGN'`                                                                                                        | ISO 4217 currency code                                                                                                               |
+| `status`                | `TEXT`          | `NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'offset_calculated', 'payment_initiated', 'paid', 'overdue', 'void'))` | Bill lifecycle state                                                                                                                 |
+| `due_date`              | `TIMESTAMPTZ`   | `NOT NULL`                                                                                                                      | Payment due date                                                                                                                     |
+| `invoice_pdf_url`       | `TEXT`          | `NULLABLE`                                                                                                                      | Signed S3/GCS URL to the generated PDF invoice                                                                                       |
+| `raw_meter_reading_kwh` | `NUMERIC(12,4)` | `NULLABLE`                                                                                                                      | Utility meter reading for the period in kWh                                                                                          |
+| `notes`                 | `TEXT`          | `NULLABLE`                                                                                                                      | Internal admin notes                                                                                                                 |
+| `created_at`            | `TIMESTAMPTZ`   | `NOT NULL DEFAULT now()`                                                                                                        | Record creation timestamp                                                                                                            |
+| `updated_at`            | `TIMESTAMPTZ`   | `NOT NULL DEFAULT now()`                                                                                                        | Last mutation timestamp. Updated via trigger.                                                                                        |
+| `created_by`            | `UUID`          | `NOT NULL`                                                                                                                      | Foreign key → `users.id`. Who created this bill record.                                                                              |
 
 **Indexes:**
+
 - `idx_bills_company_id` on `(company_id)`
 - `idx_bills_status` on `(status)`
 - `idx_bills_due_date` on `(due_date)`
@@ -336,28 +340,29 @@ Primary entity representing a single utility billing period for one company.
 
 Records the solar generation contribution attributed to a specific bill, broken down by inverter unit. One bill can have multiple offset records (one per inverter).
 
-| Column | Type | Constraints | Description |
-|---|---|---|---|
-| `id` | `UUID` | `PRIMARY KEY DEFAULT gen_random_uuid()` | Unique offset record identifier |
-| `bill_id` | `UUID` | `NOT NULL REFERENCES bills(id) ON DELETE CASCADE` | The bill this offset is attributed to |
-| `company_id` | `UUID` | `NOT NULL` | Denormalized tenant key for RLS and fast partition filtering |
-| `inverter_id` | `TEXT` | `NOT NULL` | The inverter unit's ID (matches the parent app's inverter identifier) |
-| `inverter_serial` | `TEXT` | `NOT NULL` | Human-readable serial number for display |
-| `generation_kwh` | `NUMERIC(12,4)` | `NOT NULL CHECK (generation_kwh >= 0)` | Total kWh generated by this inverter during the billing period |
-| `offset_kwh` | `NUMERIC(12,4)` | `NOT NULL CHECK (offset_kwh >= 0)` | kWh credited against the bill (may be less than `generation_kwh` if generation exceeds consumption) |
-| `tariff_rate_per_kwh` | `NUMERIC(10,4)` | `NOT NULL` | The utility tariff rate used to convert kWh offset into monetary value |
-| `offset_value_kobo` | `BIGINT` | `NOT NULL` | Monetary value of offset (`offset_kwh × tariff_rate`, stored as integer) |
-| `offset_percentage` | `NUMERIC(5,2)` | `NOT NULL CHECK (offset_percentage BETWEEN 0 AND 100)` | What percentage of the bill's gross_amount this inverter offset covers |
-| `calculation_method` | `TEXT` | `NOT NULL DEFAULT 'net_metering' CHECK (calculation_method IN ('net_metering', 'gross_export', 'self_consumption'))` | How the offset was computed |
-| `data_source` | `TEXT` | `NOT NULL DEFAULT 'telemetry' CHECK (data_source IN ('telemetry', 'manual_entry', 'utility_api'))` | Where the generation data originated |
-| `period_start` | `TIMESTAMPTZ` | `NOT NULL` | Start of the measurement window (should align with bill period) |
-| `period_end` | `TIMESTAMPTZ` | `NOT NULL` | End of the measurement window |
-| `is_verified` | `BOOLEAN` | `NOT NULL DEFAULT false` | Whether an admin has verified this offset record |
-| `verified_by` | `UUID` | `NULLABLE REFERENCES users(id)` | Who verified it |
-| `verified_at` | `TIMESTAMPTZ` | `NULLABLE` | When it was verified |
-| `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` | Record creation timestamp |
+| Column                | Type            | Constraints                                                                                                          | Description                                                                                         |
+| --------------------- | --------------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `id`                  | `UUID`          | `PRIMARY KEY DEFAULT gen_random_uuid()`                                                                              | Unique offset record identifier                                                                     |
+| `bill_id`             | `UUID`          | `NOT NULL REFERENCES bills(id) ON DELETE CASCADE`                                                                    | The bill this offset is attributed to                                                               |
+| `company_id`          | `UUID`          | `NOT NULL`                                                                                                           | Denormalized tenant key for RLS and fast partition filtering                                        |
+| `inverter_id`         | `TEXT`          | `NOT NULL`                                                                                                           | The inverter unit's ID (matches the parent app's inverter identifier)                               |
+| `inverter_serial`     | `TEXT`          | `NOT NULL`                                                                                                           | Human-readable serial number for display                                                            |
+| `generation_kwh`      | `NUMERIC(12,4)` | `NOT NULL CHECK (generation_kwh >= 0)`                                                                               | Total kWh generated by this inverter during the billing period                                      |
+| `offset_kwh`          | `NUMERIC(12,4)` | `NOT NULL CHECK (offset_kwh >= 0)`                                                                                   | kWh credited against the bill (may be less than `generation_kwh` if generation exceeds consumption) |
+| `tariff_rate_per_kwh` | `NUMERIC(10,4)` | `NOT NULL`                                                                                                           | The utility tariff rate used to convert kWh offset into monetary value                              |
+| `offset_value_kobo`   | `BIGINT`        | `NOT NULL`                                                                                                           | Monetary value of offset (`offset_kwh × tariff_rate`, stored as integer)                            |
+| `offset_percentage`   | `NUMERIC(5,2)`  | `NOT NULL CHECK (offset_percentage BETWEEN 0 AND 100)`                                                               | What percentage of the bill's gross_amount this inverter offset covers                              |
+| `calculation_method`  | `TEXT`          | `NOT NULL DEFAULT 'net_metering' CHECK (calculation_method IN ('net_metering', 'gross_export', 'self_consumption'))` | How the offset was computed                                                                         |
+| `data_source`         | `TEXT`          | `NOT NULL DEFAULT 'telemetry' CHECK (data_source IN ('telemetry', 'manual_entry', 'utility_api'))`                   | Where the generation data originated                                                                |
+| `period_start`        | `TIMESTAMPTZ`   | `NOT NULL`                                                                                                           | Start of the measurement window (should align with bill period)                                     |
+| `period_end`          | `TIMESTAMPTZ`   | `NOT NULL`                                                                                                           | End of the measurement window                                                                       |
+| `is_verified`         | `BOOLEAN`       | `NOT NULL DEFAULT false`                                                                                             | Whether an admin has verified this offset record                                                    |
+| `verified_by`         | `UUID`          | `NULLABLE REFERENCES users(id)`                                                                                      | Who verified it                                                                                     |
+| `verified_at`         | `TIMESTAMPTZ`   | `NULLABLE`                                                                                                           | When it was verified                                                                                |
+| `created_at`          | `TIMESTAMPTZ`   | `NOT NULL DEFAULT now()`                                                                                             | Record creation timestamp                                                                           |
 
 **Indexes:**
+
 - `idx_inverter_offsets_bill_id` on `(bill_id)`
 - `idx_inverter_offsets_company_id` on `(company_id)`
 - `idx_inverter_offsets_inverter_id` on `(inverter_id)`
@@ -373,18 +378,19 @@ Records the solar generation contribution attributed to a specific bill, broken 
 
 One Monnify wallet per company tenant. Created server-side on first Eso Pay activation.
 
-| Column | Type | Constraints | Description |
-|---|---|---|---|
-| `id` | `UUID` | `PRIMARY KEY DEFAULT gen_random_uuid()` | Internal wallet record ID |
-| `company_id` | `UUID` | `NOT NULL UNIQUE` | Foreign key → `companies.id`. Tenant partition key. |
-| `monnify_wallet_reference` | `TEXT` | `NOT NULL UNIQUE` | Monnify wallet account reference |
-| `balance_kobo` | `BIGINT` | `NOT NULL DEFAULT 0 CHECK (balance_kobo >= 0)` | Cached wallet balance in kobo (authoritative source is Monnify; reconciled via webhooks) |
-| `currency` | `CHAR(3)` | `NOT NULL DEFAULT 'NGN'` | ISO 4217 currency code |
-| `status` | `TEXT` | `NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'active', 'suspended'))` | Wallet lifecycle |
-| `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` | Record creation timestamp |
-| `updated_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` | Last balance/status update |
+| Column                     | Type          | Constraints                                                                       | Description                                                                              |
+| -------------------------- | ------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `id`                       | `UUID`        | `PRIMARY KEY DEFAULT gen_random_uuid()`                                           | Internal wallet record ID                                                                |
+| `company_id`               | `UUID`        | `NOT NULL UNIQUE`                                                                 | Foreign key → `companies.id`. Tenant partition key.                                      |
+| `monnify_wallet_reference` | `TEXT`        | `NOT NULL UNIQUE`                                                                 | Monnify wallet account reference                                                         |
+| `balance_kobo`             | `BIGINT`      | `NOT NULL DEFAULT 0 CHECK (balance_kobo >= 0)`                                    | Cached wallet balance in kobo (authoritative source is Monnify; reconciled via webhooks) |
+| `currency`                 | `CHAR(3)`     | `NOT NULL DEFAULT 'NGN'`                                                          | ISO 4217 currency code                                                                   |
+| `status`                   | `TEXT`        | `NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'active', 'suspended'))` | Wallet lifecycle                                                                         |
+| `created_at`               | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()`                                                          | Record creation timestamp                                                                |
+| `updated_at`               | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()`                                                          | Last balance/status update                                                               |
 
 **Indexes:**
+
 - `idx_company_wallets_company_id` on `(company_id)`
 - `idx_company_wallets_monnify_ref` on `(monnify_wallet_reference)`
 
@@ -396,22 +402,23 @@ One Monnify wallet per company tenant. Created server-side on first Eso Pay acti
 
 Immutable ledger of wallet credits (virtual account funding) and debits (bill payments, reversals).
 
-| Column | Type | Constraints | Description |
-|---|---|---|---|
-| `id` | `UUID` | `PRIMARY KEY DEFAULT gen_random_uuid()` | Ledger entry ID |
-| `company_id` | `UUID` | `NOT NULL` | Denormalized tenant key |
-| `wallet_id` | `UUID` | `NOT NULL REFERENCES company_wallets(id)` | Parent wallet |
-| `type` | `TEXT` | `NOT NULL CHECK (type IN ('credit', 'debit', 'bill_payment', 'refund', 'reversal'))` | Transaction category |
-| `amount_kobo` | `BIGINT` | `NOT NULL CHECK (amount_kobo > 0)` | Movement amount |
-| `balance_after_kobo` | `BIGINT` | `NULLABLE` | Wallet balance after this entry |
-| `status` | `TEXT` | `NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'success', 'failed'))` | Settlement state |
-| `monnify_transaction_reference` | `TEXT` | `NULLABLE UNIQUE` | Monnify `transactionReference` — webhook lookup key |
-| `monnify_payment_reference` | `TEXT` | `NULLABLE` | Monnify `paymentReference` |
-| `narration` | `TEXT` | `NULLABLE` | Human-readable description |
-| `metadata` | `JSONB` | `NOT NULL DEFAULT '{}'` | Reserved account ref, bill id, etc. |
-| `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` | Entry timestamp |
+| Column                          | Type          | Constraints                                                                          | Description                                         |
+| ------------------------------- | ------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------- |
+| `id`                            | `UUID`        | `PRIMARY KEY DEFAULT gen_random_uuid()`                                              | Ledger entry ID                                     |
+| `company_id`                    | `UUID`        | `NOT NULL`                                                                           | Denormalized tenant key                             |
+| `wallet_id`                     | `UUID`        | `NOT NULL REFERENCES company_wallets(id)`                                            | Parent wallet                                       |
+| `type`                          | `TEXT`        | `NOT NULL CHECK (type IN ('credit', 'debit', 'bill_payment', 'refund', 'reversal'))` | Transaction category                                |
+| `amount_kobo`                   | `BIGINT`      | `NOT NULL CHECK (amount_kobo > 0)`                                                   | Movement amount                                     |
+| `balance_after_kobo`            | `BIGINT`      | `NULLABLE`                                                                           | Wallet balance after this entry                     |
+| `status`                        | `TEXT`        | `NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'success', 'failed'))`      | Settlement state                                    |
+| `monnify_transaction_reference` | `TEXT`        | `NULLABLE UNIQUE`                                                                    | Monnify `transactionReference` — webhook lookup key |
+| `monnify_payment_reference`     | `TEXT`        | `NULLABLE`                                                                           | Monnify `paymentReference`                          |
+| `narration`                     | `TEXT`        | `NULLABLE`                                                                           | Human-readable description                          |
+| `metadata`                      | `JSONB`       | `NOT NULL DEFAULT '{}'`                                                              | Reserved account ref, bill id, etc.                 |
+| `created_at`                    | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()`                                                             | Entry timestamp                                     |
 
 **Indexes:**
+
 - `idx_wallet_transactions_company_id` on `(company_id)`
 - `idx_wallet_transactions_wallet_id` on `(wallet_id)`
 - `idx_wallet_transactions_monnify_tx_ref` on `(monnify_transaction_reference)`
@@ -425,30 +432,31 @@ Immutable ledger of wallet credits (virtual account funding) and debits (bill pa
 
 Records every utility bill settlement debited from the company wallet via Monnify Bill Payment API. A bill may have multiple records (e.g., failed attempt followed by success).
 
-| Column | Type | Constraints | Description |
-|---|---|---|---|
-| `id` | `UUID` | `PRIMARY KEY DEFAULT gen_random_uuid()` | Internal payment record ID |
-| `bill_id` | `UUID` | `NOT NULL REFERENCES bills(id) ON DELETE RESTRICT` | The bill being paid |
-| `company_id` | `UUID` | `NOT NULL` | Denormalized tenant key |
-| `wallet_transaction_id` | `UUID` | `NULLABLE REFERENCES wallet_transactions(id)` | Linked wallet debit |
-| `monnify_payment_reference` | `TEXT` | `NOT NULL UNIQUE` | Client/server idempotency reference sent to Monnify |
-| `monnify_transaction_reference` | `TEXT` | `NULLABLE UNIQUE` | Monnify settlement reference after success |
-| `monnify_biller_code` | `TEXT` | `NOT NULL` | Monnify biller code (Disco) |
-| `customer_account_number` | `TEXT` | `NOT NULL` | Utility meter / account number |
-| `amount_kobo` | `BIGINT` | `NOT NULL CHECK (amount_kobo > 0)` | Amount debited. Must match `bill.net_amount_kobo` at initiation. |
-| `currency` | `CHAR(3)` | `NOT NULL DEFAULT 'NGN'` | ISO 4217 currency code |
-| `status` | `TEXT` | `NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'processing', 'success', 'failed', 'reversed'))` | Settlement lifecycle |
-| `failure_code` | `TEXT` | `NULLABLE` | Monnify failure code if status is `failed` |
-| `failure_message` | `TEXT` | `NULLABLE` | Human-readable failure from Monnify |
-| `idempotency_key` | `TEXT` | `NOT NULL UNIQUE` | Client-generated key. Format: `{bill_id}-{user_id}-{unix_ms}` |
-| `initiated_by` | `UUID` | `NOT NULL REFERENCES users(id)` | User who triggered payment |
-| `webhook_received_at` | `TIMESTAMPTZ` | `NULLABLE` | When Monnify success webhook was processed |
-| `token_or_receipt` | `TEXT` | `NULLABLE` | Prepaid token / receipt from biller when applicable |
-| `metadata` | `JSONB` | `NOT NULL DEFAULT '{}'` | `{ company_name, bill_period, site_name }` for audit |
-| `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` | Payment initiation timestamp |
-| `completed_at` | `TIMESTAMPTZ` | `NULLABLE` | When status reached terminal state |
+| Column                          | Type          | Constraints                                                                                               | Description                                                      |
+| ------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `id`                            | `UUID`        | `PRIMARY KEY DEFAULT gen_random_uuid()`                                                                   | Internal payment record ID                                       |
+| `bill_id`                       | `UUID`        | `NOT NULL REFERENCES bills(id) ON DELETE RESTRICT`                                                        | The bill being paid                                              |
+| `company_id`                    | `UUID`        | `NOT NULL`                                                                                                | Denormalized tenant key                                          |
+| `wallet_transaction_id`         | `UUID`        | `NULLABLE REFERENCES wallet_transactions(id)`                                                             | Linked wallet debit                                              |
+| `monnify_payment_reference`     | `TEXT`        | `NOT NULL UNIQUE`                                                                                         | Client/server idempotency reference sent to Monnify              |
+| `monnify_transaction_reference` | `TEXT`        | `NULLABLE UNIQUE`                                                                                         | Monnify settlement reference after success                       |
+| `monnify_biller_code`           | `TEXT`        | `NOT NULL`                                                                                                | Monnify biller code (Disco)                                      |
+| `customer_account_number`       | `TEXT`        | `NOT NULL`                                                                                                | Utility meter / account number                                   |
+| `amount_kobo`                   | `BIGINT`      | `NOT NULL CHECK (amount_kobo > 0)`                                                                        | Amount debited. Must match `bill.net_amount_kobo` at initiation. |
+| `currency`                      | `CHAR(3)`     | `NOT NULL DEFAULT 'NGN'`                                                                                  | ISO 4217 currency code                                           |
+| `status`                        | `TEXT`        | `NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'processing', 'success', 'failed', 'reversed'))` | Settlement lifecycle                                             |
+| `failure_code`                  | `TEXT`        | `NULLABLE`                                                                                                | Monnify failure code if status is `failed`                       |
+| `failure_message`               | `TEXT`        | `NULLABLE`                                                                                                | Human-readable failure from Monnify                              |
+| `idempotency_key`               | `TEXT`        | `NOT NULL UNIQUE`                                                                                         | Client-generated key. Format: `{bill_id}-{user_id}-{unix_ms}`    |
+| `initiated_by`                  | `UUID`        | `NOT NULL REFERENCES users(id)`                                                                           | User who triggered payment                                       |
+| `webhook_received_at`           | `TIMESTAMPTZ` | `NULLABLE`                                                                                                | When Monnify success webhook was processed                       |
+| `token_or_receipt`              | `TEXT`        | `NULLABLE`                                                                                                | Prepaid token / receipt from biller when applicable              |
+| `metadata`                      | `JSONB`       | `NOT NULL DEFAULT '{}'`                                                                                   | `{ company_name, bill_period, site_name }` for audit             |
+| `created_at`                    | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()`                                                                                  | Payment initiation timestamp                                     |
+| `completed_at`                  | `TIMESTAMPTZ` | `NULLABLE`                                                                                                | When status reached terminal state                               |
 
 **Indexes:**
+
 - `idx_monnify_bill_payments_bill_id` on `(bill_id)`
 - `idx_monnify_bill_payments_company_id` on `(company_id)`
 - `idx_monnify_bill_payments_payment_ref` on `(monnify_payment_reference)`
@@ -464,17 +472,17 @@ Records every utility bill settlement debited from the company wallet via Monnif
 
 Optional tracking row when the client asks the user to fund the wallet before paying a bill.
 
-| Column | Type | Constraints | Description |
-|---|---|---|---|
-| `id` | `UUID` | `PRIMARY KEY DEFAULT gen_random_uuid()` | Funding intent ID |
-| `company_id` | `UUID` | `NOT NULL` | Tenant key |
-| `amount_kobo` | `BIGINT` | `NOT NULL CHECK (amount_kobo > 0)` | Expected inbound amount |
-| `reserved_account_reference` | `TEXT` | `NOT NULL` | Monnify reserved virtual account reference |
-| `idempotency_key` | `TEXT` | `NOT NULL UNIQUE` | Prevents duplicate intent rows |
-| `status` | `TEXT` | `NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'fulfilled', 'expired', 'cancelled'))` | Intent lifecycle |
-| `expires_at` | `TIMESTAMPTZ` | `NOT NULL` | When the UI should stop showing this intent |
-| `fulfilled_at` | `TIMESTAMPTZ` | `NULLABLE` | When matching wallet credit arrived |
-| `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` | Creation timestamp |
+| Column                       | Type          | Constraints                                                                                     | Description                                 |
+| ---------------------------- | ------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `id`                         | `UUID`        | `PRIMARY KEY DEFAULT gen_random_uuid()`                                                         | Funding intent ID                           |
+| `company_id`                 | `UUID`        | `NOT NULL`                                                                                      | Tenant key                                  |
+| `amount_kobo`                | `BIGINT`      | `NOT NULL CHECK (amount_kobo > 0)`                                                              | Expected inbound amount                     |
+| `reserved_account_reference` | `TEXT`        | `NOT NULL`                                                                                      | Monnify reserved virtual account reference  |
+| `idempotency_key`            | `TEXT`        | `NOT NULL UNIQUE`                                                                               | Prevents duplicate intent rows              |
+| `status`                     | `TEXT`        | `NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'fulfilled', 'expired', 'cancelled'))` | Intent lifecycle                            |
+| `expires_at`                 | `TIMESTAMPTZ` | `NOT NULL`                                                                                      | When the UI should stop showing this intent |
+| `fulfilled_at`               | `TIMESTAMPTZ` | `NULLABLE`                                                                                      | When matching wallet credit arrived         |
+| `created_at`                 | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()`                                                                        | Creation timestamp                          |
 
 **RLS Policy:** SELECT scoped to `company_id`. Writes via service role only.
 
@@ -487,6 +495,7 @@ Optional tracking row when the client asks the user to fund the wallet before pa
 ---
 
 ### Step 1 — Design Token Foundation
+
 **Target file:** `src/esopay/theme/tokens.ts`
 
 **Objective:** Establish the complete, authoritative design token system for Eso Pay. This file is the single source of truth for all colors, typography scales, spacing, border radii, shadow definitions, and animation timing constants.
@@ -494,6 +503,7 @@ Optional tracking row when the client asks the user to fund the wallet before pa
 **Output contract:** Export a frozen `EsoPayTokens` object typed with a recursive `DeepReadonly<T>` wrapper. No color, size, or timing value may be defined anywhere in the Eso Pay module that isn't referenced from this object.
 
 **Includes:**
+
 - All color tokens defined in Section 1.2.
 - All typography tokens (family names as string constants, scale sizes as numbers in `sp`) from Section 1.3.
 - Spacing scale: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80.
@@ -507,11 +517,13 @@ Optional tracking row when the client asks the user to fund the wallet before pa
 ---
 
 ### Step 2 — Host Context Integration Bridge
+
 **Target files:** `src/esopay/context/EsoPayHostContext.tsx` + `src/esopay/api/client.ts` + `src/esopay/api/endpoints.ts` + `src/esopay/api/types.ts`
 
 **Objective:** Implement the full integration layer between the parent app and Eso Pay as specified in Section 2, targeting the Monnify-backed BFF (`eso-pay-api`).
 
 **Output contract:**
+
 - `EsoPayHostContext` — React Context with the typed interface from Section 2.2.
 - `useEsoPayHost()` — typed hook with a runtime guard (throws `Error('useEsoPayHost must be used within EsoPayHostContextProvider')` if consumed outside the provider).
 - `esopayApiClient` — configured Axios singleton with request and response interceptors as specified in Section 2.3. The 401 retry logic uses a `_esoPayRetried` flag on the request config to prevent infinite retry loops.
@@ -523,6 +535,7 @@ Optional tracking row when the client asks the user to fund the wallet before pa
 ---
 
 ### Step 3 — Data Layer: API Hooks & Local State
+
 **Target file:** `src/esopay/api/hooks/useBilling.ts`
 
 **Objective:** Build the complete React Query-powered data access layer for Eso Pay's core entities — bills, Monnify wallet, reserved account funding, and bill settlement. Provide typed hooks that abstract all fetch, mutation, and cache-invalidation logic via `useEsoPayApiClient()`.
@@ -549,6 +562,7 @@ Optional tracking row when the client asks the user to fund the wallet before pa
 ---
 
 ### Step 4 — Core UI Components Library
+
 **Target file:** `src/esopay/components/index.ts` (barrel export for all components in `src/esopay/components/`)
 
 **Objective:** Build the Eso Pay component library — the premium, reusable building blocks. Each component is self-contained with no external state dependencies.
@@ -572,7 +586,9 @@ Optional tracking row when the client asks the user to fund the wallet before pa
 ---
 
 ### Step 5 — Screen Assembly: Bills List + Bill Detail + Wallet Payment Flow
+
 **Target files:**
+
 - `src/esopay/screens/BillsListScreen.tsx`
 - `src/esopay/screens/BillDetailScreen.tsx`
 - `src/esopay/screens/PaymentConfirmScreen.tsx`
@@ -581,6 +597,7 @@ Optional tracking row when the client asks the user to fund the wallet before pa
 **Objective:** Assemble the primary Eso Pay screens using only components from Step 4 and hooks from Step 3. No business logic in screens — screens are pure orchestration.
 
 **BillsListScreen:**
+
 - Header: `EsoPayHeader` with title "Billing".
 - Hero section: Three `HeroStatCard` tiles — "Outstanding", "Total Offset Savings", and "Wallet Balance" — from `useBillSummaryStats()` + `useWallet()`.
 - Filter bar: Horizontal `ScrollView` of status filter chips (All, Pending, Paid, Overdue). Tapping a chip updates `BillFilters` passed to `useBillsList()`. Active chip is gold-tinted.
@@ -588,6 +605,7 @@ Optional tracking row when the client asks the user to fund the wallet before pa
 - Empty state: `phosphor-react-native` `Receipt` icon (48dp, duotone gold) + "No bills found" in `type.h3` + descriptive caption.
 
 **BillDetailScreen:**
+
 - Receives `billId` from navigation params.
 - Sections: Bill summary (period, utility, gross / offset / net amounts), Inverter Offset Breakdown (`FlatList` of `OffsetBreakdownRow` components), and Payment History (list of `monnify_bill_payments` records with status badges).
 - Wallet balance callout: Shows current balance vs. `net_amount_kobo`. If insufficient, CTA becomes "Fund Wallet" → `WalletFundScreen`.
@@ -595,12 +613,14 @@ Optional tracking row when the client asks the user to fund the wallet before pa
 - If `userRole` is `viewer`: render a locked-state button with caption "Payment requires admin access."
 
 **WalletFundScreen:**
+
 - Displays Monnify reserved virtual account details from `useReservedAccount()` — account number, bank name, account name.
 - Copy-to-clipboard on account number with light haptic.
 - Optional expected amount from `useCreateFundingIntent()`.
 - Polling or pull-to-refresh on `useWallet()` until balance increases or user navigates back.
 
 **PaymentConfirmScreen:**
+
 - Pre-payment summary: Bill period, net amount in hero typography, wallet balance after debit preview, inverter savings callout ("Your inverters saved ₦X this cycle").
 - Confirmation CTA: Calls `usePayBillFromWallet()` — single tap debits company Monnify wallet and settles the utility bill server-side. No card sheet, no third-party SDK.
 - On success: Heavy haptic pattern, `Number Ticker` animation on savings figure, invalidate caches, navigate back to `BillDetailScreen` with `paid` status. Toast: "Bill paid ✓" in emerald.
@@ -629,5 +649,5 @@ Optional tracking row when the client asks the user to fund the wallet before pa
 
 ---
 
-*End of Eso Pay Product Specification v1.1.0*
-*Document owner: Principal Architecture | Review cycle: Per sprint | Next review: Prior to Step 3 kickoff (Monnify wallet hooks)*
+_End of Eso Pay Product Specification v1.1.0_
+_Document owner: Principal Architecture | Review cycle: Per sprint | Next review: Prior to Step 3 kickoff (Monnify wallet hooks)_

@@ -54,7 +54,9 @@ export function resolveArrayLoadKw(params: {
 }
 
 export function isEnodeLive(device: EnodeDevice | null): boolean {
-  return Boolean(device?.is_reachable && device.connection_status === "connected" && device.last_seen_at);
+  return Boolean(
+    device?.is_reachable && device.connection_status === "connected" && device.last_seen_at,
+  );
 }
 
 export function telemetrySeriesForPulse(points: EnodeTelemetryPoint[]): number[] {

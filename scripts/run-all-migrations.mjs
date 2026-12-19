@@ -52,7 +52,12 @@ try {
   console.log("All migrations applied.");
 } catch (err) {
   console.error("\nMigration failed:", err.message);
-  if (err.message.includes("ENOTFOUND") || err.message.includes("timeout") || err.message.includes("ECONNREFUSED") || err.message.includes("TLS")) {
+  if (
+    err.message.includes("ENOTFOUND") ||
+    err.message.includes("timeout") ||
+    err.message.includes("ECONNREFUSED") ||
+    err.message.includes("TLS")
+  ) {
     console.error(`
 Cannot connect to Postgres from this machine (network may block outbound port 5432).
 

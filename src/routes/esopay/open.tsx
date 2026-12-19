@@ -22,8 +22,8 @@ function EsoPayOpenPage() {
         </div>
         <h1 className="mt-6 text-2xl font-semibold text-white">You&apos;re signed in</h1>
         <p className="mt-3 text-sm leading-relaxed text-white/55">
-          Eso Pay Bills runs in the <strong className="text-white/80">ESO Energy mobile app</strong>.
-          Open the app on your phone to use your wallet, pay utilities, and manage bills.
+          Eso Pay Bills runs in the <strong className="text-white/80">ESO Energy mobile app</strong>
+          . Open the app on your phone to use your wallet, pay utilities, and manage bills.
         </p>
         <p className="mt-4 font-mono text-[11px] text-[#D4AF37]/90">
           Expo Go / ESO Energy app → Eso Pay Bills tab

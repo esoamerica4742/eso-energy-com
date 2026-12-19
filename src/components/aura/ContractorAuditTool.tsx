@@ -46,8 +46,10 @@ function buildSeries(wiringFault = false): Point[] {
 
 function ChartSkeleton() {
   return (
-    <div className="relative h-[320px] w-full overflow-hidden rounded-xl hairline"
-      style={{ background: "oklch(0.16 0.015 265 / 0.5)" }}>
+    <div
+      className="relative h-[320px] w-full overflow-hidden rounded-xl hairline"
+      style={{ background: "oklch(0.16 0.015 265 / 0.5)" }}
+    >
       <div className="absolute inset-0 flex items-end gap-1 px-4 pb-6 pt-10">
         {Array.from({ length: 24 }).map((_, i) => {
           const h = 20 + Math.abs(Math.sin(i * 0.8)) * 70;
@@ -68,10 +70,20 @@ function ChartSkeleton() {
   );
 }
 
-function LuxuryTooltip({ active, payload, label }: any) {
+type AuditTooltipEntry = { dataKey?: string; value?: number };
+
+function LuxuryTooltip({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean;
+  payload?: AuditTooltipEntry[];
+  label?: string;
+}) {
   if (!active || !payload || payload.length === 0) return null;
-  const expected = payload.find((p: any) => p.dataKey === "expected")?.value ?? 0;
-  const actual = payload.find((p: any) => p.dataKey === "actual")?.value ?? 0;
+  const expected = payload.find((p) => p.dataKey === "expected")?.value ?? 0;
+  const actual = payload.find((p) => p.dataKey === "actual")?.value ?? 0;
   const hour = Number((label as string).split(":")[0]);
   const isAnomaly = hour >= ANOMALY_START && hour <= ANOMALY_END;
   const delta = expected > 0 ? Math.round(((actual - expected) / expected) * 100) : 0;
@@ -81,7 +93,8 @@ function LuxuryTooltip({ active, payload, label }: any) {
       className="rounded-xl p-3.5 backdrop-blur-xl"
       style={{
         minWidth: 240,
-        background: "linear-gradient(160deg, oklch(0.18 0.02 265 / 0.92), oklch(0.13 0.015 265 / 0.92))",
+        background:
+          "linear-gradient(160deg, oklch(0.18 0.02 265 / 0.92), oklch(0.13 0.015 265 / 0.92))",
         boxShadow: isAnomaly
           ? "inset 0 0 0 1px oklch(0.66 0.20 25 / 0.45), 0 0 50px oklch(0.66 0.22 25 / 0.25), 0 12px 40px oklch(0 0 0 / 0.6)"
           : "inset 0 0 0 1px oklch(1 0 0 / 0.08), 0 12px 40px oklch(0 0 0 / 0.6)",
@@ -90,20 +103,28 @@ function LuxuryTooltip({ active, payload, label }: any) {
       <div className="flex items-center justify-between gap-3">
         <p className="text-[10px] tracking-[0.22em] uppercase text-silver/80">{label} WAT</p>
         {isAnomaly && (
-          <span className="inline-flex items-center gap-1 text-[10px] tracking-[0.18em] uppercase font-semibold"
-            style={{ color: "oklch(0.92 0.16 25)" }}>
+          <span
+            className="inline-flex items-center gap-1 text-[10px] tracking-[0.18em] uppercase font-semibold"
+            style={{ color: "oklch(0.92 0.16 25)" }}
+          >
             <AlertTriangle className="h-3 w-3" /> Anomaly
           </span>
         )}
       </div>
       <div className="mt-2 grid grid-cols-2 gap-2 text-[11px]">
-        <div className="rounded-md hairline px-2 py-1.5" style={{ background: "oklch(0.16 0.015 265 / 0.6)" }}>
+        <div
+          className="rounded-md hairline px-2 py-1.5"
+          style={{ background: "oklch(0.16 0.015 265 / 0.6)" }}
+        >
           <p className="tracking-[0.18em] uppercase text-silver/70 text-[9px]">Expected</p>
           <p className="num text-sm font-semibold mt-0.5" style={{ color: "oklch(0.86 0.02 255)" }}>
             {expected} <span className="text-[10px] text-silver/70">kW</span>
           </p>
         </div>
-        <div className="rounded-md hairline px-2 py-1.5" style={{ background: "oklch(0.16 0.015 265 / 0.6)" }}>
+        <div
+          className="rounded-md hairline px-2 py-1.5"
+          style={{ background: "oklch(0.16 0.015 265 / 0.6)" }}
+        >
           <p className="tracking-[0.18em] uppercase text-silver/70 text-[9px]">Actual</p>
           <p
             className="num text-sm font-semibold mt-0.5"
@@ -115,7 +136,10 @@ function LuxuryTooltip({ active, payload, label }: any) {
       </div>
       <p className="mt-2 text-[10px] tracking-[0.18em] uppercase text-silver/80">
         Δ vs baseline:{" "}
-        <span className="num font-semibold" style={{ color: delta < -5 ? "oklch(0.92 0.16 25)" : "oklch(0.86 0.02 255)" }}>
+        <span
+          className="num font-semibold"
+          style={{ color: delta < -5 ? "oklch(0.92 0.16 25)" : "oklch(0.86 0.02 255)" }}
+        >
           {delta > 0 ? "+" : ""}
           {delta}%
         </span>
@@ -125,16 +149,22 @@ function LuxuryTooltip({ active, payload, label }: any) {
         <div
           className="mt-3 rounded-lg p-2.5 text-[11px] leading-relaxed"
           style={{
-            background: "linear-gradient(160deg, oklch(0.24 0.06 25 / 0.55), oklch(0.16 0.02 265 / 0.7))",
+            background:
+              "linear-gradient(160deg, oklch(0.24 0.06 25 / 0.55), oklch(0.16 0.02 265 / 0.7))",
             boxShadow: "inset 0 0 0 1px oklch(0.66 0.20 25 / 0.45)",
             color: "oklch(0.95 0.04 25)",
           }}
         >
-          <p className="text-[9px] tracking-[0.22em] uppercase mb-1 font-semibold" style={{ color: "oklch(0.92 0.16 25)" }}>
+          <p
+            className="text-[9px] tracking-[0.22em] uppercase mb-1 font-semibold"
+            style={{ color: "oklch(0.92 0.16 25)" }}
+          >
             Diagnostic
           </p>
           <p className="font-light">
-            <span className="font-semibold">Structural shading or faulty string wiring detected.</span>{" "}
+            <span className="font-semibold">
+              Structural shading or faulty string wiring detected.
+            </span>{" "}
             Output drops 40% below baseline. Contact installer for rectification.
           </p>
         </div>
@@ -164,7 +194,9 @@ export function ContractorAuditTool() {
       <header className="flex flex-wrap items-end justify-between gap-3 mb-5">
         <div className="flex items-center gap-3 flex-wrap">
           <div>
-            <p className="text-[11px] tracking-[0.32em] uppercase text-silver">Contractor Audit Tool</p>
+            <p className="text-[11px] tracking-[0.32em] uppercase text-silver">
+              Contractor Audit Tool
+            </p>
             <h2 className="mt-1 text-2xl md:text-[28px] font-semibold tracking-tight">
               <span className="shimmer-text">24-hour generation curve</span> · expected vs actual
             </h2>
@@ -185,16 +217,24 @@ export function ContractorAuditTool() {
         <div className="flex flex-wrap items-center gap-2">
           <Legend swatch="oklch(0.86 0.02 255)" label="Expected Output" dashed />
           <Legend swatch="oklch(0.78 0.17 165)" label="Actual Solar Generation" />
-          <Legend swatch="oklch(0.78 0.17 25)"  label="Anomaly Window" />
+          <Legend swatch="oklch(0.78 0.17 25)" label="Anomaly Window" />
         </div>
       </header>
 
       {/* Top KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
-        <Kpi label="Daily Yield" value={data ? `${yieldPct}%` : null} accent={yieldPct >= 95 ? "oklch(0.88 0.16 165)" : "oklch(0.92 0.16 75)"} />
+        <Kpi
+          label="Daily Yield"
+          value={data ? `${yieldPct}%` : null}
+          accent={yieldPct >= 95 ? "oklch(0.88 0.16 165)" : "oklch(0.92 0.16 75)"}
+        />
         <Kpi label="Expected" value={data ? `${totalExpected.toLocaleString()} kWh` : null} />
         <Kpi label="Actual" value={data ? `${totalActual.toLocaleString()} kWh` : null} />
-        <Kpi label="Loss" value={data ? `${lossKwh.toLocaleString()} kWh` : null} accent="oklch(0.92 0.16 25)" />
+        <Kpi
+          label="Loss"
+          value={data ? `${lossKwh.toLocaleString()} kWh` : null}
+          accent="oklch(0.92 0.16 25)"
+        />
       </div>
 
       {/* Chart or skeleton */}
@@ -258,7 +298,12 @@ export function ContractorAuditTool() {
                 isAnimationActive
                 animationDuration={900}
                 dot={false}
-                activeDot={{ r: 3, fill: "oklch(0.86 0.02 255)", stroke: "oklch(0.13 0.003 265)", strokeWidth: 2 }}
+                activeDot={{
+                  r: 3,
+                  fill: "oklch(0.86 0.02 255)",
+                  stroke: "oklch(0.13 0.003 265)",
+                  strokeWidth: 2,
+                }}
               />
               <Area
                 type="monotone"
@@ -269,7 +314,12 @@ export function ContractorAuditTool() {
                 isAnimationActive
                 animationDuration={1100}
                 dot={false}
-                activeDot={{ r: 4, fill: "oklch(0.88 0.16 165)", stroke: "oklch(0.13 0.003 265)", strokeWidth: 2 }}
+                activeDot={{
+                  r: 4,
+                  fill: "oklch(0.88 0.16 165)",
+                  stroke: "oklch(0.13 0.003 265)",
+                  strokeWidth: 2,
+                }}
               />
             </AreaChart>
           </ResponsiveContainer>
@@ -302,21 +352,36 @@ export function ContractorAuditTool() {
 
 function Kpi({ label, value, accent }: { label: string; value: string | null; accent?: string }) {
   return (
-    <div className="rounded-xl hairline px-3 py-3" style={{ background: "oklch(0.16 0.015 265 / 0.5)" }}>
+    <div
+      className="rounded-xl hairline px-3 py-3"
+      style={{ background: "oklch(0.16 0.015 265 / 0.5)" }}
+    >
       <p className="text-[9px] tracking-[0.22em] uppercase text-silver/70">{label}</p>
       {value === null ? (
         <div className="mt-2 h-4 w-20 shimmer-block rounded-full" />
       ) : (
-        <p className="num text-base font-semibold mt-1" style={{ color: accent }}>{value}</p>
+        <p className="num text-base font-semibold mt-1" style={{ color: accent }}>
+          {value}
+        </p>
       )}
     </div>
   );
 }
 
-function Legend({ swatch, label, dashed = false }: { swatch: string; label: string; dashed?: boolean }) {
+function Legend({
+  swatch,
+  label,
+  dashed = false,
+}: {
+  swatch: string;
+  label: string;
+  dashed?: boolean;
+}) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full hairline px-2.5 py-1 text-[10px] tracking-[0.18em] uppercase text-silver"
-      style={{ background: "oklch(0.16 0.015 265 / 0.5)" }}>
+    <span
+      className="inline-flex items-center gap-1.5 rounded-full hairline px-2.5 py-1 text-[10px] tracking-[0.18em] uppercase text-silver"
+      style={{ background: "oklch(0.16 0.015 265 / 0.5)" }}
+    >
       <span
         className="inline-block h-0.5 w-4"
         style={{

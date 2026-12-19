@@ -2,14 +2,15 @@ import type { NormalizedTelemetry } from "@/lib/telemetry/types";
 
 const FIVE_MIN_MS = 300_000;
 const STALE_WHILE_REVALIDATE_MS = 90_000;
-const inMemoryCache = new Map<string, { value: NormalizedTelemetry; expiresAt: number; staleAt: number }>();
+const inMemoryCache = new Map<
+  string,
+  { value: NormalizedTelemetry; expiresAt: number; staleAt: number }
+>();
 const lockMap = new Map<string, number>();
 
 export const TELEMETRY_SYNC_INTERVAL_MS = FIVE_MIN_MS;
 
-export type CacheRead =
-  | { hit: false }
-  | { hit: true; stale: boolean; value: NormalizedTelemetry };
+export type CacheRead = { hit: false } | { hit: true; stale: boolean; value: NormalizedTelemetry };
 
 function nowMs(): number {
   return Date.now();

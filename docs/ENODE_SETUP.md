@@ -83,12 +83,12 @@ Users must be **signed in** (Supabase session) before Link or device APIs work.
 
 ## 6. Routes
 
-| Platform | Route | Purpose |
-|----------|-------|---------|
-| Mobile | `/link-device` | Branded Link UI + `WebBrowser.openAuthSessionAsync` |
-| Mobile | `/link-device/callback` | Deep link after Enode redirect |
-| Web | `/link-device` | Branded Link UI → redirect to Enode |
-| Web | `/link-device/callback` | Browser redirect after Link completes |
+| Platform | Route                   | Purpose                                             |
+| -------- | ----------------------- | --------------------------------------------------- |
+| Mobile   | `/link-device`          | Branded Link UI + `WebBrowser.openAuthSessionAsync` |
+| Mobile   | `/link-device/callback` | Deep link after Enode redirect                      |
+| Web      | `/link-device`          | Branded Link UI → redirect to Enode                 |
+| Web      | `/link-device/callback` | Browser redirect after Link completes               |
 
 Mobile scheme: `esoenergymobile` (see `app.json`). Web callback: set `VITE_ENODE_LINK_REDIRECT_URI` to your deployed origin + `/link-device/callback`.
 
@@ -101,14 +101,14 @@ Both apps need a Supabase session (`profiles.company_id` set) before Enode APIs 
 
 ## 7. API surface (BFF)
 
-| Method | Path | Auth |
-|--------|------|------|
-| POST | `/link` | JWT |
-| GET | `/devices?sync=true` | JWT |
-| GET | `/devices/:id?refresh=true` | JWT |
-| POST | `/sync` | JWT |
-| GET | `/telemetry/:id?hours=24` | JWT |
-| GET | `/connection` | JWT |
+| Method | Path                        | Auth |
+| ------ | --------------------------- | ---- |
+| POST   | `/link`                     | JWT  |
+| GET    | `/devices?sync=true`        | JWT  |
+| GET    | `/devices/:id?refresh=true` | JWT  |
+| POST   | `/sync`                     | JWT  |
+| GET    | `/telemetry/:id?hours=24`   | JWT  |
+| GET    | `/connection`               | JWT  |
 
 ## 8. Mobile hooks
 

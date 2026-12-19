@@ -33,8 +33,7 @@ export async function resolveAuthContext(req: Request): Promise<{
 
   const token = authHeader.slice(7);
   const url = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ??
-    Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
   if (!url || !anonKey) return null;
 
   const supabaseAnon = createClient(url, anonKey, {

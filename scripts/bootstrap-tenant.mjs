@@ -95,7 +95,6 @@ try {
     );
     console.log("✓ Demo telemetry site summary seeded");
   }
-
 } catch (err) {
   console.error("Bootstrap failed:", err.message);
   process.exit(1);

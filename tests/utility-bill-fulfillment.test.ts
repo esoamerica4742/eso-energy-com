@@ -18,7 +18,10 @@ describe("isRetryableGatewayStatus", () => {
 
 describe("isDiscoDowntimeError", () => {
   it("detects gateway timeout errors", () => {
-    const err = new UtilityBillPayError("Gateway timeout", { httpStatus: 504, discoDowntime: true });
+    const err = new UtilityBillPayError("Gateway timeout", {
+      httpStatus: 504,
+      discoDowntime: true,
+    });
     expect(isDiscoDowntimeError(err)).toBe(true);
   });
 

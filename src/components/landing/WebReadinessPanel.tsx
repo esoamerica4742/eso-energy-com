@@ -69,7 +69,9 @@ export function WebReadinessPanel() {
               <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-300">
                 {item.label}
               </span>
-              <span className="font-mono text-[10px] tabular-nums text-[#00F5D4]">{item.percent}%</span>
+              <span className="font-mono text-[10px] tabular-nums text-[#00F5D4]">
+                {item.percent}%
+              </span>
             </div>
             <ReadinessBar percent={item.percent} />
             <p className="mt-1 font-mono text-[9px] text-zinc-600">{item.note}</p>

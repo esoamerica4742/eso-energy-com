@@ -27,7 +27,10 @@ function safeEqHex(a: string, b: string): boolean {
 
 function extractSignature(raw: string | null): string | null {
   if (!raw) return null;
-  return raw.replace(/^sha256=/i, "").trim().toLowerCase();
+  return raw
+    .replace(/^sha256=/i, "")
+    .trim()
+    .toLowerCase();
 }
 
 export function verifyTelemetrySignature(
@@ -36,9 +39,7 @@ export function verifyTelemetrySignature(
   signatureHeader: string | null,
 ): boolean {
   const secret =
-    source === "enode"
-      ? process.env.ENODE_WEBHOOK_SECRET
-      : process.env.SOLARMAN_WEBHOOK_SECRET;
+    source === "enode" ? process.env.ENODE_WEBHOOK_SECRET : process.env.SOLARMAN_WEBHOOK_SECRET;
   if (!secret) return false;
   const received = extractSignature(signatureHeader);
   if (!received) return false;
@@ -57,7 +58,11 @@ function isReplay(traceId: string): boolean {
   return false;
 }
 
-function logTelemetry(level: "info" | "warn" | "error", msg: string, extra: Record<string, unknown>) {
+function logTelemetry(
+  level: "info" | "warn" | "error",
+  msg: string,
+  extra: Record<string, unknown>,
+) {
   const line = JSON.stringify({
     level,
     subsystem: "telemetry-ingest",

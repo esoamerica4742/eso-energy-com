@@ -55,9 +55,7 @@ export type LowTokenWebhookPayload = {
   triggered_at: string;
 };
 
-function tierFromLevel(
-  level: WalletThresholdEvaluation["level"],
-): PowerShieldAlertTier | null {
+function tierFromLevel(level: WalletThresholdEvaluation["level"]): PowerShieldAlertTier | null {
   if (level === "critical") return "critical";
   if (level === "warn_10") return "warn_10";
   return null;
@@ -184,7 +182,7 @@ export async function evaluateWalletBalanceThresholds(
     const userId = wallet.user_id as string;
     if (!userId) continue;
 
-    let meterQuery = supabase
+    const meterQuery = supabase
       .from("prepaid_electricity_meters")
       .select("*")
       .eq("user_id", userId);
@@ -207,10 +205,7 @@ export async function evaluateWalletBalanceThresholds(
     const facilityDaily = aggregateFacilityDailySpendKobo(meterRows, purchasesByMeter);
     if (facilityDaily <= 0) continue;
 
-    const evaluation = evaluateWalletBalanceThreshold(
-      wallet.balance_kobo as number,
-      facilityDaily,
-    );
+    const evaluation = evaluateWalletBalanceThreshold(wallet.balance_kobo as number, facilityDaily);
     const tier = tierFromLevel(evaluation.level);
     if (!tier) continue;
 
@@ -259,9 +254,7 @@ export async function evaluateTokenReserveThresholdWebhooks(
     .select("id, name, category, monnify_biller_code, monnify_product_code")
     .in("id", providerIds);
 
-  const providerMap = new Map(
-    (providers ?? []).map((p) => [p.id, p as UtilityProviderMini]),
-  );
+  const providerMap = new Map((providers ?? []).map((p) => [p.id, p as UtilityProviderMini]));
 
   let webhooks = 0;
 

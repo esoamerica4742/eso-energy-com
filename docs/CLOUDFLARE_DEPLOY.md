@@ -46,8 +46,8 @@ On first deploy, Cloudflare creates the DNS record and certificate **if `eso-ene
 
 **Manual DNS (if needed):**
 
-| Type  | Name | Target |
-|-------|------|--------|
+| Type  | Name | Target                                                                                  |
+| ----- | ---- | --------------------------------------------------------------------------------------- |
 | CNAME | app  | `eso-energy-app.<your-subdomain>.workers.dev` (or Custom Domain from Workers dashboard) |
 
 Ensure the record is **Proxied** (orange cloud).
@@ -100,14 +100,14 @@ Workflow: `.github/workflows/deploy-cloudflare.yml`
 
 **Repository secrets (Settings → Secrets → Actions):**
 
-| Secret | Purpose |
-|--------|---------|
-| `CLOUDFLARE_API_TOKEN` | Deploy token — Workers Scripts Edit + Account Read |
-| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID |
-| `VITE_SUPABASE_URL` | Client build |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | Client build |
-| `VITE_SUPABASE_ANON_KEY` | Optional alias for publishable key |
-| `VITE_SUPABASE_PROJECT_ID` | Optional client metadata |
+| Secret                          | Purpose                                            |
+| ------------------------------- | -------------------------------------------------- |
+| `CLOUDFLARE_API_TOKEN`          | Deploy token — Workers Scripts Edit + Account Read |
+| `CLOUDFLARE_ACCOUNT_ID`         | Cloudflare account ID                              |
+| `VITE_SUPABASE_URL`             | Client build                                       |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Client build                                       |
+| `VITE_SUPABASE_ANON_KEY`        | Optional alias for publishable key                 |
+| `VITE_SUPABASE_PROJECT_ID`      | Optional client metadata                           |
 
 **Worker runtime secrets** are not in GitHub by default — set once via `set-cf-secrets.ps1` or Cloudflare dashboard (they persist across deploys).
 
@@ -122,12 +122,12 @@ Also set `ENTERPRISE_STAGING_URL` / `GO_LIVE_TARGET_URL` to `https://app.eso-ene
 
 ## Troubleshooting
 
-| Symptom | Fix |
-|---------|-----|
-| `app.eso-energy.com` does not resolve | Confirm zone on Cloudflare; check DNS for `app` CNAME; re-run deploy |
-| 500 on health endpoint | Run `set-cf-secrets.ps1`; check Worker logs: `npx wrangler tail --config dist/server/wrangler.json` |
-| Login works locally but not prod | Add Supabase redirect URLs; rebuild with correct `VITE_SUPABASE_*` |
-| Enode link fails | Set `ENODE_LINK_REDIRECT_URI` + `VITE_ENODE_LINK_REDIRECT_URI` to production callback |
+| Symptom                               | Fix                                                                                                 |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `app.eso-energy.com` does not resolve | Confirm zone on Cloudflare; check DNS for `app` CNAME; re-run deploy                                |
+| 500 on health endpoint                | Run `set-cf-secrets.ps1`; check Worker logs: `npx wrangler tail --config dist/server/wrangler.json` |
+| Login works locally but not prod      | Add Supabase redirect URLs; rebuild with correct `VITE_SUPABASE_*`                                  |
+| Enode link fails                      | Set `ENODE_LINK_REDIRECT_URI` + `VITE_ENODE_LINK_REDIRECT_URI` to production callback               |
 
 ---
 
