@@ -64,7 +64,14 @@ import {
   timingSafeEqualString,
   writeAdminAudit,
 } from "../_shared/esopayRuntime.ts";
-import { computeFinancialSummary } from "../_shared/esopayAdminCore.ts";
+import {
+  computeFinancialSummary,
+  isPaymentState,
+  isUuid,
+  sanitizeAuditNote,
+  sanitizeFeeRulePatch,
+  sanitizeSearchTerm,
+} from "../_shared/esopayAdminCore.ts";
 import { PinError } from "../_shared/esopayPinCore.ts";
 
 Deno.serve(async (req) => {
@@ -771,6 +778,21 @@ Deno.serve(async (req) => {
       await requireAdmin(supabase, auth.userId);
       await consumeRateLimit(supabase, auth.userId, "admin");
 
+      if (req.method === "GET" && path === "/admin/session") {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("role, email, full_name")
+          .eq("id", auth.userId)
+          .maybeSingle();
+        return jsonResponse({
+          ok: true,
+          user_id: auth.userId,
+          role: profile?.role ?? null,
+          email: profile?.email ?? null,
+          full_name: profile?.full_name ?? null,
+        });
+      }
+
       if (req.method === "GET" && path === "/admin/finance/summary") {
         const from =
           url.searchParams.get("from") ?? new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
@@ -804,6 +826,93 @@ Deno.serve(async (req) => {
         return jsonResponse({ data: data ?? [] });
       }
 
+      if (req.method === "GET" && path === "/admin/transactions") {
+        const status = url.searchParams.get("status");
+        const reference = sanitizeSearchTerm(url.searchParams.get("reference") ?? "");
+        const userQuery = sanitizeSearchTerm(url.searchParams.get("user") ?? "");
+        const service = sanitizeSearchTerm(url.searchParams.get("service") ?? "", 32).toLowerCase();
+        const limit = Math.min(Number(url.searchParams.get("limit") ?? 100) || 100, 200);
+
+        let query = supabase
+          .from("utility_purchases")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(limit);
+
+        if (status && isPaymentState(status)) {
+          query = query.eq("payment_state", status);
+        }
+        if (reference) {
+          query = query.or(
+            `monnify_payment_reference.ilike.%${reference}%,monnify_transaction_reference.ilike.%${reference}%`,
+          );
+        }
+        if (userQuery) {
+          if (isUuid(userQuery)) {
+            query = query.eq("user_id", userQuery);
+          } else {
+            const { data: matchedProfiles } = await supabase
+              .from("profiles")
+              .select("id")
+              .or(
+                `email.ilike.%${userQuery}%,phone.ilike.%${userQuery}%,full_name.ilike.%${userQuery}%`,
+              )
+              .limit(50);
+            const ids = (matchedProfiles ?? []).map((row) => row.id);
+            if (ids.length === 0) return jsonResponse({ data: [] });
+            query = query.in("user_id", ids);
+          }
+        }
+        if (service) {
+          const { data: providers } = await supabase
+            .from("utility_providers")
+            .select("id")
+            .eq("category", service);
+          const providerIds = (providers ?? []).map((row) => row.id);
+          if (providerIds.length === 0) return jsonResponse({ data: [] });
+          query = query.in("utility_provider_id", providerIds);
+        }
+
+        const { data, error } = await query;
+        if (error) return jsonResponse({ error: error.message }, 500);
+
+        const rows = data ?? [];
+        const providerIds = [
+          ...new Set(rows.map((row) => row.utility_provider_id).filter(Boolean)),
+        ];
+        const userIds = [...new Set(rows.map((row) => row.user_id).filter(Boolean))];
+        const [{ data: providers }, { data: profiles }] = await Promise.all([
+          providerIds.length
+            ? supabase.from("utility_providers").select("id, name, category").in("id", providerIds)
+            : Promise.resolve({
+                data: [] as Array<{ id: string; name: string; category: string }>,
+              }),
+          userIds.length
+            ? supabase.from("profiles").select("id, email, phone, full_name").in("id", userIds)
+            : Promise.resolve({
+                data: [] as Array<{
+                  id: string;
+                  email: string | null;
+                  phone: string | null;
+                  full_name: string | null;
+                }>,
+              }),
+        ]);
+        const providerMap = new Map((providers ?? []).map((row) => [row.id, row]));
+        const profileMap = new Map((profiles ?? []).map((row) => [row.id, row]));
+
+        return jsonResponse({
+          data: rows.map((row) => ({
+            ...row,
+            provider_name: providerMap.get(row.utility_provider_id)?.name ?? null,
+            service_type: providerMap.get(row.utility_provider_id)?.category ?? null,
+            user_email: profileMap.get(row.user_id)?.email ?? null,
+            user_phone: profileMap.get(row.user_id)?.phone ?? null,
+            user_name: profileMap.get(row.user_id)?.full_name ?? null,
+          })),
+        });
+      }
+
       if (req.method === "POST" && path === "/admin/transactions/requery") {
         const body = (await req.json()) as { payment_reference?: string };
         const result = await reconcilePendingPayments(supabase, {
@@ -815,9 +924,16 @@ Deno.serve(async (req) => {
       }
 
       if (req.method === "POST" && path === "/admin/transactions/refund") {
-        const body = (await req.json()) as { payment_reference?: string };
+        const body = (await req.json()) as { payment_reference?: string; audit_note?: string };
         if (!body.payment_reference) {
           return jsonResponse({ error: "payment_reference is required" }, 400);
+        }
+        const auditNote = sanitizeAuditNote(body.audit_note);
+        if (!auditNote) {
+          return jsonResponse(
+            { error: "audit_note is required and must be between 8 and 500 characters" },
+            400,
+          );
         }
         const { data: purchase, error } = await supabase
           .from("utility_purchases")
@@ -829,27 +945,47 @@ Deno.serve(async (req) => {
         if (purchase.payment_state === "SUCCESS") {
           return jsonResponse({ error: "Cannot refund a SUCCESS payment from this control" }, 409);
         }
+        if (purchase.payment_state === "REFUNDED") {
+          await writeAdminAudit(supabase, auth.userId, "controlled_refund", "utility_purchases", {
+            payment_reference: body.payment_reference,
+            audit_note: auditNote,
+            idempotent: true,
+          });
+          return jsonResponse({ ok: true, payment_state: "REFUNDED", idempotent: true });
+        }
         const { failAndRefund } = await import("../_shared/esopayPayments.ts");
         await failAndRefund(supabase, {
           userId: purchase.user_id,
           paymentReference: purchase.monnify_payment_reference,
           amountKobo: purchase.total_debit_kobo ?? purchase.amount_kobo,
-          message: "Admin controlled refund",
+          message: `Admin controlled refund: ${auditNote}`,
           code: "ADMIN_REFUND",
         });
-        await writeAdminAudit(
-          supabase,
-          auth.userId,
-          "controlled_refund",
-          "utility_purchases",
-          body,
-        );
+        await writeAdminAudit(supabase, auth.userId, "controlled_refund", "utility_purchases", {
+          payment_reference: body.payment_reference,
+          audit_note: auditNote,
+        });
         return jsonResponse({ ok: true, payment_state: "REFUNDED" });
+      }
+
+      if (req.method === "GET" && path === "/admin/users/search") {
+        const q = sanitizeSearchTerm(url.searchParams.get("q") ?? "");
+        if (!q) return jsonResponse({ data: [] });
+        let query = supabase.from("profiles").select("id, email, phone, full_name, role").limit(20);
+        if (isUuid(q)) {
+          query = query.eq("id", q);
+        } else {
+          query = query.or(`email.ilike.%${q}%,phone.ilike.%${q}%,full_name.ilike.%${q}%`);
+        }
+        const { data, error } = await query;
+        if (error) return jsonResponse({ error: error.message }, 500);
+        return jsonResponse({ data: data ?? [] });
       }
 
       const ledgerMatch = path.match(/^\/admin\/wallets\/([^/]+)\/ledger$/);
       if (req.method === "GET" && ledgerMatch) {
         const userId = ledgerMatch[1];
+        if (!isUuid(userId)) return jsonResponse({ error: "userId must be a UUID" }, 400);
         const { data: wallet } = await supabase
           .from("company_wallets")
           .select("*")
@@ -867,25 +1003,65 @@ Deno.serve(async (req) => {
           .eq("user_id", userId)
           .order("created_at", { ascending: false })
           .limit(200);
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("id, email, phone, full_name, role")
+          .eq("id", userId)
+          .maybeSingle();
+        const { data: pinRow } = await supabase
+          .from("eso_pay_transaction_pins")
+          .select("failed_attempts, locked_until, updated_at")
+          .eq("user_id", userId)
+          .maybeSingle();
+        const pin = await getPinStatus(supabase, userId);
         await writeAdminAudit(supabase, auth.userId, "inspect_ledger", userId, {});
-        return jsonResponse({ wallet, transactions: txs ?? [], journals: journals ?? [] });
+        return jsonResponse({
+          wallet,
+          profile,
+          pin: {
+            ...pin,
+            failed_attempts: pinRow?.failed_attempts ?? 0,
+            updated_at: pinRow?.updated_at ?? null,
+          },
+          transactions: txs ?? [],
+          journals: journals ?? [],
+        });
       }
 
       if (req.method === "GET" && path === "/admin/webhooks") {
-        const { data, error } = await supabase
+        const reference = sanitizeSearchTerm(url.searchParams.get("reference") ?? "");
+        const eventType = sanitizeSearchTerm(url.searchParams.get("event_type") ?? "", 64);
+        let query = supabase
           .from("eso_pay_webhook_events")
           .select("*")
           .order("created_at", { ascending: false })
           .limit(100);
+        if (reference) {
+          query = query.or(
+            `transaction_reference.ilike.%${reference}%,payment_reference.ilike.%${reference}%`,
+          );
+        }
+        if (eventType) query = query.ilike("event_type", `%${eventType}%`);
+        const { data, error } = await query;
+        if (error) return jsonResponse({ error: error.message }, 500);
+        return jsonResponse({ data: data ?? [] });
+      }
+
+      if (req.method === "GET" && path === "/admin/fees/rules") {
+        const { data, error } = await supabase
+          .from("eso_pay_fee_rules")
+          .select("*")
+          .order("category", { ascending: true });
         if (error) return jsonResponse({ error: error.message }, 500);
         return jsonResponse({ data: data ?? [] });
       }
 
       if (req.method === "POST" && path === "/admin/fees/rules") {
-        const body = (await req.json()) as Record<string, unknown> & { category?: string };
-        if (!body.category) return jsonResponse({ error: "category is required" }, 400);
+        const body = (await req.json()) as Record<string, unknown>;
+        const parsed = sanitizeFeeRulePatch(body);
+        if (!parsed.ok) return jsonResponse({ error: parsed.error }, 400);
         const { error } = await supabase.from("eso_pay_fee_rules").upsert({
-          ...body,
+          ...parsed.rule,
           updated_at: new Date().toISOString(),
           updated_by: auth.userId,
         });
@@ -894,10 +1070,23 @@ Deno.serve(async (req) => {
           supabase,
           auth.userId,
           "update_fee_rules",
-          String(body.category),
-          body,
+          parsed.rule.category,
+          parsed.rule,
         );
-        return jsonResponse({ ok: true });
+        return jsonResponse({ ok: true, rule: parsed.rule });
+      }
+
+      if (req.method === "GET" && path === "/admin/audit") {
+        const action = sanitizeSearchTerm(url.searchParams.get("action") ?? "", 64);
+        let query = supabase
+          .from("eso_pay_admin_audit")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(50);
+        if (action) query = query.eq("action", action);
+        const { data, error } = await query;
+        if (error) return jsonResponse({ error: error.message }, 500);
+        return jsonResponse({ data: data ?? [] });
       }
 
       return jsonResponse({ error: "Not found" }, 404);

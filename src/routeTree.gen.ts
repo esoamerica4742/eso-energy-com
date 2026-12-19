@@ -20,11 +20,17 @@ import { Route as LinkDeviceRouteImport } from './routes/link-device'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ComplianceRouteImport } from './routes/compliance'
 import { Route as AlertsRouteImport } from './routes/alerts'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AccessRouteImport } from './routes/access'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as LinkDeviceCallbackRouteImport } from './routes/link-device/callback'
 import { Route as EsopayOpenRouteImport } from './routes/esopay/open'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
+import { Route as AdminWebhooksRouteImport } from './routes/admin/webhooks'
+import { Route as AdminWalletsRouteImport } from './routes/admin/wallets'
+import { Route as AdminTransactionsRouteImport } from './routes/admin/transactions'
+import { Route as AdminFeesRouteImport } from './routes/admin/fees'
 
 const WelcomeRoute = WelcomeRouteImport.update({
   id: '/welcome',
@@ -81,6 +87,11 @@ const AlertsRoute = AlertsRouteImport.update({
   path: '/alerts',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AccessRoute = AccessRouteImport.update({
   id: '/access',
   path: '/access',
@@ -90,6 +101,11 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
 } as any)
 const LinkDeviceCallbackRoute = LinkDeviceCallbackRouteImport.update({
   id: '/callback',
@@ -106,10 +122,31 @@ const AuthCallbackRoute = AuthCallbackRouteImport.update({
   path: '/auth/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminWebhooksRoute = AdminWebhooksRouteImport.update({
+  id: '/webhooks',
+  path: '/webhooks',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminWalletsRoute = AdminWalletsRouteImport.update({
+  id: '/wallets',
+  path: '/wallets',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTransactionsRoute = AdminTransactionsRouteImport.update({
+  id: '/transactions',
+  path: '/transactions',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFeesRoute = AdminFeesRouteImport.update({
+  id: '/fees',
+  path: '/fees',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/access': typeof AccessRoute
+  '/admin': typeof AdminRouteWithChildren
   '/alerts': typeof AlertsRoute
   '/compliance': typeof ComplianceRoute
   '/dashboard': typeof DashboardRoute
@@ -121,9 +158,14 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
+  '/admin/fees': typeof AdminFeesRoute
+  '/admin/transactions': typeof AdminTransactionsRoute
+  '/admin/wallets': typeof AdminWalletsRoute
+  '/admin/webhooks': typeof AdminWebhooksRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/esopay/open': typeof EsopayOpenRoute
   '/link-device/callback': typeof LinkDeviceCallbackRoute
+  '/admin/': typeof AdminIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -139,14 +181,20 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
+  '/admin/fees': typeof AdminFeesRoute
+  '/admin/transactions': typeof AdminTransactionsRoute
+  '/admin/wallets': typeof AdminWalletsRoute
+  '/admin/webhooks': typeof AdminWebhooksRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/esopay/open': typeof EsopayOpenRoute
   '/link-device/callback': typeof LinkDeviceCallbackRoute
+  '/admin': typeof AdminIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/access': typeof AccessRoute
+  '/admin': typeof AdminRouteWithChildren
   '/alerts': typeof AlertsRoute
   '/compliance': typeof ComplianceRoute
   '/dashboard': typeof DashboardRoute
@@ -158,15 +206,21 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
+  '/admin/fees': typeof AdminFeesRoute
+  '/admin/transactions': typeof AdminTransactionsRoute
+  '/admin/wallets': typeof AdminWalletsRoute
+  '/admin/webhooks': typeof AdminWebhooksRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/esopay/open': typeof EsopayOpenRoute
   '/link-device/callback': typeof LinkDeviceCallbackRoute
+  '/admin/': typeof AdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/access'
+    | '/admin'
     | '/alerts'
     | '/compliance'
     | '/dashboard'
@@ -178,9 +232,14 @@ export interface FileRouteTypes {
     | '/register'
     | '/terms'
     | '/welcome'
+    | '/admin/fees'
+    | '/admin/transactions'
+    | '/admin/wallets'
+    | '/admin/webhooks'
     | '/auth/callback'
     | '/esopay/open'
     | '/link-device/callback'
+    | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -196,13 +255,19 @@ export interface FileRouteTypes {
     | '/register'
     | '/terms'
     | '/welcome'
+    | '/admin/fees'
+    | '/admin/transactions'
+    | '/admin/wallets'
+    | '/admin/webhooks'
     | '/auth/callback'
     | '/esopay/open'
     | '/link-device/callback'
+    | '/admin'
   id:
     | '__root__'
     | '/'
     | '/access'
+    | '/admin'
     | '/alerts'
     | '/compliance'
     | '/dashboard'
@@ -214,14 +279,20 @@ export interface FileRouteTypes {
     | '/register'
     | '/terms'
     | '/welcome'
+    | '/admin/fees'
+    | '/admin/transactions'
+    | '/admin/wallets'
+    | '/admin/webhooks'
     | '/auth/callback'
     | '/esopay/open'
     | '/link-device/callback'
+    | '/admin/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccessRoute: typeof AccessRoute
+  AdminRoute: typeof AdminRouteWithChildren
   AlertsRoute: typeof AlertsRoute
   ComplianceRoute: typeof ComplianceRoute
   DashboardRoute: typeof DashboardRoute
@@ -316,6 +387,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AlertsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/access': {
       id: '/access'
       path: '/access'
@@ -329,6 +407,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/link-device/callback': {
       id: '/link-device/callback'
@@ -351,8 +436,54 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/webhooks': {
+      id: '/admin/webhooks'
+      path: '/webhooks'
+      fullPath: '/admin/webhooks'
+      preLoaderRoute: typeof AdminWebhooksRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/wallets': {
+      id: '/admin/wallets'
+      path: '/wallets'
+      fullPath: '/admin/wallets'
+      preLoaderRoute: typeof AdminWalletsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/transactions': {
+      id: '/admin/transactions'
+      path: '/transactions'
+      fullPath: '/admin/transactions'
+      preLoaderRoute: typeof AdminTransactionsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/fees': {
+      id: '/admin/fees'
+      path: '/fees'
+      fullPath: '/admin/fees'
+      preLoaderRoute: typeof AdminFeesRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
+
+interface AdminRouteChildren {
+  AdminFeesRoute: typeof AdminFeesRoute
+  AdminTransactionsRoute: typeof AdminTransactionsRoute
+  AdminWalletsRoute: typeof AdminWalletsRoute
+  AdminWebhooksRoute: typeof AdminWebhooksRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminFeesRoute: AdminFeesRoute,
+  AdminTransactionsRoute: AdminTransactionsRoute,
+  AdminWalletsRoute: AdminWalletsRoute,
+  AdminWebhooksRoute: AdminWebhooksRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface LinkDeviceRouteChildren {
   LinkDeviceCallbackRoute: typeof LinkDeviceCallbackRoute
@@ -369,6 +500,7 @@ const LinkDeviceRouteWithChildren = LinkDeviceRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccessRoute: AccessRoute,
+  AdminRoute: AdminRouteWithChildren,
   AlertsRoute: AlertsRoute,
   ComplianceRoute: ComplianceRoute,
   DashboardRoute: DashboardRoute,

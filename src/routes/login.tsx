@@ -23,12 +23,14 @@ import {
   validateSignupPassword,
   type AuthProduct,
 } from "@/lib/auth/productRedirect";
+import { safeAdminNext } from "@/lib/admin/roles";
 
 type LoginProduct = AuthProduct;
 
 type LoginSearch = {
   mode?: "signin" | "signup";
   product?: LoginProduct;
+  next?: string;
 };
 
 const PRODUCT_COPY: Record<
@@ -55,6 +57,7 @@ export const Route = createFileRoute("/login")({
   validateSearch: (search: Record<string, unknown>): LoginSearch => ({
     mode: search.mode === "signup" ? "signup" : "signin",
     product: search.product === "esopay" ? "esopay" : "monitoring",
+    next: safeAdminNext(search.next),
   }),
   component: LoginPage,
   head: () => ({
@@ -79,7 +82,7 @@ type AuthPhase = "idle" | "authenticating" | "confirm-email";
 
 function LoginPage() {
   const navigate = useNavigate();
-  const { mode: searchMode, product = "monitoring" } = Route.useSearch();
+  const { mode: searchMode, product = "monitoring", next } = Route.useSearch();
   const productCopy = PRODUCT_COPY[product as LoginProduct];
   const { session, loading } = useAuth();
   const [mode, setMode] = useState<Mode>(searchMode === "signup" ? "signup" : "signin");
@@ -102,10 +105,16 @@ function LoginPage() {
   useEffect(() => {
     if (!loading && session && phase !== "confirm-email") {
       const delay = phase === "authenticating" ? 900 : 0;
-      const t = setTimeout(() => navigate({ to: productDestination(product) }), delay);
+      const t = setTimeout(() => {
+        if (next) {
+          void navigate({ to: next });
+          return;
+        }
+        void navigate({ to: productDestination(product) });
+      }, delay);
       return () => clearTimeout(t);
     }
-  }, [loading, session, navigate, phase, product]);
+  }, [loading, session, navigate, phase, product, next]);
 
   const switchMode = (next: Mode) => {
     if (next === mode) return;
