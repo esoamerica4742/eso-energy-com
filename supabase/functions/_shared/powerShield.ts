@@ -19,11 +19,10 @@ import {
   pickCapacityAlertTier,
   resolveDailySpend,
 } from "./powerShieldEngine.ts";
-import {
-  buildVolumeMeterProjection,
-  type VolumePurchaseRow,
-} from "./volumeThresholdEngine.ts";
+import { buildVolumeMeterProjection, type VolumePurchaseRow } from "./volumeThresholdEngine.ts";
 import { executeMonnifyBillPipelineForProvider } from "./monnifyBillPipeline.ts";
+import { classifyProviderStatus, isTimeoutLikeError } from "./esopayWebhookCore.ts";
+import { quoteForCategory, refundWalletAtomic, postSuccessEconomics } from "./esopayRuntime.ts";
 import { formatShieldPayloadText } from "./powerShieldCopy.ts";
 
 export type { PowerShieldAlertLevel, PowerShieldAlertTier } from "./powerShieldEngine.ts";
@@ -89,15 +88,16 @@ export function meterToApi(
   const spend = resolveDailySpend(meter, purchases);
   const dailySpendKobo = spend.dailySpendKobo;
 
-  const volume = meter.last_purchase_at && meter.last_purchase_amount_kobo
-    ? buildVolumeMeterProjection(
-      meter,
-      purchases as VolumePurchaseRow[],
-      meter.last_purchase_at,
-      meter.last_purchase_amount_kobo,
-      now,
-    )
-    : null;
+  const volume =
+    meter.last_purchase_at && meter.last_purchase_amount_kobo
+      ? buildVolumeMeterProjection(
+          meter,
+          purchases as VolumePurchaseRow[],
+          meter.last_purchase_at,
+          meter.last_purchase_amount_kobo,
+          now,
+        )
+      : null;
 
   const capacityPct = volume?.volume_remaining_pct ?? meter.capacity_remaining_pct;
   const { level } = classifyCapacityAlertLevel(capacityPct);
@@ -108,11 +108,11 @@ export function meterToApi(
     account_number: meter.account_number,
     provider: provider
       ? {
-        id: provider.id,
-        name: provider.name,
-        category: provider.category,
-        monnify_biller_code: provider.monnify_biller_code,
-      }
+          id: provider.id,
+          name: provider.name,
+          category: provider.category,
+          monnify_biller_code: provider.monnify_biller_code,
+        }
       : null,
     daily_spend_kobo: dailySpendKobo,
     user_daily_spend_kobo: meter.daily_spend_kobo,
@@ -183,12 +183,7 @@ export async function upsertMeterFromLatestPurchase(
   accountNumber: string,
   label?: string,
 ): Promise<PrepaidMeterRow | null> {
-  const purchases = await fetchElectricityPurchases(
-    supabase,
-    userId,
-    accountNumber,
-    providerId,
-  );
+  const purchases = await fetchElectricityPurchases(supabase, userId, accountNumber, providerId);
   if (purchases.length === 0) return null;
 
   const latest = purchases[0];
@@ -212,26 +207,29 @@ export async function upsertMeterFromLatestPurchase(
 
   const { data, error } = await supabase
     .from("prepaid_electricity_meters")
-    .upsert({
-      user_id: userId,
-      utility_provider_id: providerId,
-      account_number: accountNumber,
-      label: label ?? "My meter",
-      learned_daily_spend_kobo: projection.learned_daily_spend_kobo,
-      last_purchase_amount_kobo: latest.amount_kobo,
-      last_purchase_at: lastAt,
-      last_token_or_receipt: latest.token_or_receipt,
-      estimated_depletion_at: projection.estimated_depletion_at,
-      capacity_remaining_pct: projection.capacity_remaining_pct,
-      last_purchase_total_kwh: projection.last_purchase_total_kwh,
-      learned_daily_kwh: projection.learned_daily_kwh,
-      alert_state: projection.alert_state,
-      burn_confidence: projection.burn_confidence,
-      daily_spend_source: projection.daily_spend_source,
-      last_alert_warn_10_at: null,
-      last_alert_critical_5_at: null,
-      auto_top_up_execute_at: null,
-    }, { onConflict: "user_id,utility_provider_id,account_number" })
+    .upsert(
+      {
+        user_id: userId,
+        utility_provider_id: providerId,
+        account_number: accountNumber,
+        label: label ?? "My meter",
+        learned_daily_spend_kobo: projection.learned_daily_spend_kobo,
+        last_purchase_amount_kobo: latest.amount_kobo,
+        last_purchase_at: lastAt,
+        last_token_or_receipt: latest.token_or_receipt,
+        estimated_depletion_at: projection.estimated_depletion_at,
+        capacity_remaining_pct: projection.capacity_remaining_pct,
+        last_purchase_total_kwh: projection.last_purchase_total_kwh,
+        learned_daily_kwh: projection.learned_daily_kwh,
+        alert_state: projection.alert_state,
+        burn_confidence: projection.burn_confidence,
+        daily_spend_source: projection.daily_spend_source,
+        last_alert_warn_10_at: null,
+        last_alert_critical_5_at: null,
+        auto_top_up_execute_at: null,
+      },
+      { onConflict: "user_id,utility_provider_id,account_number" },
+    )
     .select("*")
     .single();
 
@@ -279,22 +277,14 @@ export async function syncPowerShieldMeters(
     const sep = key.indexOf("|");
     const providerId = key.slice(0, sep);
     const accountNumber = key.slice(sep + 1);
-    const meter = await upsertMeterFromLatestPurchase(
-      supabase,
-      userId,
-      providerId,
-      accountNumber,
-    );
+    const meter = await upsertMeterFromLatestPurchase(supabase, userId, providerId, accountNumber);
     if (meter) meters.push(meter);
   }
 
   return meters;
 }
 
-export async function listPowerShieldMeters(
-  supabase: SupabaseClient,
-  userId: string,
-) {
+export async function listPowerShieldMeters(supabase: SupabaseClient, userId: string) {
   await syncPowerShieldMeters(supabase, userId);
 
   const { data: meters, error } = await supabase
@@ -306,32 +296,34 @@ export async function listPowerShieldMeters(
   if (error) throw new Error(error.message);
 
   const rows = (meters ?? []) as PrepaidMeterRow[];
-  const providerMap = await fetchProviderMap(
-    supabase,
-    [...new Set(rows.map((m) => m.utility_provider_id))],
-  );
+  const providerMap = await fetchProviderMap(supabase, [
+    ...new Set(rows.map((m) => m.utility_provider_id)),
+  ]);
 
   const now = new Date();
   const meterIds = rows.map((m) => m.id);
 
   const purchasesByMeter = new Map<string, PurchaseRow[]>();
-  await Promise.all(rows.map(async (m) => {
-    const purchases = await fetchElectricityPurchases(
-      supabase,
-      userId,
-      m.account_number,
-      m.utility_provider_id,
-    );
-    purchasesByMeter.set(m.id, purchases);
-  }));
+  await Promise.all(
+    rows.map(async (m) => {
+      const purchases = await fetchElectricityPurchases(
+        supabase,
+        userId,
+        m.account_number,
+        m.utility_provider_id,
+      );
+      purchasesByMeter.set(m.id, purchases);
+    }),
+  );
 
-  const { data: feedbackRows } = meterIds.length > 0
-    ? await supabase
-      .from("power_shield_feedback")
-      .select("meter_id, context, created_at")
-      .eq("user_id", userId)
-      .in("meter_id", meterIds)
-    : { data: [] as { meter_id: string; context: string; created_at: string }[] };
+  const { data: feedbackRows } =
+    meterIds.length > 0
+      ? await supabase
+          .from("power_shield_feedback")
+          .select("meter_id, context, created_at")
+          .eq("user_id", userId)
+          .in("meter_id", meterIds)
+      : { data: [] as { meter_id: string; context: string; created_at: string }[] };
 
   const feedbackByMeter = new Map<string, { context: string; created_at: string }[]>();
   for (const row of feedbackRows ?? []) {
@@ -348,9 +340,8 @@ export async function listPowerShieldMeters(
     const hasRecentAlertFeedback = meterFeedback.some(
       (f) => f.context === "alert_check" && new Date(f.created_at).getTime() >= lastPurchaseAt,
     );
-    const needsAlertFeedback = base.alert_level !== "safe" &&
-      base.alert_level !== "unknown" &&
-      !hasRecentAlertFeedback;
+    const needsAlertFeedback =
+      base.alert_level !== "safe" && base.alert_level !== "unknown" && !hasRecentAlertFeedback;
 
     return {
       ...base,
@@ -419,9 +410,8 @@ export async function updatePowerShieldMeter(
   }
 
   const meter = existing as PrepaidMeterRow;
-  const nextDaily = patch.daily_spend_kobo !== undefined
-    ? patch.daily_spend_kobo
-    : meter.daily_spend_kobo;
+  const nextDaily =
+    patch.daily_spend_kobo !== undefined ? patch.daily_spend_kobo : meter.daily_spend_kobo;
 
   const purchases = await fetchElectricityPurchases(
     supabase,
@@ -442,11 +432,7 @@ export async function updatePowerShieldMeter(
       : {}),
   };
 
-  if (
-    meter.last_purchase_at &&
-    meter.last_purchase_amount_kobo &&
-    true
-  ) {
+  if (meter.last_purchase_at && meter.last_purchase_amount_kobo && true) {
     const projection = buildMeterProjection(
       { daily_spend_kobo: nextDaily, learned_daily_spend_kobo: meter.learned_daily_spend_kobo },
       [...purchases].reverse(),
@@ -462,7 +448,8 @@ export async function updatePowerShieldMeter(
       learned_daily_kwh: projection.learned_daily_kwh,
       alert_state: projection.alert_state,
       burn_confidence: projection.burn_confidence,
-      daily_spend_source: patch.daily_spend_kobo !== undefined ? "user" : projection.daily_spend_source,
+      daily_spend_source:
+        patch.daily_spend_kobo !== undefined ? "user" : projection.daily_spend_source,
       learned_daily_spend_kobo: projection.learned_daily_spend_kobo,
     };
   }
@@ -476,7 +463,9 @@ export async function updatePowerShieldMeter(
     .single();
 
   if (error) throw new Error(error.message);
-  const providerMap = await fetchProviderMap(supabase, [(data as PrepaidMeterRow).utility_provider_id]);
+  const providerMap = await fetchProviderMap(supabase, [
+    (data as PrepaidMeterRow).utility_provider_id,
+  ]);
   return meterToApi(
     data as PrepaidMeterRow,
     providerMap.get((data as PrepaidMeterRow).utility_provider_id) ?? null,
@@ -496,7 +485,8 @@ function buildAlertMessage(
   shieldContext?: string | null,
   remainingKwh?: number | null,
 ): { title: string; body: string; sms: string } {
-  const payload = shieldContext ??
+  const payload =
+    shieldContext ??
     (remainingKwh != null
       ? formatShieldPayloadText(tier, remainingKwh)
       : formatShieldPayloadText(tier, 0));
@@ -510,26 +500,21 @@ function buildAlertMessage(
   };
 }
 
-function buildAutoTopUpSuccessMessage(meter: PrepaidMeterRow, providerName: string): {
+function buildAutoTopUpSuccessMessage(
+  meter: PrepaidMeterRow,
+  providerName: string,
+): {
   title: string;
   body: string;
   sms: string;
 } {
   const name = siteLabel(meter, providerName);
-  const body =
-    `✅ POWER SHIELD: Energy restored | ${name} topped up successfully. Your prepaid token is active and capacity is back above safety thresholds.`;
+  const body = `✅ POWER SHIELD: Energy restored | ${name} topped up successfully. Your prepaid token is active and capacity is back above safety thresholds.`;
   return { title: "POWER SHIELD: Top-up complete", body, sms: body };
 }
 
-async function fetchUserPhone(
-  supabase: SupabaseClient,
-  userId: string,
-): Promise<string | null> {
-  const { data } = await supabase
-    .from("profiles")
-    .select("phone")
-    .eq("id", userId)
-    .maybeSingle();
+async function fetchUserPhone(supabase: SupabaseClient, userId: string): Promise<string | null> {
+  const { data } = await supabase.from("profiles").select("phone").eq("id", userId).maybeSingle();
   return data?.phone?.trim() || null;
 }
 
@@ -554,44 +539,45 @@ async function deliverPowerShieldAlert(
       to: t.expo_push_token,
       title: copy.title,
       body: copy.body,
-      sound: tier === "critical"
-        ? {
-          critical: 1,
-          name: "default",
-          volume: 1.0,
-        }
-        : "default",
+      sound:
+        tier === "critical"
+          ? {
+              critical: 1,
+              name: "default",
+              volume: 1.0,
+            }
+          : "default",
       channelId: tier === "critical" ? "power-shield-critical" : "power-shield-high",
       priority: tier === "critical" ? "high" : "high",
       ios:
         tier === "critical"
           ? {
-            interruptionLevel: "critical",
-            priority: 10,
-            sound: {
-              critical: 1,
-              name: "default",
-              volume: 1.0,
-            },
-          }
+              interruptionLevel: "critical",
+              priority: 10,
+              sound: {
+                critical: 1,
+                name: "default",
+                volume: 1.0,
+              },
+            }
           : {
-            interruptionLevel: "timeSensitive",
-            priority: 10,
-          },
+              interruptionLevel: "timeSensitive",
+              priority: 10,
+            },
       android:
         tier === "critical"
           ? {
-            channelId: "power-shield-critical",
-            priority: "max",
-            visibility: "public",
-            bypassDnd: true,
-          }
+              channelId: "power-shield-critical",
+              priority: "max",
+              visibility: "public",
+              bypassDnd: true,
+            }
           : {
-            channelId: "power-shield-high",
-            priority: "high",
-            visibility: "public",
-            bypassDnd: false,
-          },
+              channelId: "power-shield-high",
+              priority: "high",
+              visibility: "public",
+              bypassDnd: false,
+            },
       data: {
         type: "power_shield",
         meter_id: meter.id,
@@ -624,16 +610,16 @@ function resolveAutoTopUpAmountKobo(meter: PrepaidMeterRow): number {
 
 type AutoTopUpResult =
   | {
-    ok: true;
-    token_or_receipt: string | null;
-    amount_kobo: number;
-    monnify_transaction_reference: string;
-  }
+      ok: true;
+      token_or_receipt: string | null;
+      amount_kobo: number;
+      monnify_transaction_reference: string;
+    }
   | {
-    ok: false;
-    code: "FAILED_INSUFFICIENT_FUNDS" | "MONNIFY_FAILED" | "MISSING_PROVIDER";
-    message: string;
-  };
+      ok: false;
+      code: "FAILED_INSUFFICIENT_FUNDS" | "MONNIFY_FAILED" | "MISSING_PROVIDER";
+      message: string;
+    };
 
 async function executePowerShieldAutoTopUp(
   supabase: SupabaseClient,
@@ -656,9 +642,10 @@ async function executePowerShieldAutoTopUp(
 
   const idempotencyKey = `ps-auto-${meter.id}-${Date.now()}`;
   const paymentReference = `eso-ps-auto-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
+  const quote = await quoteForCategory(supabase, provider.category ?? "electricity", amountKobo);
 
   const wallet = await ensureUserWallet(supabase, userId);
-  if (wallet.balance_kobo < amountKobo) {
+  if (wallet.balance_kobo < quote.total_debit_kobo) {
     await supabase.from("utility_purchases").upsert(
       {
         user_id: userId,
@@ -688,11 +675,16 @@ async function executePowerShieldAutoTopUp(
 
   const { data: walletTx, error: debitError } = await supabase.rpc("esopay_debit_wallet", {
     p_company_id: userId,
-    p_amount_kobo: amountKobo,
+    p_amount_kobo: quote.total_debit_kobo,
     p_type: "bill_payment",
     p_monnify_payment_ref: paymentReference,
     p_narration: `Power Shield auto top-up — ${meter.label}`,
-    p_metadata: { meter_id: meter.id, auto_top_up: true, fulfillment: "monnify" },
+    p_metadata: {
+      meter_id: meter.id,
+      auto_top_up: true,
+      fulfillment: "monnify",
+      fee_kobo: quote.convenience_fee_kobo,
+    },
     p_idempotency_key: idempotencyKey,
   });
 
@@ -716,77 +708,120 @@ async function executePowerShieldAutoTopUp(
   } catch (payErr) {
     const message = payErr instanceof Error ? payErr.message : "Monnify auto top-up failed";
 
-    if (isDiscoDowntimeError(payErr)) {
-      await supabase.from("utility_purchases").upsert({
-        user_id: userId,
-        utility_provider_id: meter.utility_provider_id,
-        account_number: accountNumber,
-        amount_kobo: amountKobo,
-        status: PENDING_FULFILLMENT_STATUS,
-        monnify_payment_reference: paymentReference,
-        monnify_transaction_reference: null,
-        wallet_transaction_id: walletTx?.id ?? null,
-        fulfillment_provider: "monnify",
-        idempotency_key: idempotencyKey,
-        initiated_by: userId,
-        fulfillment_queued_at: new Date().toISOString(),
-        fulfillment_next_attempt_at: new Date(Date.now() + 60_000).toISOString(),
-        failure_code: "DISCO_DOWNTIME",
-        failure_message: message,
-      }, { onConflict: "idempotency_key" });
+    if (isDiscoDowntimeError(payErr) || isTimeoutLikeError(payErr)) {
+      await supabase.from("utility_purchases").upsert(
+        {
+          user_id: userId,
+          utility_provider_id: meter.utility_provider_id,
+          account_number: accountNumber,
+          amount_kobo: amountKobo,
+          status: "pending",
+          payment_state: "PENDING",
+          total_debit_kobo: quote.total_debit_kobo,
+          fee_kobo: quote.convenience_fee_kobo,
+          quote_snapshot: quote,
+          monnify_payment_reference: paymentReference,
+          monnify_transaction_reference: null,
+          wallet_transaction_id: walletTx?.id ?? null,
+          fulfillment_provider: "monnify",
+          idempotency_key: idempotencyKey,
+          initiated_by: userId,
+          fulfillment_queued_at: new Date().toISOString(),
+          fulfillment_next_attempt_at: new Date(Date.now() + 60_000).toISOString(),
+          failure_code: "PROVIDER_PENDING",
+          failure_message: message,
+        },
+        { onConflict: "idempotency_key" },
+      );
 
       return {
         ok: false,
         code: "MONNIFY_FAILED",
-        message: "DisCo maintenance — token queued for automatic delivery",
+        message: "Provider timeout — payment held pending requery",
       };
     }
 
-    await supabase.rpc("esopay_credit_wallet", {
-      p_company_id: userId,
-      p_amount_kobo: amountKobo,
-      p_monnify_tx_ref: `refund-${paymentReference}`,
-      p_monnify_payment_ref: paymentReference,
-      p_narration: "Refund — Power Shield Monnify auto top-up",
-      p_metadata: { meter_id: meter.id, refund: true },
-    });
+    await refundWalletAtomic(
+      supabase,
+      userId,
+      quote.total_debit_kobo,
+      paymentReference,
+      "Refund — Power Shield Monnify auto top-up",
+      { meter_id: meter.id, refund: true },
+    );
     return { ok: false, code: "MONNIFY_FAILED", message };
   }
 
-  if (monnifyPay.status === "FAILED") {
-    await supabase.rpc("esopay_credit_wallet", {
-      p_company_id: userId,
-      p_amount_kobo: amountKobo,
-      p_monnify_tx_ref: `refund-${paymentReference}`,
-      p_monnify_payment_ref: paymentReference,
-      p_narration: "Refund — Power Shield Monnify auto top-up",
-      p_metadata: { meter_id: meter.id, refund: true },
-    });
+  const payOutcome = classifyProviderStatus(monnifyPay.status);
+  if (payOutcome === "FAILED") {
+    await refundWalletAtomic(
+      supabase,
+      userId,
+      quote.total_debit_kobo,
+      paymentReference,
+      "Refund — Power Shield Monnify auto top-up",
+      { meter_id: meter.id, refund: true },
+    );
     return {
       ok: false,
       code: "MONNIFY_FAILED",
       message: "Monnify bill payment failed",
     };
   }
+  if (payOutcome !== "SUCCESS") {
+    await supabase.from("utility_purchases").upsert(
+      {
+        user_id: userId,
+        utility_provider_id: meter.utility_provider_id,
+        account_number: accountNumber,
+        amount_kobo: amountKobo,
+        status: "pending",
+        payment_state: "PENDING",
+        total_debit_kobo: quote.total_debit_kobo,
+        quote_snapshot: quote,
+        monnify_payment_reference: paymentReference,
+        wallet_transaction_id: walletTx?.id ?? null,
+        idempotency_key: idempotencyKey,
+        initiated_by: userId,
+        failure_code: "PROVIDER_PENDING",
+      },
+      { onConflict: "idempotency_key" },
+    );
+    return {
+      ok: false,
+      code: "MONNIFY_FAILED",
+      message: "Provider status pending requery",
+    };
+  }
 
   const txRef = monnifyPay.transactionReference ?? paymentReference;
   const tokenReceipt = monnifyPay.rechargeToken ?? null;
 
-  await supabase.from("utility_purchases").upsert({
-    user_id: userId,
-    utility_provider_id: meter.utility_provider_id,
-    account_number: accountNumber,
-    amount_kobo: amountKobo,
-    status: "success",
-    monnify_payment_reference: paymentReference,
-    monnify_transaction_reference: txRef,
-    wallet_transaction_id: walletTx?.id ?? null,
-    token_or_receipt: tokenReceipt,
-    fulfillment_provider: "monnify",
-    idempotency_key: idempotencyKey,
-    initiated_by: userId,
-    completed_at: new Date().toISOString(),
-  }, { onConflict: "idempotency_key" });
+  await supabase.from("utility_purchases").upsert(
+    {
+      user_id: userId,
+      utility_provider_id: meter.utility_provider_id,
+      account_number: accountNumber,
+      amount_kobo: amountKobo,
+      status: "success",
+      payment_state: "SUCCESS",
+      fee_kobo: quote.convenience_fee_kobo,
+      cashback_kobo: quote.cashback_kobo,
+      total_debit_kobo: quote.total_debit_kobo,
+      quote_snapshot: quote,
+      monnify_payment_reference: paymentReference,
+      monnify_transaction_reference: txRef,
+      wallet_transaction_id: walletTx?.id ?? null,
+      token_or_receipt: tokenReceipt,
+      fulfillment_provider: "monnify",
+      idempotency_key: idempotencyKey,
+      initiated_by: userId,
+      completed_at: new Date().toISOString(),
+    },
+    { onConflict: "idempotency_key" },
+  );
+
+  await postSuccessEconomics(supabase, userId, paymentReference, quote);
 
   await upsertMeterFromLatestPurchase(supabase, userId, meter.utility_provider_id, accountNumber);
 
@@ -838,10 +873,9 @@ export async function evaluatePowerShieldAlerts(
   if (error) throw new Error(error.message);
 
   const rows = (meters ?? []) as PrepaidMeterRow[];
-  const providerMap = await fetchProviderMap(
-    supabase,
-    [...new Set(rows.map((m) => m.utility_provider_id))],
-  );
+  const providerMap = await fetchProviderMap(supabase, [
+    ...new Set(rows.map((m) => m.utility_provider_id)),
+  ]);
 
   let sent = 0;
   const now = new Date();
@@ -853,15 +887,16 @@ export async function evaluatePowerShieldAlerts(
       meter.account_number,
       meter.utility_provider_id,
     );
-    const volume = meter.last_purchase_at && meter.last_purchase_amount_kobo
-      ? buildVolumeMeterProjection(
-        meter,
-        purchases as VolumePurchaseRow[],
-        meter.last_purchase_at,
-        meter.last_purchase_amount_kobo,
-        now,
-      )
-      : null;
+    const volume =
+      meter.last_purchase_at && meter.last_purchase_amount_kobo
+        ? buildVolumeMeterProjection(
+            meter,
+            purchases as VolumePurchaseRow[],
+            meter.last_purchase_at,
+            meter.last_purchase_amount_kobo,
+            now,
+          )
+        : null;
     const capacityPct = volume?.volume_remaining_pct ?? meter.capacity_remaining_pct;
     const { level, alertState } = classifyCapacityAlertLevel(capacityPct);
     const provider = providerMap.get(meter.utility_provider_id);
@@ -930,12 +965,7 @@ export async function evaluatePowerShieldAlerts(
 
       // Immediate Monnify auto-top-up at the 5% boundary (no time-based TTE/countdown logic).
       if (meter.auto_top_up_enabled && provider) {
-        const result = await executePowerShieldAutoTopUp(
-          supabase,
-          meter.user_id,
-          meter,
-          provider,
-        );
+        const result = await executePowerShieldAutoTopUp(supabase, meter.user_id, meter, provider);
 
         if (result.ok) {
           const successCopy = buildAutoTopUpSuccessMessage(meter, providerName);
@@ -983,21 +1013,25 @@ export async function registerEsoPayPushToken(
     power_shield_enabled?: boolean;
   },
 ) {
-  const platform = body.platform === "ios" || body.platform === "android" || body.platform === "web"
-    ? body.platform
-    : "android";
+  const platform =
+    body.platform === "ios" || body.platform === "android" || body.platform === "web"
+      ? body.platform
+      : "android";
 
   const { data, error } = await supabase
     .from("eso_pay_push_tokens")
-    .upsert({
-      user_id: userId,
-      expo_push_token: body.expo_push_token,
-      platform,
-      app_version: body.app_version ?? "1.0.0",
-      power_shield_enabled: body.power_shield_enabled ?? true,
-      enabled: true,
-      last_seen_at: new Date().toISOString(),
-    }, { onConflict: "expo_push_token" })
+    .upsert(
+      {
+        user_id: userId,
+        expo_push_token: body.expo_push_token,
+        platform,
+        app_version: body.app_version ?? "1.0.0",
+        power_shield_enabled: body.power_shield_enabled ?? true,
+        enabled: true,
+        last_seen_at: new Date().toISOString(),
+      },
+      { onConflict: "expo_push_token" },
+    )
     .select("*")
     .single();
 
@@ -1027,11 +1061,7 @@ export async function refreshMeterAfterPurchase(
 }
 
 export type PowerShieldFeedbackOutcome =
-  | "accurate"
-  | "too_early"
-  | "too_late"
-  | "no_blackout"
-  | "had_blackout";
+  "accurate" | "too_early" | "too_late" | "no_blackout" | "had_blackout";
 
 export type PowerShieldFeedbackContext = "post_payment" | "alert_check";
 
@@ -1047,9 +1077,8 @@ export async function getPowerShieldAccuracyStats(supabase: SupabaseClient) {
   const sampleSize = rows.length;
   const accurateCount = rows.filter((row) => row.outcome === "accurate").length;
   const minSample = 5;
-  const accuracyRate = sampleSize >= minSample
-    ? Math.round((accurateCount / sampleSize) * 100)
-    : null;
+  const accuracyRate =
+    sampleSize >= minSample ? Math.round((accurateCount / sampleSize) * 100) : null;
 
   return {
     sample_size: sampleSize,

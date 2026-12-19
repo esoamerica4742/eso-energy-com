@@ -26,7 +26,8 @@ Set on the project (`pndsuzscjedumjhadtio` or your ref):
 | `MONNIFY_BASE_URL` | Optional override (`https://sandbox.monnify.com` / `https://api.monnify.com`) |
 | `ESO_PAY_LOW_TOKEN_WEBHOOK_URL` | Optional — receives `eso_pay.low_token_warning` events at 10% / 5% |
 | `ESO_PAY_LOW_TOKEN_WEBHOOK_SECRET` | Optional — HMAC-SHA512 for `X-Eso-Pay-Signature` |
-| `ESO_PAY_CRON_SECRET` | Protects `/power-shield/cron` and `/utilities/fulfillment/cron` |
+| `ESO_PAY_CRON_SECRET` | Protects `/power-shield/cron`, `/utilities/fulfillment/cron`, `/reconciliation/cron`, and `eso-pay-reconcile` |
+| `ESO_PAY_PIN_PEPPER` | Server-side pepper for salted transaction PIN hashes (required before wallet spend) |
 
 Existing Supabase vars (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY`) are required by edge functions.
 
