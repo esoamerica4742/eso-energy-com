@@ -519,6 +519,9 @@ $$;
 
 -- ─── Wallet credit (locked, idempotent, journaled) ───────────────────────────
 
+-- Removes the legacy 7-argument overload on the live database so wallet funding calls do not fail with an ambiguous function overload.
+drop function if exists public.esopay_credit_wallet(uuid, bigint, text, text, text, jsonb, text);
+
 create or replace function public.esopay_credit_wallet(
   p_company_id uuid,
   p_amount_kobo bigint,
