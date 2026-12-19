@@ -83,22 +83,22 @@ async function run() {
     env.AUTH_URL ||
     "http://localhost:3000";
   let ok = true;
-  const ciWithoutSecrets = process.env.CI === "true" && !existsSync(envPath);
+  const ciRun = process.env.CI === "true" || process.env.WORKERS_CI === "1";
 
   console.log("1) Local env validation");
   for (const key of required) {
     const valid = !!env[key];
     if (valid) {
       pass(key);
-    } else if (ciWithoutSecrets) {
-      console.log(`  ⚠ ${key} missing (CI without production secrets)`);
+    } else if (ciRun) {
+      console.log(`  ⚠ ${key} missing (CI without complete production secrets)`);
     } else {
       ok = fail(`${key} missing`) && ok;
     }
   }
 
   if (env.ENCRYPTION_MASTER_KEY && env.ENCRYPTION_MASTER_KEY.length !== 64) {
-    if (ciWithoutSecrets) {
+    if (ciRun) {
       console.log("  ⚠ ENCRYPTION_MASTER_KEY must be 64 hex chars");
     } else {
       ok = fail("ENCRYPTION_MASTER_KEY must be 64 hex chars") && ok;

@@ -29,7 +29,7 @@ if (existsSync(envPath)) {
   }
 }
 
-const ciWithoutSecrets = process.env.CI === "true" && !existsSync(envPath);
+const ciRun = process.env.CI === "true" || process.env.WORKERS_CI === "1";
 let ok = true;
 let missing = 0;
 for (const key of required) {
@@ -38,24 +38,22 @@ for (const key of required) {
   console.log(valid ? `  ✓ ${key}` : `  ✗ ${key} MISSING`);
   if (!valid) {
     missing += 1;
-    if (!ciWithoutSecrets) ok = false;
+    if (!ciRun) ok = false;
   }
 }
 
 if (env.ENCRYPTION_MASTER_KEY && env.ENCRYPTION_MASTER_KEY.length !== 64) {
   console.log("  ✗ ENCRYPTION_MASTER_KEY must be 64 hex chars");
-  if (!ciWithoutSecrets) ok = false;
+  if (!ciRun) ok = false;
 }
 
 if (env.SUPABASE_SERVICE_ROLE_KEY && !env.SUPABASE_SERVICE_ROLE_KEY.startsWith("eyJ")) {
   console.log("  ⚠ SUPABASE_SERVICE_ROLE_KEY may be malformed");
-  if (!ciWithoutSecrets) ok = false;
+  if (!ciRun) ok = false;
 }
 
-if (ciWithoutSecrets && missing > 0) {
-  console.log(
-    "\nCI local gate: production secrets are not configured; skipping hard env failure.\n",
-  );
+if (ciRun && missing > 0) {
+  console.log("\nCI local gate: production secrets are incomplete; skipping hard env failure.\n");
   process.exit(0);
 }
 

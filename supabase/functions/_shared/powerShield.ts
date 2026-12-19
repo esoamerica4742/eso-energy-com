@@ -1061,7 +1061,11 @@ export async function refreshMeterAfterPurchase(
 }
 
 export type PowerShieldFeedbackOutcome =
-  "accurate" | "too_early" | "too_late" | "no_blackout" | "had_blackout";
+  | "accurate"
+  | "too_early"
+  | "too_late"
+  | "no_blackout"
+  | "had_blackout";
 
 export type PowerShieldFeedbackContext = "post_payment" | "alert_check";
 
