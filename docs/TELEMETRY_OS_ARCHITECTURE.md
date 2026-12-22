@@ -4,7 +4,6 @@
 
 - Primary ingress endpoint: `POST /api/webhook/telemetry`
 - Signature verification:
-  - `x-enode-signature` with `ENODE_WEBHOOK_SECRET`
   - `x-solarman-signature` with `SOLARMAN_WEBHOOK_SECRET`
 - 5-minute guardrail:
   - strict interval `300000ms`
@@ -19,31 +18,29 @@
 - `telemetry_latest_state` (low-bandwidth realtime state)
 - `telemetry_site_summary` (site aggregate cache)
 - `enode_telemetry_5m/hourly/daily` (rollups)
-- `enode_webhook_queue` (burst smoothing)
 - `enode_alerts` (debounced offline/fault alerts)
 
 ## Jobs
 
 Token-protected endpoints (`x-job-token`):
 
-- `POST /api/enode/jobs/process-webhook-queue`
-- `POST /api/enode/jobs/offline-check`
-- `POST /api/enode/jobs/rollups`
+- `POST /api/monitoring/jobs/offline-check`
+- `POST /api/monitoring/jobs/rollups`
 
-GitHub Scheduler:
+Manual / scheduled runner:
 
-- `.github/workflows/enode-jobs-scheduler.yml`
-- Required secrets:
-  - `ENODE_JOBS_BASE_URL`
-  - `ENODE_JOB_TOKEN`
+- `npm run jobs:monitoring` (`scripts/run-monitoring-jobs.mjs`)
+- Required env:
+  - `MONITORING_JOBS_BASE_URL`
+  - `MONITORING_JOB_TOKEN`
 
 ## Go-Live Automation
 
 - Workflow: `.github/workflows/go-live-readiness.yml`
 - Required repository secrets:
   - `GO_LIVE_TARGET_URL`
-  - `ENODE_JOB_TOKEN`
-  - `ENODE_WEBHOOK_SECRET`
+  - `MONITORING_JOB_TOKEN`
+  - `SOLARMAN_WEBHOOK_SECRET`
   - `SUPABASE_URL`
   - `SUPABASE_SERVICE_ROLE_KEY`
   - `SMOKE_TENANT_ID`
@@ -58,7 +55,7 @@ GitHub Scheduler:
 - Perception engine (`telemetryLivePerception.ts`):
   - backend anchor cadence: **5 minutes** (`BACKEND_SYNC_INTERVAL_MS`)
   - frontend stream cadence: **2 seconds** (`FRONTEND_STREAM_TICK_MS`)
-  - micro fluctuations on last anchor between Solarman/Enode syncs
+  - micro fluctuations on last anchor between Solarman syncs
   - chart + KPI cards use perceived values; health borders use real anchor timestamps
 - Stores:
   - `realtimeTelemetryStore` with websocket status + reconnect counters

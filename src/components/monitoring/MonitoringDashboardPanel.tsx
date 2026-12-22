@@ -3,32 +3,39 @@ import { Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Plug, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
-import { useEnodeDevices, ENODE_DEVICES_KEY } from "@/hooks/useEnodeDevices";
-import { useEnodeDevice } from "@/hooks/useEnodeDevice";
-import { EnodeDeviceCard } from "@/components/enode/EnodeDeviceCard";
-import { EnodePowerChart } from "@/components/enode/EnodePowerChart";
-import { enodeClient, EnodeApiError } from "@/services/enode";
+import { useMonitoringDevices, MONITORING_DEVICES_KEY } from "@/hooks/useMonitoringDevices";
+import { useMonitoringDevice } from "@/hooks/useMonitoringDevice";
+import { MonitoringDeviceCard } from "@/components/monitoring/MonitoringDeviceCard";
+import { MonitoringPowerChart } from "@/components/monitoring/MonitoringPowerChart";
+import { monitoringClient, MonitoringApiError } from "@/services/monitoringClient";
 
-export function EnodeDashboardPanel() {
+export function MonitoringDashboardPanel() {
   const queryClient = useQueryClient();
-  const { data: devices = [], isLoading, isError, error, isFetching, refetch } = useEnodeDevices();
+  const {
+    data: devices = [],
+    isLoading,
+    isError,
+    error,
+    isFetching,
+    refetch,
+  } = useMonitoringDevices();
 
   const primaryId = devices[0]?.id;
-  const { data: primaryDevice } = useEnodeDevice(primaryId);
+  const { data: primaryDevice } = useMonitoringDevice(primaryId);
 
   const errorMessage = useMemo(() => {
     if (!isError) return null;
-    if (error instanceof EnodeApiError && error.status === 401) {
-      return "Sign in to connect Enode devices";
+    if (error instanceof MonitoringApiError && error.status === 401) {
+      return "Sign in to view your inverters";
     }
-    return "Unable to reach Enode — retry or check edge function deployment";
+    return "Unable to reach the monitoring service — retry shortly";
   }, [isError, error]);
 
   const onSync = useCallback(async () => {
     try {
-      await enodeClient.syncAll();
+      await monitoringClient.syncAll();
       await refetch();
-      toast.success("Enode devices synced");
+      toast.success("Devices refreshed");
     } catch (err) {
       await refetch();
       toast.error("Sync failed", {
@@ -40,7 +47,7 @@ export function EnodeDashboardPanel() {
   if (!isLoading && devices.length === 0) {
     return (
       <section className="space-y-4">
-        <SectionHeading meta="NOT CONNECTED">Enode devices</SectionHeading>
+        <SectionHeading meta="NOT CONNECTED">Inverters</SectionHeading>
         <Link
           to="/link-device"
           className="glass-card flex items-center gap-4 p-5 hover:bg-white/[0.02] transition-colors group"
@@ -53,7 +60,7 @@ export function EnodeDashboardPanel() {
               Connect inverter or charger
             </p>
             <p className="text-[13px] text-zinc-500 mt-1">
-              Secure OAuth via Enode — same flow as Stripe Connect
+              Connect your Solarman account from the Eso Energy mobile app
             </p>
           </div>
         </Link>
@@ -67,7 +74,7 @@ export function EnodeDashboardPanel() {
     <section className="space-y-4">
       <div className="flex items-end justify-between gap-4">
         <SectionHeading meta={device?.connection_status?.toUpperCase() ?? "SYNCING"}>
-          Enode live
+          Live
         </SectionHeading>
         <button
           type="button"
@@ -95,8 +102,8 @@ export function EnodeDashboardPanel() {
 
       {device ? (
         <div className="space-y-4">
-          <EnodeDeviceCard device={device} />
-          <EnodePowerChart deviceId={device.id} />
+          <MonitoringDeviceCard device={device} />
+          <MonitoringPowerChart deviceId={device.id} />
           <Link
             to="/link-device"
             className="text-[11px] font-mono text-zinc-500 hover:text-[#D4AF37]"

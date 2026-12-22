@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 let loaded = false;
 
-export function ensureEnodeEnv(): void {
+export function ensureServerEnv(): void {
   if (loaded) return;
   const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
   const envPath = join(root, ".env");

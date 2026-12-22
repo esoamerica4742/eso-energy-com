@@ -9,11 +9,9 @@ export const APIRoute = createAPIFileRoute("/api/webhook/telemetry")({
     const start = Date.now();
     const traceId = request.headers.get("x-trace-id") ?? randomUUID();
     const sourceHeader = (request.headers.get("x-telemetry-source") ?? "").toLowerCase();
-    const source = sourceHeader === "solarman" ? "solarman" : "enode";
+    const source = sourceHeader === "monitoring" ? "monitoring" : "solarman";
     const signature =
-      request.headers.get("x-solarman-signature") ??
-      request.headers.get("x-enode-signature") ??
-      request.headers.get("x-signature");
+      request.headers.get("x-solarman-signature") ?? request.headers.get("x-signature");
 
     const rawBody = await request.text();
     if (!verifyTelemetrySignature(source, rawBody, signature)) {

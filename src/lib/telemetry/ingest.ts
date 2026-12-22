@@ -34,12 +34,11 @@ function extractSignature(raw: string | null): string | null {
 }
 
 export function verifyTelemetrySignature(
-  source: "enode" | "solarman",
+  source: "monitoring" | "solarman",
   rawBody: string,
   signatureHeader: string | null,
 ): boolean {
-  const secret =
-    source === "enode" ? process.env.ENODE_WEBHOOK_SECRET : process.env.SOLARMAN_WEBHOOK_SECRET;
+  const secret = process.env.SOLARMAN_WEBHOOK_SECRET ?? process.env.TELEMETRY_WEBHOOK_SECRET;
   if (!secret) return false;
   const received = extractSignature(signatureHeader);
   if (!received) return false;

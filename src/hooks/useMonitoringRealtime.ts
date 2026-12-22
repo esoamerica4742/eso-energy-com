@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import type { EnodeDevice } from "@/services/enode.types";
+import type { MonitoringDevice } from "@/services/monitoring.types";
 
-type DevicePatch = Partial<EnodeDevice>;
+type DevicePatch = Partial<MonitoringDevice>;
 
 type Options = {
-  /** Prefer EnterpriseRealtimeProvider for app-wide Enode updates. */
+  /** Prefer EnterpriseRealtimeProvider for app-wide monitoring updates. */
   enabled?: boolean;
   deviceId?: string;
   companyId?: string;
@@ -17,7 +17,7 @@ type Options = {
  * Scoped Realtime hook — all `.on()` handlers are registered before `.subscribe()`.
  * Channel name includes scope so effect re-runs never reuse a subscribed channel.
  */
-export function useEnodeRealtime({
+export function useMonitoringRealtime({
   enabled = true,
   deviceId,
   companyId,
@@ -33,7 +33,7 @@ export function useEnodeRealtime({
     if (!enabled) return;
 
     const scope = deviceId ?? companyId ?? "pending";
-    const channelName = `realtime:enode-web-${scope}`;
+    const channelName = `realtime:monitoring-web-${scope}`;
 
     const deviceFilter = deviceId
       ? `id=eq.${deviceId}`
@@ -52,7 +52,7 @@ export function useEnodeRealtime({
           ...(deviceFilter ? { filter: deviceFilter } : {}),
         },
         (payload) => {
-          const row = payload.new as EnodeDevice | null;
+          const row = payload.new as MonitoringDevice | null;
           if (row) onDeviceRef.current?.(row);
         },
       )

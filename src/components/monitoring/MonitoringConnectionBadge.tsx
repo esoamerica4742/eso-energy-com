@@ -1,13 +1,13 @@
-import type { EnodeConnectionStatus } from "@/services/enode.types";
+import type { MonitoringConnectionStatus } from "@/services/monitoring.types";
 
-const CONFIG: Record<EnodeConnectionStatus, { color: string; label: string }> = {
+const CONFIG: Record<MonitoringConnectionStatus, { color: string; label: string }> = {
   connected: { color: "#10b981", label: "Connected" },
   syncing: { color: "#f59e0b", label: "Syncing" },
   error: { color: "#ef4444", label: "Error" },
   offline: { color: "#64748b", label: "Offline" },
 };
 
-export function EnodeConnectionBadge({ status }: { status: EnodeConnectionStatus }) {
+export function MonitoringConnectionBadge({ status }: { status: MonitoringConnectionStatus }) {
   const cfg = CONFIG[status];
   return (
     <span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-400 font-medium">

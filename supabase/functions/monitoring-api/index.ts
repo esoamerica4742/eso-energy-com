@@ -1,11 +1,11 @@
 /**
- * Authenticated Enode BFF for mobile — Link sessions, device list, telemetry.
- * All requests require Supabase JWT; scoped by company_id.
+ * Authenticated monitoring BFF for mobile — device list, telemetry, site summary,
+ * push-token registration, and maintenance jobs (offline detection, rollups).
+ * Device rows are written by provider integrations such as solarman-api.
+ * All non-job requests require Supabase JWT; scoped by company_id.
  */
 import { createServiceClient, resolveAuthContext } from "../_shared/supabase.ts";
-import { createLinkSession, enodeUserIdForCompany } from "../_shared/enode.ts";
-import { processWebhookQueueBatch, syncCompanyDevices, syncSingleDevice } from "../_shared/sync.ts";
-import { corsHeaders, jsonResponse, optionsResponse } from "../_shared/cors.ts";
+import { jsonResponse, optionsResponse } from "../_shared/cors.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return optionsResponse();
@@ -14,18 +14,12 @@ Deno.serve(async (req) => {
   const path = normalizePath(url.pathname);
 
   if (req.method === "POST" && path.startsWith("/jobs/")) {
-    const expected = Deno.env.get("ENODE_JOB_TOKEN") ?? "";
+    const expected = Deno.env.get("MONITORING_JOB_TOKEN") ?? Deno.env.get("ENODE_JOB_TOKEN") ?? "";
     const provided = req.headers.get("x-job-token") ?? "";
     if (!expected || provided !== expected) {
       return jsonResponse({ error: "Unauthorized job token" }, 401);
     }
     try {
-      if (path === "/jobs/process-webhook-queue") {
-        const limit = Number(url.searchParams.get("limit") ?? "200");
-        const parallel = Number(url.searchParams.get("parallel") ?? "8");
-        const result = await processWebhookQueueBatch(limit, parallel);
-        return jsonResponse({ ok: true, ...result });
-      }
       if (path === "/jobs/offline-check") {
         const stale = Number(url.searchParams.get("staleMinutes") ?? "10");
         const critical = Number(url.searchParams.get("criticalMinutes") ?? "15");
@@ -87,22 +81,16 @@ Deno.serve(async (req) => {
   if (!auth) return jsonResponse({ error: "Unauthorized" }, 401);
 
   try {
-    if (req.method === "POST" && (path === "/link" || path === "/link-session")) {
-      return await handleLink(req, auth.companyId);
-    }
     if (req.method === "GET" && path === "/devices") {
-      return await handleListDevices(auth.companyId, url);
+      return await handleListDevices(auth.companyId);
     }
     if (req.method === "GET" && path.startsWith("/devices/")) {
       const deviceId = path.split("/")[2];
-      return await handleGetDevice(auth.companyId, deviceId, url);
+      return await handleGetDevice(auth.companyId, deviceId);
     }
     if (req.method === "POST" && path === "/sync") {
-      return await handleSyncAll(auth.companyId);
-    }
-    if (req.method === "POST" && /^\/devices\/[^/]+\/sync$/.test(path)) {
-      const deviceId = path.split("/")[2];
-      return await handleSyncDevice(auth.companyId, deviceId);
+      // Provider syncs (Solarman) run on their own endpoints / schedules.
+      return jsonResponse({ synced: 0 });
     }
     if (req.method === "POST" && path === "/notifications/register") {
       return await handleRegisterPushToken(req, auth.userId, auth.companyId);
@@ -123,60 +111,19 @@ Deno.serve(async (req) => {
 
     return jsonResponse({ error: "Not found" }, 404);
   } catch (err) {
-    console.error("[enode-api]", err);
+    console.error("[monitoring-api]", err);
     return jsonResponse({ error: err instanceof Error ? err.message : "Internal error" }, 500);
   }
 });
 
 function normalizePath(pathname: string): string {
-  const stripped = pathname.replace(/^\/functions\/v1\/enode-api/, "").replace(/^\/enode-api/, "");
+  const stripped = pathname
+    .replace(/^\/functions\/v1\/monitoring-api/, "")
+    .replace(/^\/monitoring-api/, "");
   return stripped || "/";
 }
 
-async function handleLink(req: Request, companyId: string): Promise<Response> {
-  const body = (await req.json().catch(() => ({}))) as {
-    redirectUri?: string;
-    vendorType?: "inverter" | "charger" | "battery";
-  };
-
-  const redirectUri =
-    body.redirectUri ??
-    Deno.env.get("ENODE_LINK_REDIRECT_URI") ??
-    "esoenergymobile://link-device/callback";
-
-  const enodeUserId = enodeUserIdForCompany(companyId);
-  const session = await createLinkSession({
-    enodeUserId,
-    redirectUri,
-    vendorType: body.vendorType ?? "inverter",
-  });
-
-  const supabase = createServiceClient();
-  await supabase.from("enode_connections").upsert(
-    {
-      company_id: companyId,
-      enode_user_id: enodeUserId,
-      link_status: "pending",
-      last_link_url: session.linkUrl,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "company_id" },
-  );
-
-  return jsonResponse({
-    linkUrl: session.linkUrl,
-    linkToken: session.linkToken,
-    enodeUserId,
-    redirectUri,
-  });
-}
-
-async function handleListDevices(companyId: string, url: URL): Promise<Response> {
-  const forceSync = url.searchParams.get("sync") === "true";
-  if (forceSync) {
-    await syncCompanyDevices(companyId);
-  }
-
+async function handleListDevices(companyId: string): Promise<Response> {
   const supabase = createServiceClient();
   const { data, error } = await supabase
     .from("enode_devices")
@@ -188,7 +135,7 @@ async function handleListDevices(companyId: string, url: URL): Promise<Response>
   return jsonResponse({ devices: data ?? [] });
 }
 
-async function handleGetDevice(companyId: string, deviceId: string, url: URL): Promise<Response> {
+async function handleGetDevice(companyId: string, deviceId: string): Promise<Response> {
   const supabase = createServiceClient();
   const { data: row, error } = await supabase
     .from("enode_devices")
@@ -200,43 +147,7 @@ async function handleGetDevice(companyId: string, deviceId: string, url: URL): P
   if (error) return jsonResponse({ error: error.message }, 500);
   if (!row) return jsonResponse({ error: "Device not found" }, 404);
 
-  if (url.searchParams.get("refresh") === "true") {
-    try {
-      await syncSingleDevice(companyId, row.enode_device_id, row.device_type);
-      const { data: refreshed } = await supabase
-        .from("enode_devices")
-        .select("*")
-        .eq("id", deviceId)
-        .single();
-      return jsonResponse({ device: refreshed });
-    } catch (err) {
-      return jsonResponse({
-        device: row,
-        warning: err instanceof Error ? err.message : "Refresh failed",
-      });
-    }
-  }
-
   return jsonResponse({ device: row });
-}
-
-async function handleSyncAll(companyId: string): Promise<Response> {
-  const count = await syncCompanyDevices(companyId);
-  return jsonResponse({ synced: count });
-}
-
-async function handleSyncDevice(companyId: string, deviceId: string): Promise<Response> {
-  const supabase = createServiceClient();
-  const { data: row } = await supabase
-    .from("enode_devices")
-    .select("enode_device_id, device_type")
-    .eq("company_id", companyId)
-    .eq("id", deviceId)
-    .maybeSingle();
-
-  if (!row) return jsonResponse({ error: "Device not found" }, 404);
-  await syncSingleDevice(companyId, row.enode_device_id, row.device_type);
-  return jsonResponse({ ok: true });
 }
 
 async function handleTelemetry(companyId: string, deviceId: string, url: URL): Promise<Response> {
@@ -320,7 +231,7 @@ async function handleTelemetryLatest(companyId: string, url: URL): Promise<Respo
     system_timestamp: row.last_seen_at ?? row.updated_at,
     updated_at: row.updated_at,
   }));
-  return jsonResponse({ points, source: "enode_telemetry_latest_fallback" });
+  return jsonResponse({ points, source: "device_telemetry_latest_fallback" });
 }
 
 async function handleTelemetrySiteSummary(companyId: string, url: URL): Promise<Response> {

@@ -1,5 +1,5 @@
 /**
- * One-shot local setup: Enode DB, tenant bootstrap, env secrets, checks, optional edge deploy.
+ * One-shot local setup: DB migrations, tenant bootstrap, env secrets, checks, optional edge deploy.
  */
 import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
@@ -19,10 +19,9 @@ function run(label, cmd, args) {
 
 console.log("=== ESO Energy — full setup ===\n");
 
-run("Enode DB migration", "npm", ["run", "db:migrate:enode"]);
-run("Generate Enode webhook secret", "node", ["scripts/setup-enode-env.mjs"]);
+run("DB migrations", "npm", ["run", "db:migrate"]);
 run("Bootstrap company + profiles", "node", ["scripts/bootstrap-tenant.mjs"]);
-run("Verify Enode tables", "node", ["scripts/check-enode-db.mjs"]);
+run("Verify tables", "npm", ["run", "verify:tables"]);
 run("Backend env check", "npm", ["run", "verify:backend"]);
 
 console.log("\n▶ Supabase CLI edge deploy (optional)");
@@ -36,24 +35,20 @@ if (supabase.status === 0) {
   console.log("  Run manually after `npx supabase login`:");
   console.log("    npx supabase link --project-ref ssmcnzsvrcxfbgufvoed");
   console.log("    npx supabase secrets set --env-file .env");
-  console.log("    npx supabase functions deploy enode-webhook --no-verify-jwt");
-  console.log("    npx supabase functions deploy enode-api");
+  console.log("    npx supabase functions deploy monitoring-api");
 } else {
-  console.log("  Using web BFF at /api/enode (no CLI deploy required for local dev)");
+  console.log("  Using web BFF at /api/monitoring (no CLI deploy required for local dev)");
 }
 
 console.log(`
 === Done ===
 
 Web BFF (works without edge deploy):
-  npm run dev  →  http://10.110.187.192:5178/api/enode
+  npm run dev  →  http://10.110.187.192:5178/api/monitoring
 
 Mobile .env — for device on same Wi‑Fi, set:
-  EXPO_PUBLIC_ENODE_API_URL=http://10.110.187.192:5178/api/enode
+  EXPO_PUBLIC_MONITORING_API_URL=http://10.110.187.192:5178/api/monitoring
 
-Enode Link (after adding CLIENT_ID + SECRET in .env):
-  Webhook URL: https://ssmcnzsvrcxfbgufvoed.supabase.co/functions/v1/enode-webhook
-  Or local tunnel: https://YOUR_NGROK/api/enode/webhook
 
 Test sign-in:
   node scripts/test-supabase-auth.mjs your@email.com yourpassword

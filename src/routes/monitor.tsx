@@ -8,7 +8,7 @@ export const Route = createFileRoute("/monitor")({
       { title: "Monitor · ESO ENERGY" },
       {
         name: "description",
-        content: "Fleet grid intelligence — live inverter telemetry via Enode.",
+        content: "Fleet grid intelligence — live inverter telemetry.",
       },
     ],
   }),

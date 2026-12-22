@@ -1,4 +1,4 @@
-export type TelemetrySource = "enode" | "solarman";
+export type TelemetrySource = "monitoring" | "solarman";
 
 export type TelemetryWebhookPayload = {
   source: TelemetrySource;

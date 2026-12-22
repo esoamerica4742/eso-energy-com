@@ -41,7 +41,7 @@ const PRODUCT_COPY: Record<
     name: "Eso Inverter Monitoring",
     signInTitle: "Sign in to monitoring",
     signUpTitle: "Create your monitoring account",
-    signInHint: "Fleet telemetry · Enode devices · command deck.",
+    signInHint: "Fleet telemetry · inverter monitoring · command deck.",
     signUpHint: "Choose a password · we email you a confirmation link before first sign-in.",
   },
   esopay: {

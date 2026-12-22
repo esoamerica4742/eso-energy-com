@@ -3,7 +3,7 @@
  *
  * Required env:
  * - TELEMETRY_WEBHOOK_URL (e.g. https://app.eso-energy.com/api/webhook/telemetry)
- * - ENODE_WEBHOOK_SECRET
+ * - SOLARMAN_WEBHOOK_SECRET (or TELEMETRY_WEBHOOK_SECRET)
  * - SUPABASE_URL
  * - SUPABASE_SERVICE_ROLE_KEY
  * - SMOKE_TENANT_ID
@@ -11,7 +11,7 @@
  * - SMOKE_DEVICE_ID
  *
  * Optional:
- * - SMOKE_SOURCE ("enode" | "solarman"), default "enode"
+ * - SMOKE_SOURCE ("solarman" | "monitoring"), default "solarman"
  */
 import { createHmac, randomUUID } from "node:crypto";
 import { loadProjectEnv } from "./load-env.mjs";
@@ -20,8 +20,8 @@ loadProjectEnv();
 
 const cfg = {
   webhookUrl: process.env.TELEMETRY_WEBHOOK_URL,
-  source: process.env.SMOKE_SOURCE === "solarman" ? "solarman" : "enode",
-  secret: process.env.ENODE_WEBHOOK_SECRET,
+  source: process.env.SMOKE_SOURCE === "monitoring" ? "monitoring" : "solarman",
+  secret: process.env.SOLARMAN_WEBHOOK_SECRET ?? process.env.TELEMETRY_WEBHOOK_SECRET,
   supabaseUrl: process.env.SUPABASE_URL,
   serviceRole: process.env.SUPABASE_SERVICE_ROLE_KEY,
   tenantId: process.env.SMOKE_TENANT_ID,
@@ -69,7 +69,6 @@ const res = await fetch(cfg.webhookUrl, {
     "content-type": "application/json",
     "x-telemetry-source": cfg.source,
     "x-trace-id": traceId,
-    "x-enode-signature": `sha256=${sig}`,
   },
   body,
 });

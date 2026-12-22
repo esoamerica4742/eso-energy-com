@@ -9,7 +9,7 @@ import { ThermalLoadTracker } from "@/components/aura/ThermalLoadTracker";
 import { BatteryLifespanGuard } from "@/components/aura/BatteryLifespanGuard";
 import { ExecutiveReporting } from "@/components/aura/ExecutiveReporting";
 import { LogoutOverlay } from "@/components/aura/LogoutOverlay";
-import { EnodeDashboardPanel } from "@/components/enode/EnodeDashboardPanel";
+import { MonitoringDashboardPanel } from "@/components/monitoring/MonitoringDashboardPanel";
 
 export const Route = createFileRoute("/dashboard")({
   component: DashboardPage,
@@ -41,8 +41,8 @@ function DashboardPage() {
           <PowerNetworkRow siteCount={6} />
         </section>
 
-        <section id="enode" className="scroll-mt-24">
-          <EnodeDashboardPanel />
+        <section id="devices" className="scroll-mt-24">
+          <MonitoringDashboardPanel />
         </section>
 
         <section id="fleet" className="scroll-mt-24 grid grid-cols-1 xl:grid-cols-3 gap-6">

@@ -5,11 +5,11 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useCompanyId } from "@/hooks/useCompanyId";
-import { ENODE_DEVICES_KEY } from "@/hooks/useEnodeDevices";
-import { enodeDeviceKey } from "@/hooks/useEnodeDevice";
-import type { EnodeDevice } from "@/services/enode.types";
+import { MONITORING_DEVICES_KEY } from "@/hooks/useMonitoringDevices";
+import { monitoringDeviceKey } from "@/hooks/useMonitoringDevice";
+import type { MonitoringDevice } from "@/services/monitoring.types";
 
-type EnodeEventRow = { event_type?: string };
+type MonitoringEventRow = { event_type?: string };
 
 const PUBLIC_PATHS = new Set(["/welcome", "/login", "/register"]);
 
@@ -33,7 +33,7 @@ export function EnterpriseRealtimeProvider({ children }: { children: React.React
     if (!session || companyLoading || isPublicMarketingRoute()) return;
 
     const scope = companyId ?? "unscoped";
-    const channelName = `realtime:enode-web-${scope}`;
+    const channelName = `realtime:monitoring-web-${scope}`;
     const companyFilter = companyId ? `company_id=eq.${companyId}` : undefined;
 
     const channel = supabase
@@ -46,12 +46,12 @@ export function EnterpriseRealtimeProvider({ children }: { children: React.React
           table: "enode_devices",
           ...(companyFilter ? { filter: companyFilter } : {}),
         },
-        (payload: RealtimePostgresChangesPayload<EnodeDevice>) => {
-          const row = payload.new as EnodeDevice | null;
+        (payload: RealtimePostgresChangesPayload<MonitoringDevice>) => {
+          const row = payload.new as MonitoringDevice | null;
           if (row?.id) {
-            queryClientRef.current.setQueryData(enodeDeviceKey(row.id), row);
+            queryClientRef.current.setQueryData(monitoringDeviceKey(row.id), row);
           }
-          void queryClientRef.current.invalidateQueries({ queryKey: ENODE_DEVICES_KEY });
+          void queryClientRef.current.invalidateQueries({ queryKey: MONITORING_DEVICES_KEY });
         },
       )
       .on(
@@ -62,13 +62,13 @@ export function EnterpriseRealtimeProvider({ children }: { children: React.React
           table: "enode_events",
           ...(companyFilter ? { filter: companyFilter } : {}),
         },
-        (payload: RealtimePostgresChangesPayload<EnodeEventRow>) => {
-          const row = payload.new as EnodeEventRow | null;
+        (payload: RealtimePostgresChangesPayload<MonitoringEventRow>) => {
+          const row = payload.new as MonitoringEventRow | null;
           if (!row?.event_type) return;
           if (row.event_type.includes("device")) toast.info("Device status updated");
           if (row.event_type === "charger:action:updated")
             toast.success("Charger action completed");
-          void queryClientRef.current.invalidateQueries({ queryKey: ENODE_DEVICES_KEY });
+          void queryClientRef.current.invalidateQueries({ queryKey: MONITORING_DEVICES_KEY });
         },
       )
       .on(
@@ -83,7 +83,7 @@ export function EnterpriseRealtimeProvider({ children }: { children: React.React
           const row = payload.new as { device_id?: string } | null;
           if (row?.device_id) {
             void queryClientRef.current.invalidateQueries({
-              queryKey: ["enode", "telemetry", row.device_id],
+              queryKey: ["monitoring", "telemetry", row.device_id],
             });
           }
         },

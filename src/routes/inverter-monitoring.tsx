@@ -36,7 +36,7 @@ const FAQS: Faq[] = [
   },
   {
     q: "Which inverter brands can Eso Energy monitor?",
-    a: "Eso Energy connects inverters through Solarman (Solarman Smart and Solarman Business), which is used by brands such as Deye and Sofar, and through Enode, which links devices by signing in with your inverter vendor account. Many inverters sold in Nigeria by brands such as Felicity, Growatt, Must and Luminous ship with a Wi-Fi monitoring dongle and app; whether a specific model can be linked depends on the monitoring platform it reports to, so check in the Eso Energy app or contact us before relying on it.",
+    a: "Eso Energy connects inverters through Solarman (Solarman Smart and Solarman Business), which is used by brands such as Deye and Sofar. Many inverters sold in Nigeria by brands such as Felicity, Growatt, Must and Luminous ship with a Wi-Fi monitoring dongle and app; whether a specific model can be linked depends on the monitoring platform it reports to, so check in the Eso Energy app or contact us before relying on it.",
   },
   {
     q: "What can I see on the Eso Energy monitoring dashboard?",
@@ -77,7 +77,7 @@ export const Route = createFileRoute("/inverter-monitoring")({
             "Battery state of charge and battery health",
             "Thermal alerts",
             "Multi-site monitoring",
-            "Solarman and Enode inverter linking",
+            "Solarman inverter linking",
           ],
         }),
         breadcrumbLd([
@@ -191,22 +191,20 @@ function InverterMonitoringPage() {
         intro={
           <p>
             Eso Energy links inverters through <strong className="text-white">Solarman</strong>{" "}
-            (Solarman Smart and Solarman Business), used by brands such as Deye and Sofar, and
-            through <strong className="text-white">Enode</strong>, which connects devices by
-            authorising with your inverter vendor. Many inverters popular in Nigeria — including
-            Felicity, Growatt, Must and Luminous — come with their own Wi-Fi dongle and monitoring
-            app. Whether your exact model can be linked depends on the platform it reports to.
+            (Solarman Smart and Solarman Business), used by brands such as Deye and Sofar, and reads
+            live data from the plants linked to that account. Many inverters popular in Nigeria —
+            including Felicity, Growatt, Must and Luminous — come with their own Wi-Fi dongle and
+            monitoring app. Whether your exact model can be linked depends on the platform it
+            reports to.
           </p>
         }
       >
         <div className="flex flex-wrap gap-3">
-          {["Deye", "Sofar", "Felicity", "Growatt", "Must", "Luminous", "Solarman", "Enode"].map(
-            (b) => (
-              <span key={b} className="eso-chip">
-                {b}
-              </span>
-            ),
-          )}
+          {["Deye", "Sofar", "Felicity", "Growatt", "Must", "Luminous", "Solarman"].map((b) => (
+            <span key={b} className="eso-chip">
+              {b}
+            </span>
+          ))}
         </div>
         <p className="mt-6 max-w-3xl text-sm leading-relaxed text-[color:var(--eso-text-3)]">
           Not sure about your inverter? Email{" "}
@@ -229,7 +227,7 @@ function InverterMonitoringPage() {
             },
             {
               title: "Link your inverter",
-              body: "Connect through Solarman with your Solarman account, or through Enode with your inverter vendor login.",
+              body: "Connect through Solarman with your Solarman account in the Eso Energy app.",
             },
             {
               title: "Watch live data",

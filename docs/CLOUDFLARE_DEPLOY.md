@@ -32,7 +32,7 @@ npx wrangler whoami
 powershell -ExecutionPolicy Bypass -File scripts/set-cf-secrets.ps1
 ```
 
-This reads `.env` and runs `wrangler secret put` for crypto, Supabase, Enode, etc.
+This reads `.env` and runs `wrangler secret put` for crypto, Supabase, monitoring, etc.
 
 ### 3. DNS (automatic)
 
@@ -60,17 +60,6 @@ In Supabase → Authentication → URL configuration, add:
 - Redirect URLs: `https://app.eso-energy.com/**` (covers `/auth/callback?product=monitoring` and `esopay`)
 
 Enable **Confirm email** under Auth → Providers → Email if you want the verify-email step before first login.
-
-### 5. Enode link callback (web)
-
-Set in `.env` / production secrets:
-
-```
-ENODE_LINK_REDIRECT_URI=https://app.eso-energy.com/link-device/callback
-VITE_ENODE_LINK_REDIRECT_URI=https://app.eso-energy.com/link-device/callback
-```
-
----
 
 ## Deploy from your PC
 
@@ -127,7 +116,6 @@ Also set `ENTERPRISE_STAGING_URL` / `GO_LIVE_TARGET_URL` to `https://app.eso-ene
 | `app.eso-energy.com` does not resolve | Confirm zone on Cloudflare; check DNS for `app` CNAME; re-run deploy                                |
 | 500 on health endpoint                | Run `set-cf-secrets.ps1`; check Worker logs: `npx wrangler tail --config dist/server/wrangler.json` |
 | Login works locally but not prod      | Add Supabase redirect URLs; rebuild with correct `VITE_SUPABASE_*`                                  |
-| Enode link fails                      | Set `ENODE_LINK_REDIRECT_URI` + `VITE_ENODE_LINK_REDIRECT_URI` to production callback               |
 
 ---
 
