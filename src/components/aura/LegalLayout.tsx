@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, Mail, MapPin, Phone, Sun } from "lucide-react";
+import { ArrowLeft, Mail, MapPin, Phone } from "lucide-react";
+import { COMPANY_RC_LABEL } from "@/lib/company";
 
 const GOLD = "#FFD700";
 
@@ -35,18 +36,18 @@ export function LegalLayout({
       >
         <div className="mx-auto max-w-7xl px-4 md:px-8 h-16 flex items-center justify-between">
           <Link to="/welcome" className="flex items-center gap-2.5 group">
-            <span
-              className="grid place-items-center h-9 w-9 rounded-lg border"
-              style={{
-                borderColor: "rgba(255,215,0,0.35)",
-                background: "linear-gradient(135deg, rgba(255,215,0,0.15), rgba(0,255,157,0.08))",
-              }}
-            >
-              <Sun className="h-4 w-4" style={{ color: GOLD }} />
-            </span>
+            <img
+              src="/eso-icon.png"
+              alt=""
+              width={192}
+              height={192}
+              className="h-9 w-9 rounded-[10px] shadow-[0_8px_24px_-10px_rgba(3,104,76,0.9)]"
+            />
             <div className="leading-tight">
               <p className="text-[12px] font-bold tracking-[0.18em]">ESO ENERGY TECH LIMITED</p>
-              <p className="text-[9px] tracking-[0.32em] text-white/40 font-mono">RC · NIGERIA</p>
+              <p className="text-[9px] tracking-[0.32em] text-white/40 font-mono">
+                {COMPANY_RC_LABEL}
+              </p>
             </div>
           </Link>
           <Link

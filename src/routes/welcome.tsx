@@ -1,10 +1,12 @@
 import React, { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import MarketingLanding from "@/components/marketing/MarketingLanding";
+import { detectMarketingHost, MARKETING_HEAD } from "@/lib/marketingHost";
+import { COMPANY_RC_LABEL } from "@/lib/company";
 import { motion } from "framer-motion";
 import {
   Activity,
   Zap,
-  Sun,
   Receipt,
   ShieldCheck,
   ArrowUpRight,
@@ -23,8 +25,15 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/welcome")({
-  component: Welcome,
+  loader: () => detectMarketingHost(),
+  component: WelcomeRoute,
+  head: ({ loaderData }) => (loaderData ? MARKETING_HEAD : {}),
 });
+
+function WelcomeRoute() {
+  const marketing = Route.useLoaderData();
+  return marketing ? <MarketingLanding /> : <Welcome />;
+}
 
 const GOLD = "#FFD700";
 const MINT = "#00FF9D";
@@ -67,16 +76,13 @@ function Header({ onAuth }: { onAuth: (m: AuthMode) => void }) {
     >
       <div className="mx-auto max-w-7xl px-4 md:px-8 h-16 flex items-center justify-between">
         <Link to="/welcome" className="flex items-center gap-2.5 group">
-          <span
-            className="grid place-items-center h-9 w-9 rounded-lg border"
-            style={{
-              borderColor: "rgba(255,215,0,0.35)",
-              background: "linear-gradient(135deg, rgba(255,215,0,0.15), rgba(0,255,157,0.08))",
-              boxShadow: "0 0 24px rgba(255,215,0,0.18)",
-            }}
-          >
-            <Sun className="h-4.5 w-4.5" style={{ color: GOLD }} />
-          </span>
+          <img
+            src="/eso-icon.png"
+            alt=""
+            width={192}
+            height={192}
+            className="h-9 w-9 rounded-[10px] shadow-[0_8px_24px_-10px_rgba(3,104,76,0.9)]"
+          />
           <div className="leading-tight">
             <p className="text-[13px] font-bold tracking-[0.18em]">ESO ENERGY</p>
             <p className="text-[9px] tracking-[0.32em] text-white/40 font-mono">TECH · LIMITED</p>
@@ -574,18 +580,18 @@ function ComplianceFooter() {
         <div className="grid md:grid-cols-4 gap-10">
           <div className="md:col-span-2 space-y-4">
             <div className="flex items-center gap-2.5">
-              <span
-                className="grid place-items-center h-9 w-9 rounded-lg border"
-                style={{
-                  borderColor: "rgba(255,215,0,0.35)",
-                  background: "linear-gradient(135deg, rgba(255,215,0,0.15), rgba(0,255,157,0.08))",
-                }}
-              >
-                <Sun className="h-4.5 w-4.5" style={{ color: GOLD }} />
-              </span>
+              <img
+                src="/eso-icon.png"
+                alt=""
+                width={192}
+                height={192}
+                className="h-9 w-9 rounded-[10px] shadow-[0_8px_24px_-10px_rgba(3,104,76,0.9)]"
+              />
               <div className="leading-tight">
                 <p className="text-[13px] font-bold tracking-[0.18em]">ESO ENERGY TECH LIMITED</p>
-                <p className="text-[9px] tracking-[0.32em] text-white/40 font-mono">RC · NIGERIA</p>
+                <p className="text-[9px] tracking-[0.32em] text-white/40 font-mono">
+                  {COMPANY_RC_LABEL}
+                </p>
               </div>
             </div>
             <p className="text-sm text-white/55 max-w-md leading-relaxed">
