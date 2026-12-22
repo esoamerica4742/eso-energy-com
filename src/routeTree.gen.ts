@@ -14,9 +14,12 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as RefundsRouteImport } from './routes/refunds'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as PrepaidMeterRouteImport } from './routes/prepaid-meter'
+import { Route as PowerShieldRouteImport } from './routes/power-shield'
 import { Route as MonitorRouteImport } from './routes/monitor'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as LinkDeviceRouteImport } from './routes/link-device'
+import { Route as InverterMonitoringRouteImport } from './routes/inverter-monitoring'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ComplianceRouteImport } from './routes/compliance'
 import { Route as AlertsRouteImport } from './routes/alerts'
@@ -58,6 +61,16 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrepaidMeterRoute = PrepaidMeterRouteImport.update({
+  id: '/prepaid-meter',
+  path: '/prepaid-meter',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PowerShieldRoute = PowerShieldRouteImport.update({
+  id: '/power-shield',
+  path: '/power-shield',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MonitorRoute = MonitorRouteImport.update({
   id: '/monitor',
   path: '/monitor',
@@ -71,6 +84,11 @@ const LoginRoute = LoginRouteImport.update({
 const LinkDeviceRoute = LinkDeviceRouteImport.update({
   id: '/link-device',
   path: '/link-device',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InverterMonitoringRoute = InverterMonitoringRouteImport.update({
+  id: '/inverter-monitoring',
+  path: '/inverter-monitoring',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -157,9 +175,12 @@ export interface FileRoutesByFullPath {
   '/alerts': typeof AlertsRoute
   '/compliance': typeof ComplianceRoute
   '/dashboard': typeof DashboardRoute
+  '/inverter-monitoring': typeof InverterMonitoringRoute
   '/link-device': typeof LinkDeviceRouteWithChildren
   '/login': typeof LoginRoute
   '/monitor': typeof MonitorRoute
+  '/power-shield': typeof PowerShieldRoute
+  '/prepaid-meter': typeof PrepaidMeterRoute
   '/privacy': typeof PrivacyRoute
   '/refunds': typeof RefundsRoute
   '/register': typeof RegisterRoute
@@ -181,9 +202,12 @@ export interface FileRoutesByTo {
   '/alerts': typeof AlertsRoute
   '/compliance': typeof ComplianceRoute
   '/dashboard': typeof DashboardRoute
+  '/inverter-monitoring': typeof InverterMonitoringRoute
   '/link-device': typeof LinkDeviceRouteWithChildren
   '/login': typeof LoginRoute
   '/monitor': typeof MonitorRoute
+  '/power-shield': typeof PowerShieldRoute
+  '/prepaid-meter': typeof PrepaidMeterRoute
   '/privacy': typeof PrivacyRoute
   '/refunds': typeof RefundsRoute
   '/register': typeof RegisterRoute
@@ -207,9 +231,12 @@ export interface FileRoutesById {
   '/alerts': typeof AlertsRoute
   '/compliance': typeof ComplianceRoute
   '/dashboard': typeof DashboardRoute
+  '/inverter-monitoring': typeof InverterMonitoringRoute
   '/link-device': typeof LinkDeviceRouteWithChildren
   '/login': typeof LoginRoute
   '/monitor': typeof MonitorRoute
+  '/power-shield': typeof PowerShieldRoute
+  '/prepaid-meter': typeof PrepaidMeterRoute
   '/privacy': typeof PrivacyRoute
   '/refunds': typeof RefundsRoute
   '/register': typeof RegisterRoute
@@ -234,9 +261,12 @@ export interface FileRouteTypes {
     | '/alerts'
     | '/compliance'
     | '/dashboard'
+    | '/inverter-monitoring'
     | '/link-device'
     | '/login'
     | '/monitor'
+    | '/power-shield'
+    | '/prepaid-meter'
     | '/privacy'
     | '/refunds'
     | '/register'
@@ -258,9 +288,12 @@ export interface FileRouteTypes {
     | '/alerts'
     | '/compliance'
     | '/dashboard'
+    | '/inverter-monitoring'
     | '/link-device'
     | '/login'
     | '/monitor'
+    | '/power-shield'
+    | '/prepaid-meter'
     | '/privacy'
     | '/refunds'
     | '/register'
@@ -283,9 +316,12 @@ export interface FileRouteTypes {
     | '/alerts'
     | '/compliance'
     | '/dashboard'
+    | '/inverter-monitoring'
     | '/link-device'
     | '/login'
     | '/monitor'
+    | '/power-shield'
+    | '/prepaid-meter'
     | '/privacy'
     | '/refunds'
     | '/register'
@@ -309,9 +345,12 @@ export interface RootRouteChildren {
   AlertsRoute: typeof AlertsRoute
   ComplianceRoute: typeof ComplianceRoute
   DashboardRoute: typeof DashboardRoute
+  InverterMonitoringRoute: typeof InverterMonitoringRoute
   LinkDeviceRoute: typeof LinkDeviceRouteWithChildren
   LoginRoute: typeof LoginRoute
   MonitorRoute: typeof MonitorRoute
+  PowerShieldRoute: typeof PowerShieldRoute
+  PrepaidMeterRoute: typeof PrepaidMeterRoute
   PrivacyRoute: typeof PrivacyRoute
   RefundsRoute: typeof RefundsRoute
   RegisterRoute: typeof RegisterRoute
@@ -358,6 +397,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/prepaid-meter': {
+      id: '/prepaid-meter'
+      path: '/prepaid-meter'
+      fullPath: '/prepaid-meter'
+      preLoaderRoute: typeof PrepaidMeterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/power-shield': {
+      id: '/power-shield'
+      path: '/power-shield'
+      fullPath: '/power-shield'
+      preLoaderRoute: typeof PowerShieldRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/monitor': {
       id: '/monitor'
       path: '/monitor'
@@ -377,6 +430,13 @@ declare module '@tanstack/react-router' {
       path: '/link-device'
       fullPath: '/link-device'
       preLoaderRoute: typeof LinkDeviceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inverter-monitoring': {
+      id: '/inverter-monitoring'
+      path: '/inverter-monitoring'
+      fullPath: '/inverter-monitoring'
+      preLoaderRoute: typeof InverterMonitoringRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -525,9 +585,12 @@ const rootRouteChildren: RootRouteChildren = {
   AlertsRoute: AlertsRoute,
   ComplianceRoute: ComplianceRoute,
   DashboardRoute: DashboardRoute,
+  InverterMonitoringRoute: InverterMonitoringRoute,
   LinkDeviceRoute: LinkDeviceRouteWithChildren,
   LoginRoute: LoginRoute,
   MonitorRoute: MonitorRoute,
+  PowerShieldRoute: PowerShieldRoute,
+  PrepaidMeterRoute: PrepaidMeterRoute,
   PrivacyRoute: PrivacyRoute,
   RefundsRoute: RefundsRoute,
   RegisterRoute: RegisterRoute,

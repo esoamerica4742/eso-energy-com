@@ -1,18 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { organizationLd, seoHead, webPageLd } from "@/lib/seo";
 import { LegalLayout, LegalSection } from "@/components/aura/LegalLayout";
 
 export const Route = createFileRoute("/refunds")({
   component: RefundsPage,
-  head: () => ({
-    meta: [
-      { title: "Refund & Cancellation Policy — ESO Energy Tech Limited" },
-      {
-        name: "description",
-        content:
-          "Conditions for failed token delivery, refund timelines, and the reversal process for ESO Energy transactions.",
-      },
-    ],
-  }),
+  head: () =>
+    seoHead({
+      path: "/refunds",
+      title: "Refund & Cancellation Policy \u2014 ESO Energy Tech Limited",
+      description:
+        "Conditions for failed token delivery, refund timelines, and the reversal process for ESO Energy transactions.",
+      graph: [
+        organizationLd(),
+        webPageLd({
+          path: "/refunds",
+          name: "Refund & Cancellation Policy \u2014 ESO Energy Tech Limited",
+          description:
+            "Conditions for failed token delivery, refund timelines, and the reversal process for ESO Energy transactions.",
+        }),
+      ],
+    }),
 });
 
 function RefundsPage() {

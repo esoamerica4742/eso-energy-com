@@ -1,0 +1,11 @@
+# robots.txt for https://eso-energy.com
+User-agent: *
+Allow: /
+
+# Private app, admin and API surfaces do not need to be indexed.
+Disallow: /admin
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /auth/
+
+Sitemap: https://eso-energy.com/sitemap.xml
