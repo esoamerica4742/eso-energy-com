@@ -1,0 +1,378 @@
+/* Premium marketing site (eso-energy.com) — brand: emerald #03684C, gold #FFB800, night #0E1512 */
+.eso-site {
+  --eso-night: #0e1512;
+  --eso-raised: #17211c;
+  --eso-elevated: #1e2b25;
+  --eso-green: #03684c;
+  --eso-green-bright: #0a8a66;
+  --eso-mint: #8ee0c2;
+  --eso-gold: #ffb800;
+  --eso-gold-soft: #ffd166;
+  --eso-text: #f4f7f5;
+  --eso-text-2: #d3ddd8;
+  --eso-text-3: #b4c3bc;
+  --eso-border: rgba(255, 255, 255, 0.1);
+  --eso-border-strong: rgba(255, 255, 255, 0.16);
+  background: var(--eso-night);
+  color: var(--eso-text);
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.eso-site ::selection {
+  background: rgba(255, 184, 0, 0.32);
+}
+.eso-site h1,
+.eso-site h2,
+.eso-site h3 {
+  text-wrap: balance;
+}
+.eso-site p {
+  text-wrap: pretty;
+}
+.eso-balance {
+  text-wrap: balance;
+}
+
+/* Ambient depth */
+.eso-ambient {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1100px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.eso-ambient::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+}
+.eso-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(110px);
+  will-change: transform;
+}
+.eso-orb-green {
+  top: -220px;
+  right: -120px;
+  width: 680px;
+  height: 680px;
+  background: radial-gradient(circle, rgba(10, 138, 102, 0.55), rgba(3, 104, 76, 0.15) 60%, transparent 75%);
+  animation: eso-drift-a 18s ease-in-out infinite alternate;
+}
+.eso-orb-gold {
+  top: 180px;
+  left: -220px;
+  width: 560px;
+  height: 560px;
+  background: radial-gradient(circle, rgba(255, 184, 0, 0.2), transparent 70%);
+  animation: eso-drift-b 22s ease-in-out infinite alternate;
+}
+.eso-orb-emerald {
+  top: 520px;
+  right: 18%;
+  width: 420px;
+  height: 420px;
+  background: radial-gradient(circle, rgba(142, 224, 194, 0.12), transparent 70%);
+}
+@keyframes eso-drift-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-60px, 40px, 0) scale(1.08); }
+}
+@keyframes eso-drift-b {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(70px, -30px, 0) scale(1.06); }
+}
+
+/* Header */
+.eso-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(14, 21, 18, 0.72);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+.eso-header[data-scrolled="true"] {
+  background: rgba(14, 21, 18, 0.9);
+  box-shadow: 0 10px 30px -20px rgba(0, 0, 0, 0.8);
+}
+.eso-navlink {
+  border-radius: 9999px;
+  padding: 0.5rem 1rem;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--eso-text-2);
+  transition: color 0.2s ease, background 0.2s ease;
+}
+.eso-navlink:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* Buttons */
+.eso-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease, background 0.2s ease,
+    border-color 0.2s ease, color 0.2s ease;
+  white-space: nowrap;
+}
+.eso-btn:active {
+  transform: scale(0.98);
+}
+.eso-btn:focus-visible,
+.eso-site a:focus-visible,
+.eso-site summary:focus-visible {
+  outline: 2px solid var(--eso-gold);
+  outline-offset: 3px;
+}
+.eso-btn-gold {
+  color: #0b1410;
+  background: linear-gradient(135deg, #ffd166 0%, #ffb800 55%, #f0a800 100%);
+  box-shadow:
+    0 10px 30px -10px rgba(255, 184, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.eso-btn-gold:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+  box-shadow:
+    0 18px 44px -12px rgba(255, 184, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.eso-btn-green {
+  color: #fff;
+  background: linear-gradient(135deg, #0a8a66, #03684c);
+  box-shadow:
+    0 10px 30px -12px rgba(3, 104, 76, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.eso-btn-ghost {
+  color: var(--eso-text);
+  border: 1px solid var(--eso-border-strong);
+  background: rgba(255, 255, 255, 0.03);
+  font-weight: 600;
+}
+.eso-btn-ghost:hover {
+  border-color: rgba(142, 224, 194, 0.45);
+  background: rgba(142, 224, 194, 0.07);
+}
+
+/* Cards */
+.eso-card {
+  position: relative;
+  border-radius: 1.25rem;
+  border: 1px solid var(--eso-border);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012)),
+    var(--eso-raised);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 20px 50px -30px rgba(0, 0, 0, 0.9);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.eso-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  opacity: 0.7;
+  pointer-events: none;
+}
+.eso-card-hover:hover {
+  transform: translateY(-4px);
+  border-color: rgba(142, 224, 194, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 30px 60px -30px rgba(0, 0, 0, 0.95),
+    0 0 0 1px rgba(142, 224, 194, 0.08),
+    0 0 60px -20px rgba(10, 138, 102, 0.45);
+}
+.eso-card-gold.eso-card-hover:hover {
+  border-color: rgba(255, 184, 0, 0.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 30px 60px -30px rgba(0, 0, 0, 0.95),
+    0 0 60px -18px rgba(255, 184, 0, 0.4);
+}
+
+/* Glass hero telemetry panel */
+.eso-panel {
+  position: relative;
+  border-radius: 1.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(23, 33, 28, 0.85) 45%,
+    rgba(14, 21, 18, 0.95) 100%
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 40px 90px -30px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.eso-panel-glow {
+  position: absolute;
+  inset: -28px;
+  border-radius: 2.25rem;
+  filter: blur(40px);
+  opacity: 0.75;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(10, 138, 102, 0.45), rgba(255, 184, 0, 0.22));
+}
+.eso-inset {
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(7, 12, 10, 0.55);
+}
+
+/* Pills & badges */
+.eso-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(142, 224, 194, 0.3);
+  background: rgba(3, 104, 76, 0.28);
+  padding: 0.375rem 0.875rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--eso-mint);
+}
+.eso-trust {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--eso-text-2);
+  font-weight: 500;
+}
+.eso-chip {
+  border-radius: 9999px;
+  border: 1px solid var(--eso-border-strong);
+  background: rgba(255, 255, 255, 0.035);
+  padding: 0.5rem 1rem;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--eso-text-2);
+}
+.eso-eyebrow {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--eso-gold);
+}
+.eso-live-dot {
+  position: relative;
+  display: inline-flex;
+  width: 8px;
+  height: 8px;
+}
+.eso-live-dot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: var(--eso-mint);
+  opacity: 0.6;
+  animation: eso-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+.eso-live-dot::after {
+  content: "";
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--eso-mint);
+}
+@keyframes eso-ping {
+  75%, 100% { transform: scale(2.4); opacity: 0; }
+}
+
+/* Telemetry chart draw-in */
+.eso-chart-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: eso-draw 2.2s cubic-bezier(0.22, 1, 0.36, 1) 0.4s forwards;
+}
+.eso-chart-fill {
+  opacity: 0;
+  animation: eso-fade 1.4s ease 1.2s forwards;
+}
+.eso-chart-scan {
+  animation: eso-scan 4.5s linear 2.4s infinite;
+}
+@keyframes eso-draw { to { stroke-dashoffset: 0; } }
+@keyframes eso-fade { to { opacity: 1; } }
+@keyframes eso-scan {
+  0% { transform: translateX(0); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateX(100px); opacity: 0; }
+}
+.eso-bar {
+  transform-origin: bottom;
+  animation: eso-grow 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes eso-grow {
+  from { transform: scaleY(0.1); opacity: 0.2; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+.eso-float {
+  animation: eso-float 7s ease-in-out infinite;
+}
+@keyframes eso-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* FAQ */
+.eso-faq summary::-webkit-details-marker { display: none; }
+.eso-faq summary { list-style: none; }
+.eso-faq .eso-faq-icon { transition: transform 0.25s ease; }
+.eso-faq[open] .eso-faq-icon { transform: rotate(45deg); }
+.eso-faq[open] { border-color: rgba(142, 224, 194, 0.3); }
+
+/* Logo */
+.eso-logo-mark {
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 8px 24px -10px rgba(3, 104, 76, 0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eso-site *,
+  .eso-site *::before,
+  .eso-site *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .eso-chart-line { stroke-dashoffset: 0; }
+  .eso-chart-fill { opacity: 1; }
+  .eso-chart-scan { display: none; }
+  .eso-site { scroll-behavior: auto; }
+}
