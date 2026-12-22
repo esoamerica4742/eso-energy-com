@@ -1,19 +1,26 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { organizationLd, seoHead, webPageLd } from "@/lib/seo";
 import { LegalLayout, LegalSection } from "@/components/aura/LegalLayout";
 import { ShieldCheck, Building2, Lock, FileCheck2 } from "lucide-react";
 
 export const Route = createFileRoute("/compliance")({
   component: CompliancePage,
-  head: () => ({
-    meta: [
-      { title: "Compliance & Regulation — ESO Energy Tech Limited" },
-      {
-        name: "description",
-        content:
-          "ESO Energy's transparent alignment with CBN guidelines, CAC registration, NDPR, and PCI-DSS audited payment processing.",
-      },
-    ],
-  }),
+  head: () =>
+    seoHead({
+      path: "/compliance",
+      title: "Compliance & Regulation \u2014 ESO Energy Tech Limited",
+      description:
+        "ESO Energy's transparent alignment with CBN guidelines, CAC registration, NDPR, and PCI-DSS audited payment processing.",
+      graph: [
+        organizationLd(),
+        webPageLd({
+          path: "/compliance",
+          name: "Compliance & Regulation \u2014 ESO Energy Tech Limited",
+          description:
+            "ESO Energy's transparent alignment with CBN guidelines, CAC registration, NDPR, and PCI-DSS audited payment processing.",
+        }),
+      ],
+    }),
 });
 
 const PILLARS = [

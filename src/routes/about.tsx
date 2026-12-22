@@ -1,18 +1,31 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { breadcrumbLd, organizationLd, seoHead, webPageLd, websiteLd } from "@/lib/seo";
 import { LegalLayout, LegalSection } from "@/components/aura/LegalLayout";
 
 export const Route = createFileRoute("/about")({
   component: AboutPage,
-  head: () => ({
-    meta: [
-      { title: "About | ESO ENERGY" },
-      {
-        name: "description",
-        content:
-          "About Eso Energy (ESO ENERGY TECH LIMITED), founded by Precious Chinonso Onuorah in Onitsha, Anambra, Nigeria.",
-      },
-    ],
-  }),
+  head: () =>
+    seoHead({
+      path: "/about",
+      title: "About Eso Energy | ESO ENERGY TECH LIMITED, Onitsha",
+      description:
+        "About Eso Energy (ESO ENERGY TECH LIMITED, RC 9571469), founded by Precious Chinonso Onuorah in Onitsha, Anambra: solar inverter monitoring, prepaid meter alerts and bill payments.",
+      graph: [
+        organizationLd(),
+        websiteLd(),
+        webPageLd({
+          path: "/about",
+          name: "About Eso Energy | ESO ENERGY TECH LIMITED, Onitsha",
+          description:
+            "About Eso Energy (ESO ENERGY TECH LIMITED, RC 9571469), founded by Precious Chinonso Onuorah in Onitsha, Anambra: solar inverter monitoring, prepaid meter alerts and bill payments.",
+          type: "AboutPage",
+        }),
+        breadcrumbLd([
+          { name: "Home", path: "/" },
+          { name: "About", path: "/about" },
+        ]),
+      ],
+    }),
 });
 
 function AboutPage() {

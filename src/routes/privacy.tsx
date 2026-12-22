@@ -1,18 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { organizationLd, seoHead, webPageLd } from "@/lib/seo";
 import { LegalLayout, LegalSection } from "@/components/aura/LegalLayout";
 
 export const Route = createFileRoute("/privacy")({
   component: PrivacyPage,
-  head: () => ({
-    meta: [
-      { title: "Privacy Policy — ESO Energy Tech Limited" },
-      {
-        name: "description",
-        content:
-          "How ESO Energy collects, encrypts, shares and protects telemetry and payment data under NDPR and CBN guidelines.",
-      },
-    ],
-  }),
+  head: () =>
+    seoHead({
+      path: "/privacy",
+      title: "Privacy Policy \u2014 ESO Energy Tech Limited",
+      description:
+        "How ESO Energy collects, encrypts, shares and protects telemetry and payment data under NDPR and CBN guidelines.",
+      graph: [
+        organizationLd(),
+        webPageLd({
+          path: "/privacy",
+          name: "Privacy Policy \u2014 ESO Energy Tech Limited",
+          description:
+            "How ESO Energy collects, encrypts, shares and protects telemetry and payment data under NDPR and CBN guidelines.",
+        }),
+      ],
+    }),
 });
 
 function PrivacyPage() {

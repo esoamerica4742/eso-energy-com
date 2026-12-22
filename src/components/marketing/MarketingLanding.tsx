@@ -172,6 +172,12 @@ function Header() {
           <a href="#faq" className="eso-navlink">
             FAQ
           </a>
+          <a href="/inverter-monitoring" className="eso-navlink">
+            Inverter Monitoring
+          </a>
+          <a href="/prepaid-meter" className="eso-navlink">
+            Prepaid Tokens
+          </a>
         </nav>
         <div className="flex items-center gap-2">
           <a
@@ -865,13 +871,18 @@ function Footer() {
             </p>
             <ul className="space-y-2.5 text-sm text-[color:var(--eso-text-2)]">
               <li>
-                <a className="transition hover:text-white" href="#power-shield">
+                <a className="transition hover:text-white" href="/power-shield">
                   Power Shield
                 </a>
               </li>
               <li>
-                <a className="transition hover:text-white" href="#platform">
+                <a className="transition hover:text-white" href="/inverter-monitoring">
                   Inverter Monitoring
+                </a>
+              </li>
+              <li>
+                <a className="transition hover:text-white" href="/prepaid-meter">
+                  Buy Prepaid Tokens
                 </a>
               </li>
               <li>

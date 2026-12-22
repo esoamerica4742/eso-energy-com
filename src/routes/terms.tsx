@@ -1,18 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { organizationLd, seoHead, webPageLd } from "@/lib/seo";
 import { LegalLayout, LegalSection } from "@/components/aura/LegalLayout";
 
 export const Route = createFileRoute("/terms")({
   component: TermsPage,
-  head: () => ({
-    meta: [
-      { title: "Terms of Service — ESO Energy Tech Limited" },
-      {
-        name: "description",
-        content:
-          "Terms of Service governing use of ESO Energy's utility vending and solar inverter monitoring platform.",
-      },
-    ],
-  }),
+  head: () =>
+    seoHead({
+      path: "/terms",
+      title: "Terms of Service \u2014 ESO Energy Tech Limited",
+      description:
+        "Terms of Service governing use of ESO Energy's utility vending and solar inverter monitoring platform.",
+      graph: [
+        organizationLd(),
+        webPageLd({
+          path: "/terms",
+          name: "Terms of Service \u2014 ESO Energy Tech Limited",
+          description:
+            "Terms of Service governing use of ESO Energy's utility vending and solar inverter monitoring platform.",
+        }),
+      ],
+    }),
 });
 
 function TermsPage() {
