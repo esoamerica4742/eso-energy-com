@@ -51,26 +51,26 @@ jobs:
       - name: Health endpoint probe
         run: |
           curl --fail --show-error --silent \
-            "${{ steps.target.outputs.url }}/api/health/enterprise" > /tmp/health.json
+            "${{ steps.target.outputs.url }}/api/health/enterprise?probe=enode" > /tmp/health.json
           cat /tmp/health.json
           node -e "const fs=require('fs');const x=JSON.parse(fs.readFileSync('/tmp/health.json','utf8')); if(!x || x.overall==='fail'){process.exit(1)}"
 
       - name: Run job endpoints
         env:
-          JOB_TOKEN: ${{ secrets.MONITORING_JOB_TOKEN || secrets.ENODE_JOB_TOKEN }}
+          JOB_TOKEN: ${{ secrets.ENODE_JOB_TOKEN }}
         run: |
           if [ -z "$JOB_TOKEN" ]; then
-            echo "Missing MONITORING_JOB_TOKEN secret"
+            echo "Missing ENODE_JOB_TOKEN secret"
             exit 1
           fi
-          curl --fail --show-error --silent -X POST -H "x-job-token: $JOB_TOKEN" "${{ steps.target.outputs.url }}/api/monitoring/jobs/offline-check?staleMinutes=10&criticalMinutes=15&cooldownMinutes=30"
-          curl --fail --show-error --silent -X POST -H "x-job-token: $JOB_TOKEN" "${{ steps.target.outputs.url }}/api/monitoring/jobs/rollups?hourlyHours=72&dailyDays=30&rawDays=14&fiveMinDays=120&hourlyRetainDays=730"
+          curl --fail --show-error --silent -X POST -H "x-job-token: $JOB_TOKEN" "${{ steps.target.outputs.url }}/api/enode/jobs/process-webhook-queue?limit=500&parallel=12"
+          curl --fail --show-error --silent -X POST -H "x-job-token: $JOB_TOKEN" "${{ steps.target.outputs.url }}/api/enode/jobs/offline-check?staleMinutes=10&criticalMinutes=15&cooldownMinutes=30"
+          curl --fail --show-error --silent -X POST -H "x-job-token: $JOB_TOKEN" "${{ steps.target.outputs.url }}/api/enode/jobs/rollups?hourlyHours=72&dailyDays=30&rawDays=14&fiveMinDays=120&hourlyRetainDays=730"
 
       - name: Telemetry webhook smoke
         env:
           TELEMETRY_WEBHOOK_URL: ${{ steps.target.outputs.url }}/api/webhook/telemetry
-          SOLARMAN_WEBHOOK_SECRET: ${{ secrets.SOLARMAN_WEBHOOK_SECRET }}
-          SMOKE_SOURCE: solarman
+          ENODE_WEBHOOK_SECRET: ${{ secrets.ENODE_WEBHOOK_SECRET }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SMOKE_TENANT_ID: ${{ secrets.SMOKE_TENANT_ID }}

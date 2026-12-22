@@ -57,7 +57,8 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           VITE_SUPABASE_PROJECT_ID: ${{ secrets.VITE_SUPABASE_PROJECT_ID }}
-          VITE_MONITORING_API_URL: https://app.eso-energy.com/api/monitoring
+          VITE_ENODE_LINK_REDIRECT_URI: https://app.eso-energy.com/link-device/callback
+          VITE_ENODE_API_URL: https://app.eso-energy.com/api/enode
         run: npm run build
 
       - name: Deploy to Cloudflare Workers
