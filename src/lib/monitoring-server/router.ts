@@ -1,14 +1,4 @@
-import { resolveAuthContext } from "@/lib/enode-server/auth";
-import {
-  createLinkSession,
-  enodeUserIdForCompany,
-  isEnodeConfigured,
-} from "@/lib/enode-server/enode";
-import {
-  processWebhookQueueBatch,
-  syncCompanyDevices,
-  syncSingleDevice,
-} from "@/lib/enode-server/sync";
+import { resolveAuthContext } from "@/lib/monitoring-server/auth";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -27,35 +17,31 @@ function json(body: unknown, status = 200): Response {
 function normalizePath(pathname: string): string {
   return (
     pathname
-      .replace(/^\/api\/enode/, "")
-      .replace(/^\/functions\/v1\/enode-api/, "")
-      .replace(/^\/enode-api/, "") || "/"
+      .replace(/^\/api\/monitoring/, "")
+      .replace(/^\/functions\/v1\/monitoring-api/, "")
+      .replace(/^\/monitoring-api/, "") || "/"
   );
 }
 
-export async function handleEnodeApiRequest(req: Request): Promise<Response> {
+/**
+ * Monitoring BFF for the web dashboard: device list, telemetry, site summary,
+ * push-token registration, and background maintenance jobs (offline detection, rollups).
+ * Device rows are written by provider integrations such as Solarman.
+ */
+export async function handleMonitoringApiRequest(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: CORS });
   }
-
-  const auth = await resolveAuthContext(req);
-  if (!auth) return json({ error: "Unauthorized" }, 401);
 
   const url = new URL(req.url);
   const path = normalizePath(url.pathname);
   const segments = path.split("/").filter(Boolean);
 
   if (req.method === "POST" && path.startsWith("/jobs/")) {
-    const expected = process.env.ENODE_JOB_TOKEN ?? "";
+    const expected = process.env.MONITORING_JOB_TOKEN ?? process.env.ENODE_JOB_TOKEN ?? "";
     const provided = req.headers.get("x-job-token") ?? "";
     if (!expected || provided !== expected) {
       return json({ error: "Unauthorized job token" }, 401);
-    }
-    if (path === "/jobs/process-webhook-queue") {
-      const limit = Number(url.searchParams.get("limit") ?? "200");
-      const parallel = Number(url.searchParams.get("parallel") ?? "8");
-      const result = await processWebhookQueueBatch(limit, parallel);
-      return json({ ok: true, ...result });
     }
     if (path === "/jobs/offline-check") {
       const stale = Number(url.searchParams.get("staleMinutes") ?? "10");
@@ -106,77 +92,11 @@ export async function handleEnodeApiRequest(req: Request): Promise<Response> {
     return json({ error: "Unknown job" }, 404);
   }
 
+  const auth = await resolveAuthContext(req);
+  if (!auth) return json({ error: "Unauthorized" }, 401);
+
   try {
-    if (!isEnodeConfigured()) {
-      if (path === "/devices" && req.method === "GET") {
-        const { data } = await db
-          .from("enode_devices")
-          .select("*")
-          .eq("company_id", auth.companyId)
-          .order("updated_at", { ascending: false });
-        return json({
-          devices: data ?? [],
-          enodeConfigured: false,
-        });
-      }
-      if (path === "/connection" && req.method === "GET") {
-        return json({ connection: null, enodeConfigured: false });
-      }
-      if (path === "/link" && req.method === "POST") {
-        return json(
-          {
-            error: "Enode not configured",
-            hint: "Add ENODE_CLIENT_ID, ENODE_CLIENT_SECRET, ENODE_WEBHOOK_SECRET to .env (run npm run setup:enode-env)",
-          },
-          503,
-        );
-      }
-      if (path === "/sync" && req.method === "POST") {
-        return json({ synced: 0, enodeConfigured: false });
-      }
-    }
-
-    if (req.method === "POST" && (path === "/link" || path === "/link-session")) {
-      const body = (await req.json().catch(() => ({}))) as {
-        redirectUri?: string;
-        vendorType?: "inverter" | "charger" | "battery";
-      };
-      const redirectUri =
-        body.redirectUri ??
-        process.env.ENODE_LINK_REDIRECT_URI ??
-        process.env.VITE_ENODE_LINK_REDIRECT_URI ??
-        "esoenergymobile://link-device/callback";
-
-      const enodeUserId = enodeUserIdForCompany(auth.companyId);
-      const session = await createLinkSession({
-        enodeUserId,
-        redirectUri,
-        vendorType: body.vendorType ?? "inverter",
-      });
-
-      await db.from("enode_connections").upsert(
-        {
-          company_id: auth.companyId,
-          enode_user_id: enodeUserId,
-          link_status: "pending",
-          last_link_url: session.linkUrl,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "company_id" },
-      );
-
-      return json({
-        linkUrl: session.linkUrl,
-        linkToken: session.linkToken,
-        enodeUserId,
-        redirectUri,
-      });
-    }
-
     if (req.method === "GET" && path === "/devices") {
-      if (url.searchParams.get("sync") === "true") {
-        await syncCompanyDevices(auth.companyId);
-      }
       const { data, error } = await db
         .from("enode_devices")
         .select("*")
@@ -196,42 +116,12 @@ export async function handleEnodeApiRequest(req: Request): Promise<Response> {
         .maybeSingle();
       if (error) return json({ error: error.message }, 500);
       if (!row) return json({ error: "Device not found" }, 404);
-
-      if (url.searchParams.get("refresh") === "true") {
-        try {
-          await syncSingleDevice(auth.companyId, row.enode_device_id, row.device_type);
-          const { data: refreshed } = await db
-            .from("enode_devices")
-            .select("*")
-            .eq("id", deviceId)
-            .single();
-          return json({ device: refreshed });
-        } catch (err) {
-          return json({
-            device: row,
-            warning: err instanceof Error ? err.message : "Refresh failed",
-          });
-        }
-      }
       return json({ device: row });
     }
 
-    if (req.method === "POST" && segments[0] === "devices" && segments[2] === "sync") {
-      const deviceId = segments[1];
-      const { data: row } = await db
-        .from("enode_devices")
-        .select("enode_device_id, device_type")
-        .eq("company_id", auth.companyId)
-        .eq("id", deviceId)
-        .maybeSingle();
-      if (!row) return json({ error: "Device not found" }, 404);
-      await syncSingleDevice(auth.companyId, row.enode_device_id, row.device_type);
-      return json({ ok: true });
-    }
-
     if (req.method === "POST" && path === "/sync") {
-      const count = await syncCompanyDevices(auth.companyId);
-      return json({ synced: count });
+      // Provider syncs (Solarman) run on their own endpoints / schedules.
+      return json({ synced: 0 });
     }
 
     if (req.method === "POST" && path === "/notifications/register") {
@@ -320,7 +210,7 @@ export async function handleEnodeApiRequest(req: Request): Promise<Response> {
           updated_at: row.updated_at,
         }),
       );
-      return json({ points, source: "enode_telemetry_latest_fallback" });
+      return json({ points, source: "device_telemetry_latest_fallback" });
     }
 
     if (req.method === "GET" && path === "/telemetry/site-summary") {
@@ -376,7 +266,7 @@ export async function handleEnodeApiRequest(req: Request): Promise<Response> {
 
     return json({ error: "Not found" }, 404);
   } catch (err) {
-    console.error("[enode-api]", err);
+    console.error("[monitoring-api]", err);
     return json({ error: err instanceof Error ? err.message : "Internal error" }, 500);
   }
 }

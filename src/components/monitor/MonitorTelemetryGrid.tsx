@@ -1,7 +1,7 @@
-import type { EnodeDevice } from "@/services/enode.types";
+import type { MonitoringDevice } from "@/services/monitoring.types";
 
 type Props = {
-  devices: EnodeDevice[];
+  devices: MonitoringDevice[];
 };
 
 function formatKw(value: number | null | undefined) {

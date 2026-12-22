@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { NormalizedTelemetry, TelemetryWebhookPayload } from "@/lib/telemetry/types";
 
 const payloadSchema = z.object({
-  source: z.enum(["enode", "solarman"]),
+  source: z.enum(["monitoring", "solarman"]),
   tenant_id: z.string().uuid(),
   site_id: z.string().uuid(),
   device_id: z.string().uuid(),

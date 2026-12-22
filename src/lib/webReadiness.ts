@@ -11,10 +11,15 @@ export const WEB_APP_READINESS = {
   overallPercent: 70,
   status: "Controlled beta",
   summary:
-    "Enode telemetry, APIs, and CI gates are strong. Dashboard KPIs, alerts, and auth hardening still need wiring before full production.",
+    "Monitoring telemetry, APIs, and CI gates are strong. Dashboard KPIs, alerts, and auth hardening still need wiring before full production.",
   categories: [
-    { id: "api", label: "API & backend", percent: 85, note: "Enode BFF, health, webhooks, jobs" },
-    { id: "monitor", label: "Monitor", percent: 78, note: "Live device grid + Enode link" },
+    {
+      id: "api",
+      label: "API & backend",
+      percent: 85,
+      note: "Monitoring BFF, health, webhooks, jobs",
+    },
+    { id: "monitor", label: "Monitor", percent: 78, note: "Live device grid + Solarman linking" },
     {
       id: "deploy",
       label: "Deploy & env",
@@ -28,7 +33,7 @@ export const WEB_APP_READINESS = {
   ] satisfies ReadinessCategory[],
   remainingForLaunch: [
     "Route auth guards on dashboard, monitor, and alerts",
-    "Live alerts feed from enode_alerts / Power Shield",
+    "Live alerts feed from monitoring alerts / Power Shield",
     "Replace mock dashboard KPIs with tenant data",
     "Wire 2FA UI and unify registration",
     "Cloudflare deploy pipeline + web e2e tests",

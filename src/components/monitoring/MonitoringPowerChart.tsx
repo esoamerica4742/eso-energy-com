@@ -1,9 +1,9 @@
-import { useEnodeTelemetry } from "@/hooks/useEnodeTelemetry";
+import { useMonitoringTelemetry } from "@/hooks/useMonitoringTelemetry";
 
 type Props = { deviceId: string };
 
-export function EnodePowerChart({ deviceId }: Props) {
-  const { data: points = [], isLoading, isError } = useEnodeTelemetry(deviceId);
+export function MonitoringPowerChart({ deviceId }: Props) {
+  const { data: points = [], isLoading, isError } = useMonitoringTelemetry(deviceId);
 
   if (isLoading) {
     return (

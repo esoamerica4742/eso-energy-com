@@ -1,6 +1,6 @@
 # Solarman OpenAPI setup
 
-Full onboarding for Solarman Smart / Solarman Business inverters (Deye, Sofar, etc.) alongside Enode.
+Full onboarding for Solarman Smart / Solarman Business inverters (Deye, Sofar, etc.).
 
 ## Architecture
 
@@ -85,13 +85,13 @@ Defaults to Supabase functions URL when omitted.
 
 ## 8. Periodic sync (required — 5 minute backend)
 
-The GitHub scheduler (`.github/workflows/enode-jobs-scheduler.yml`) calls:
+The scheduled Solarman sync calls:
 
 ```bash
 POST /jobs/sync-all
 ```
 
-every **5 minutes** on `solarman-api` (uses the same `ENODE_JOB_TOKEN` + base URL with `enode-api` → `solarman-api`).
+every **5 minutes** on `solarman-api` (authenticated with the `x-job-token` header using `SOLARMAN_JOB_TOKEN` or `MONITORING_JOB_TOKEN`).
 
 Manual trigger:
 

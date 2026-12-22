@@ -1,5 +1,5 @@
 /**
- * Ensure default company exists and all profiles are linked (multi-tenant Enode).
+ * Ensure default company exists and all profiles are linked (multi-tenant monitoring).
  */
 import pg from "pg";
 import { loadProjectEnv } from "./load-env.mjs";
@@ -73,7 +73,7 @@ try {
       )`,
       [DEMO_COMPANY_ID, `eso-company-${DEMO_COMPANY_ID}`],
     );
-    console.log("✓ Demo Enode device seeded for dashboard UI");
+    console.log("✓ Demo inverter device seeded for dashboard UI");
   }
 
   const deviceRow = await client.query(

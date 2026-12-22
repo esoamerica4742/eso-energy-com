@@ -24,16 +24,15 @@ npm run deploy:web
 ## 2) Health endpoint
 
 - Endpoint: `GET /api/health/enterprise`
-- Optional Enode OAuth probe:
-  - `GET /api/health/enterprise?probe=enode`
+- Health endpoint:
+  - `GET /api/health/enterprise`
 
 Response fields:
 
 - `overall`: `pass | warn | fail`
 - `checks.env`: validated against `src/lib/env.ts`
 - `checks.supabase`: service-role runtime health
-- `checks.enodeConfig`: credential presence
-- `checks.enodeProbe`: live OAuth token probe (only when requested)
+- `checks.env` and `checks.supabase`: environment and database health
 
 ## 3) Required controls before production
 
@@ -42,10 +41,9 @@ Response fields:
   - Policy tests prove no cross-tenant read/write.
 - **Secrets**
   - Client apps use publishable/anon keys only.
-  - `ENODE_CLIENT_SECRET`, webhook secrets, and service-role keys stay server-side.
+  - Provider secrets, webhook secrets, and service-role keys stay server-side.
   - Key rotation runbook exists and is rehearsed.
 - **Reliability**
-  - Enode webhook handling is idempotent.
   - Retry strategy for transient failures (429/5xx).
   - Dead-letter strategy for persistent failures.
 - **Observability**
@@ -70,15 +68,14 @@ Use this in CI for a baseline gate:
 - Add automated RLS policy tests per critical table.
 - Add webhook replay detection and dead-letter queue.
 - Add p95 latency and error-budget tracking for:
-  - `/api/enode/*`
+  - `/api/monitoring/*`
   - `/api/health/enterprise`
   - Supabase realtime ingestion path.
 
-## 6) Enode 5-minute telemetry pipeline (new)
+## 6) 5-minute telemetry pipeline
 
 Implemented components:
 
-- Queue table: `enode_webhook_queue`
 - Delta ingest RPC: `enode_ingest_telemetry(...)`
 - Aggregations: `enode_telemetry_5m`, `enode_telemetry_hourly`, `enode_telemetry_daily`
 - Latest cache: `enode_telemetry_latest`
@@ -87,9 +84,8 @@ Implemented components:
 
 Operational job endpoints (job token required):
 
-- `POST /api/enode/jobs/process-webhook-queue`
-- `POST /api/enode/jobs/offline-check`
-- `POST /api/enode/jobs/rollups`
+- `POST /api/monitoring/jobs/offline-check`
+- `POST /api/monitoring/jobs/rollups`
 
 Scheduler recommendation:
 
@@ -99,13 +95,13 @@ Scheduler recommendation:
 
 Required env for job execution:
 
-- `ENODE_JOB_TOKEN`
-- `ENODE_JOBS_BASE_URL` for `npm run jobs:enode` script
+- `MONITORING_JOB_TOKEN`
+- `MONITORING_JOBS_BASE_URL` for `npm run jobs:monitoring` script
 
 GitHub Actions scheduler:
 
-- Workflow: `.github/workflows/enode-jobs-scheduler.yml`
+- Runner: `npm run jobs:monitoring`
 - Required repository secrets:
-  - `ENODE_JOBS_BASE_URL` (example: `https://app.eso-energy.com/api/enode`)
-  - `ENODE_JOB_TOKEN`
+  - `MONITORING_JOBS_BASE_URL` (example: `https://app.eso-energy.com/api/monitoring`)
+  - `MONITORING_JOB_TOKEN`
 - Note: GitHub Actions minimum schedule interval is 5 minutes.

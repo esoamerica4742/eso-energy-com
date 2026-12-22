@@ -1,13 +1,13 @@
 import { Sun, Zap, Battery } from "lucide-react";
-import type { EnodeDevice } from "@/services/enode.types";
-import { EnodeConnectionBadge } from "@/components/enode/EnodeConnectionBadge";
+import type { MonitoringDevice } from "@/services/monitoring.types";
+import { MonitoringConnectionBadge } from "@/components/monitoring/MonitoringConnectionBadge";
 
 type Props = {
-  device: EnodeDevice;
+  device: MonitoringDevice;
   onClick?: () => void;
 };
 
-export function EnodeDeviceCard({ device, onClick }: Props) {
+export function MonitoringDeviceCard({ device, onClick }: Props) {
   const Icon =
     device.device_type === "charger" ? Zap : device.device_type === "battery" ? Battery : Sun;
 
@@ -30,7 +30,7 @@ export function EnodeDeviceCard({ device, onClick }: Props) {
             {device.is_reachable ? " · Reachable" : " · Unreachable"}
           </p>
         </div>
-        <EnodeConnectionBadge status={device.connection_status} />
+        <MonitoringConnectionBadge status={device.connection_status} />
       </div>
       <dl className="grid grid-cols-3 gap-3 mt-4">
         <div>

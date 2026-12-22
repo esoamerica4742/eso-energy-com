@@ -23,7 +23,11 @@ Deno.serve(async (req) => {
   const path = normalizePath(url.pathname);
 
   if (req.method === "POST" && path.startsWith("/jobs/")) {
-    const expected = Deno.env.get("ENODE_JOB_TOKEN") ?? Deno.env.get("SOLARMAN_JOB_TOKEN") ?? "";
+    const expected =
+      Deno.env.get("SOLARMAN_JOB_TOKEN") ??
+      Deno.env.get("MONITORING_JOB_TOKEN") ??
+      Deno.env.get("ENODE_JOB_TOKEN") ??
+      "";
     const provided = req.headers.get("x-job-token") ?? "";
     if (!expected || provided !== expected) {
       return jsonResponse({ error: "Unauthorized job token" }, 401);

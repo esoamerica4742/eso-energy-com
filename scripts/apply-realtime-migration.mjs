@@ -30,7 +30,7 @@ try {
   await client.connect();
   console.log("Applying Realtime publications migration…");
   await client.query(readFileSync(migrationPath, "utf8"));
-  console.log("✓ Realtime enabled for enode_telemetry_snapshots, energy_metrics.");
+  console.log("✓ Realtime enabled for telemetry snapshot, energy_metrics.");
 } catch (err) {
   console.error("Failed:", err.message);
   process.exit(1);

@@ -1,45 +1,35 @@
 /**
- * Enode BFF client for web — session-authenticated, retries, no secrets in browser.
+ * Monitoring BFF client for web — session-authenticated, retries, no secrets in browser.
  */
 import { supabase } from "@/integrations/supabase/client";
 import type {
-  EnodeApiErrorBody,
-  EnodeDeviceResponse,
-  EnodeDevicesResponse,
-  EnodeLinkSessionResponse,
-  EnodeTelemetryResponse,
-} from "@/services/enode.types";
+  MonitoringApiErrorBody,
+  MonitoringDeviceResponse,
+  MonitoringDevicesResponse,
+  MonitoringTelemetryResponse,
+} from "@/services/monitoring.types";
 
 const DEFAULT_MAX_RETRIES = 3;
 const BASE_DELAY_MS = 400;
 
-export class EnodeApiError extends Error {
+export class MonitoringApiError extends Error {
   readonly status: number;
 
   constructor(message: string, status: number) {
     super(message);
-    this.name = "EnodeApiError";
+    this.name = "MonitoringApiError";
     this.status = status;
   }
 }
 
 function getApiBase(): string {
-  const override = import.meta.env.VITE_ENODE_API_URL as string | undefined;
+  const override = import.meta.env.VITE_MONITORING_API_URL as string | undefined;
   if (override) return override.replace(/\/$/, "");
   if (typeof window !== "undefined") {
-    return `${window.location.origin}/api/enode`;
+    return `${window.location.origin}/api/monitoring`;
   }
   const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? "";
-  return `${supabaseUrl.replace(/\/$/, "")}/functions/v1/enode-api`;
-}
-
-function getRedirectUri(): string {
-  if (typeof window !== "undefined") {
-    const fromEnv = import.meta.env.VITE_ENODE_LINK_REDIRECT_URI as string | undefined;
-    if (fromEnv) return fromEnv;
-    return `${window.location.origin}/link-device/callback`;
-  }
-  return "http://10.110.187.192:5178/link-device/callback";
+  return `${supabaseUrl.replace(/\/$/, "")}/functions/v1/monitoring-api`;
 }
 
 function getAnonKey(): string {
@@ -53,7 +43,7 @@ function getAnonKey(): string {
 async function getAccessToken(): Promise<string> {
   const { data, error } = await supabase.auth.getSession();
   if (error || !data.session?.access_token) {
-    throw new EnodeApiError("Not signed in", 401);
+    throw new MonitoringApiError("Not signed in", 401);
   }
   return data.session.access_token;
 }
@@ -96,19 +86,19 @@ async function request<T>(
       });
 
       if (!res.ok) {
-        const body = await parseJson<EnodeApiErrorBody>(res);
+        const body = await parseJson<MonitoringApiErrorBody>(res);
         const message = body.error ?? `Request failed (${res.status})`;
         if (isRetryable(res.status) && attempt < maxRetries) {
           await sleep(BASE_DELAY_MS * 2 ** attempt);
           continue;
         }
-        throw new EnodeApiError(message, res.status);
+        throw new MonitoringApiError(message, res.status);
       }
 
       return parseJson<T>(res);
     } catch (err) {
       lastError = err instanceof Error ? err : new Error(String(err));
-      if (err instanceof EnodeApiError && !isRetryable(err.status)) throw err;
+      if (err instanceof MonitoringApiError && !isRetryable(err.status)) throw err;
       if (attempt < maxRetries) {
         await sleep(BASE_DELAY_MS * 2 ** attempt);
         continue;
@@ -116,28 +106,18 @@ async function request<T>(
     }
   }
 
-  throw lastError ?? new EnodeApiError("Request failed", 500);
+  throw lastError ?? new MonitoringApiError("Request failed", 500);
 }
 
-export const enodeClient = {
-  getRedirectUri,
-
-  createLinkSession(vendorType?: "inverter" | "charger" | "battery") {
-    return request<EnodeLinkSessionResponse>("/link-session", {
-      method: "POST",
-      body: JSON.stringify({
-        redirectUri: getRedirectUri(),
-        vendorType: vendorType ?? "inverter",
-      }),
-    });
-  },
-
+export const monitoringClient = {
   listDevices(sync = false) {
-    return request<EnodeDevicesResponse>(`/devices${sync ? "?sync=true" : ""}`);
+    return request<MonitoringDevicesResponse>(`/devices${sync ? "?sync=true" : ""}`);
   },
 
   getDevice(deviceId: string, refresh = false) {
-    return request<EnodeDeviceResponse>(`/devices/${deviceId}${refresh ? "?refresh=true" : ""}`);
+    return request<MonitoringDeviceResponse>(
+      `/devices/${deviceId}${refresh ? "?refresh=true" : ""}`,
+    );
   },
 
   syncAll() {
@@ -145,10 +125,10 @@ export const enodeClient = {
   },
 
   getTelemetry(deviceId: string, hours = 24) {
-    return request<EnodeTelemetryResponse>(`/telemetry/${deviceId}?hours=${hours}`);
+    return request<MonitoringTelemetryResponse>(`/telemetry/${deviceId}?hours=${hours}`);
   },
 };
 
-export function isEnodeConfigured(): boolean {
+export function isMonitoringConfigured(): boolean {
   return Boolean(import.meta.env.VITE_SUPABASE_URL);
 }

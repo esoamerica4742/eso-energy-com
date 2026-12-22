@@ -25,11 +25,8 @@ $secrets = @(
   "SUPABASE_SERVICE_ROLE_KEY",
   "SUPABASE_URL",
   "SUPABASE_PUBLISHABLE_KEY",
-  "ENODE_CLIENT_ID",
-  "ENODE_CLIENT_SECRET",
-  "ENODE_WEBHOOK_SECRET",
-  "ENODE_JOB_TOKEN",
-  "ENODE_LINK_REDIRECT_URI",
+  "MONITORING_JOB_TOKEN",
+  "SOLARMAN_WEBHOOK_SECRET",
   "RESEND_API_KEY",
   "UPSTASH_REDIS_REST_URL",
   "UPSTASH_REDIS_REST_TOKEN"
@@ -48,6 +45,6 @@ foreach ($name in $secrets) {
   $val | npx wrangler secret put $name
 }
 
-Write-Host "`nPlain vars live in wrangler.jsonc (AUTH_URL, WEBAUTHN_*, ENODE_JOBS_BASE_URL)." -ForegroundColor Yellow
+Write-Host "`nPlain vars live in wrangler.jsonc (AUTH_URL, WEBAUTHN_*, MONITORING_JOBS_BASE_URL)." -ForegroundColor Yellow
 Write-Host "Client VITE_* vars are baked at build time — set them before npm run deploy:web." -ForegroundColor Yellow
 Write-Host "`nDone."

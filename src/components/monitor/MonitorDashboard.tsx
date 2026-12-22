@@ -1,19 +1,19 @@
 import { useMemo } from "react";
-import { useEnodeDevices } from "@/hooks/useEnodeDevices";
-import { useEnodeLinkOverlay } from "@/hooks/useEnodeLinkOverlay";
+import { useMonitoringDevices } from "@/hooks/useMonitoringDevices";
+import { useNavigate } from "@tanstack/react-router";
 import { MonitorEmptyState } from "@/components/monitor/MonitorEmptyState";
 import { MonitorFleetHeader } from "@/components/monitor/MonitorFleetHeader";
 import { MonitorTelemetryGrid } from "@/components/monitor/MonitorTelemetryGrid";
 import { MonitorTabBar } from "@/components/monitor/MonitorTabBar";
 
 export function MonitorDashboard() {
-  const link = useEnodeLinkOverlay();
+  const navigate = useNavigate();
   const {
     data: devices = [],
     isLoading,
     isFetching,
     refetch,
-  } = useEnodeDevices({ syncOnMount: true });
+  } = useMonitoringDevices({ syncOnMount: true });
 
   const hasLiveAsset = useMemo(
     () =>
@@ -33,7 +33,7 @@ export function MonitorDashboard() {
   const showEmpty = !isLoading && devices.length === 0;
 
   const onAddSite = () => {
-    void link.mutateAsync().then(() => refetch());
+    void navigate({ to: "/link-device" });
   };
 
   return (
@@ -49,7 +49,7 @@ export function MonitorDashboard() {
         {isLoading ? (
           <p className="py-16 text-center text-sm text-zinc-500">Loading fleet telemetry…</p>
         ) : showEmpty ? (
-          <MonitorEmptyState linking={link.isPending || isFetching} onAddSite={onAddSite} />
+          <MonitorEmptyState linking={isFetching} onAddSite={onAddSite} />
         ) : (
           <MonitorTelemetryGrid devices={devices} />
         )}

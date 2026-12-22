@@ -21,6 +21,5 @@
     "TOTP_ISSUER": "ESO Energy Command Deck",
     "WEBAUTHN_RP_ID": "app.eso-energy.com",
     "WEBAUTHN_ORIGIN": "https://app.eso-energy.com",
-    "ENODE_JOBS_BASE_URL": "https://app.eso-energy.com/api/enode",
   },
 }

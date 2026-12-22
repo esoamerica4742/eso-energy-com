@@ -39,7 +39,7 @@ const required = [
   "TOTP_ISSUER",
 ];
 
-const optionalEnode = ["ENODE_CLIENT_ID", "ENODE_CLIENT_SECRET", "ENODE_WEBHOOK_SECRET"];
+const optionalSolarman = ["SOLARMAN_WEBHOOK_SECRET"];
 
 function parseDotenv(path) {
   const env = {};
@@ -64,12 +64,12 @@ function pass(msg) {
 
 function buildHealthEndpoint(url) {
   const trimmed = url.replace(/\/$/, "");
-  // If someone passes the Enode edge function base URL, strip it back to host.
-  const normalized = trimmed.replace(/\/functions\/v1\/enode-api$/i, "");
+  // If someone passes the monitoring edge function base URL, strip it back to host.
+  const normalized = trimmed.replace(/\/functions\/v1\/monitoring-api$/i, "");
   if (/\/api\/health\/enterprise(\?|$)/i.test(normalized)) {
-    return normalized.includes("?") ? normalized : `${normalized}?probe=enode`;
+    return normalized.includes("?") ? normalized : `${normalized}`;
   }
-  return `${normalized}/api/health/enterprise?probe=enode`;
+  return `${normalized}/api/health/enterprise`;
 }
 
 async function run() {
@@ -107,11 +107,11 @@ async function run() {
     pass("ENCRYPTION_MASTER_KEY length is valid");
   }
 
-  const enodeConfigured = optionalEnode.every((k) => !!env[k]);
-  if (enodeConfigured) {
-    pass("Enode env variables configured");
+  const monitoringConfigured = optionalSolarman.every((k) => !!env[k]);
+  if (monitoringConfigured) {
+    pass("Solarman webhook secret configured");
   } else {
-    console.log("  ⚠ Enode env variables incomplete (optional for local-only mode)");
+    console.log("  ⚠ Solarman webhook secret not set (optional for local-only mode)");
   }
 
   if (localOnly) {

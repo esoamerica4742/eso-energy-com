@@ -38,13 +38,6 @@ const serverEnvSchema = z.object({
   // WebAuthn RP ID — must match deployed hostname
   WEBAUTHN_RP_ID: z.string().min(1).optional(),
   WEBAUTHN_ORIGIN: z.string().url().optional(),
-
-  // Enode (server-only)
-  ENODE_ENV: z.enum(["sandbox", "production"]).default("sandbox"),
-  ENODE_CLIENT_ID: z.string().min(1).optional(),
-  ENODE_CLIENT_SECRET: z.string().min(1).optional(),
-  ENODE_WEBHOOK_SECRET: z.string().min(16).optional(),
-  ENODE_LINK_REDIRECT_URI: z.string().url().optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

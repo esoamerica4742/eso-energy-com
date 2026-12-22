@@ -1,4 +1,4 @@
-import type { EnodeDevice, EnodeTelemetryPoint } from "@/services/enode.types";
+import type { MonitoringDevice, MonitoringTelemetryPoint } from "@/services/monitoring.types";
 
 export type FleetPowerTotals = { solarKw: number; loadKw: number };
 
@@ -19,13 +19,13 @@ export function computeSystemEfficiency(params: {
   return 0;
 }
 
-export function pickPrimaryInverter(devices: EnodeDevice[]): EnodeDevice | null {
+export function pickPrimaryInverter(devices: MonitoringDevice[]): MonitoringDevice | null {
   const inverters = devices.filter((d) => d.device_type === "inverter");
   if (inverters.length > 0) return inverters[0];
   return devices[0] ?? null;
 }
 
-export function sumInverterLoadKw(devices: EnodeDevice[]): number {
+export function sumInverterLoadKw(devices: MonitoringDevice[]): number {
   return devices
     .filter((d) => d.device_type === "inverter")
     .reduce((acc, d) => {
@@ -38,9 +38,9 @@ export function sumInverterLoadKw(devices: EnodeDevice[]): number {
 }
 
 export function resolveArrayLoadKw(params: {
-  devices: EnodeDevice[];
+  devices: MonitoringDevice[];
   fleet: FleetPowerTotals;
-  primary: EnodeDevice | null;
+  primary: MonitoringDevice | null;
 }): number {
   const fromInverters = sumInverterLoadKw(params.devices);
   if (fromInverters > 0) return fromInverters;
@@ -53,12 +53,12 @@ export function resolveArrayLoadKw(params: {
   return params.fleet.solarKw;
 }
 
-export function isEnodeLive(device: EnodeDevice | null): boolean {
+export function isInverterLive(device: MonitoringDevice | null): boolean {
   return Boolean(
     device?.is_reachable && device.connection_status === "connected" && device.last_seen_at,
   );
 }
 
-export function telemetrySeriesForPulse(points: EnodeTelemetryPoint[]): number[] {
+export function telemetrySeriesForPulse(points: MonitoringTelemetryPoint[]): number[] {
   return points.map((p) => Number(p.production_kw ?? p.grid_kw ?? 0));
 }

@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { ensureEnodeEnv } from "@/lib/enode-server/env";
+import { ensureServerEnv } from "@/lib/monitoring-server/env";
 
 function pickCompanyIdFromUser(user: {
   app_metadata?: Record<string, unknown> | null;
@@ -17,7 +17,7 @@ function pickCompanyIdFromUser(user: {
 export async function resolveAuthContext(
   req: Request,
 ): Promise<{ userId: string; companyId: string } | null> {
-  ensureEnodeEnv();
+  ensureServerEnv();
   const authHeader = req.headers.get("Authorization");
   if (!authHeader?.startsWith("Bearer ")) return null;
 
