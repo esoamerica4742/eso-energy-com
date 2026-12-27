@@ -4,6 +4,11 @@
  */
 
 import { hmacSha512Hex, verifyMonnifyHmacSha512 } from "./esopayWebhookCore.ts";
+import {
+  mergeNormalizedBillResults,
+  normalizeMonnifyBillResult,
+  type NormalizedMonnifyBillResult,
+} from "./monnifyBillTokenCore.ts";
 
 export type MonnifyEnvelope<T> = {
   requestSuccessful: boolean;
@@ -67,7 +72,11 @@ export type MonnifyPayBillBody = {
   transactionReference?: string;
   paymentReference?: string;
   rechargeToken?: string;
+  token?: string;
+  meterToken?: string;
+  vendStatus?: string;
   status?: string;
+  raw?: unknown;
 };
 
 let tokenCache: { token: string; expiresAt: number } | null = null;
@@ -132,6 +141,15 @@ export async function getMonnifyAccessToken(): Promise<string> {
 const MONNIFY_FETCH_MS = 12_000;
 
 async function monnifyRequest<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const envelope = await monnifyRequestEnvelope<T>(method, path, body);
+  return envelope.responseBody;
+}
+
+async function monnifyRequestEnvelope<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+): Promise<MonnifyEnvelope<T>> {
   const token = await getMonnifyAccessToken();
   const res = await fetch(`${getMonnifyBaseUrl()}${path}`, {
     method,
@@ -162,7 +180,7 @@ async function monnifyRequest<T>(method: string, path: string, body?: unknown): 
     err.httpStatus = res.status;
     throw err;
   }
-  return json.responseBody;
+  return json;
 }
 
 export async function createReservedAccount(input: {
@@ -379,11 +397,12 @@ export async function payBill(input: {
   if (input.validationReference) {
     payload.validationReference = input.validationReference;
   }
-  return await monnifyRequest<MonnifyPayBillBody>(
+  const envelope = await monnifyRequestEnvelope<unknown>(
     "POST",
     `/api/v1/bill-payment/billers/${encodeURIComponent(input.billerCode)}/products/${encodeURIComponent(input.productCode)}/pay`,
     payload,
   );
+  return toPayBillBody(envelope);
 }
 
 export async function computeMonnifySignature(payload: string): Promise<string> {
@@ -412,17 +431,89 @@ export type MonnifyBillRequeryBody = {
   transactionReference?: string;
   paymentReference?: string;
   status?: string;
+  vendStatus?: string;
   rechargeToken?: string;
+  token?: string;
+  meterToken?: string;
   amount?: number;
+  raw?: unknown;
 };
 
 export async function requeryBillPayment(
   paymentReference: string,
 ): Promise<MonnifyBillRequeryBody> {
-  return await monnifyRequest<MonnifyBillRequeryBody>(
-    "GET",
-    `/api/v1/bill-payment/requery?reference=${encodeURIComponent(paymentReference)}`,
-  );
+  const encoded = encodeURIComponent(paymentReference);
+  let primary: NormalizedMonnifyBillResult | null = null;
+  let primaryError: unknown;
+
+  try {
+    const envelope = await monnifyRequestEnvelope<unknown>(
+      "GET",
+      `/api/v1/bill-payment/requery?reference=${encoded}`,
+    );
+    primary = normalizeMonnifyBillResult({
+      ...(asObject(envelope.responseBody) ?? {}),
+      responseBody: envelope.responseBody,
+      responseMessage: envelope.responseMessage,
+    });
+    primary.raw = envelope;
+  } catch (err) {
+    primaryError = err;
+  }
+
+  if (primary?.rechargeToken && primary.status) {
+    return toRequeryBody(primary);
+  }
+
+  try {
+    const envelope = await monnifyRequestEnvelope<unknown>(
+      "GET",
+      `/api/v1/bill-payment/status?reference=${encoded}`,
+    );
+    const fallback = normalizeMonnifyBillResult({
+      ...(asObject(envelope.responseBody) ?? {}),
+      responseBody: envelope.responseBody,
+      responseMessage: envelope.responseMessage,
+    });
+    fallback.raw = envelope;
+    if (primary) return toRequeryBody(mergeNormalizedBillResults(primary, fallback));
+    return toRequeryBody(fallback);
+  } catch (fallbackError) {
+    if (primary) return toRequeryBody(primary);
+    throw primaryError ?? fallbackError;
+  }
+}
+
+function toPayBillBody(envelope: MonnifyEnvelope<unknown>): MonnifyPayBillBody {
+  const normalized = normalizeMonnifyBillResult({
+    ...(asObject(envelope.responseBody) ?? {}),
+    responseBody: envelope.responseBody,
+  });
+  return {
+    transactionReference: normalized.transactionReference,
+    paymentReference: normalized.paymentReference,
+    rechargeToken: normalized.rechargeToken,
+    token: normalized.token,
+    status: normalized.status,
+    raw: envelope,
+  };
+}
+
+function toRequeryBody(normalized: NormalizedMonnifyBillResult): MonnifyBillRequeryBody {
+  return {
+    transactionReference: normalized.transactionReference,
+    paymentReference: normalized.paymentReference,
+    status: normalized.status,
+    rechargeToken: normalized.rechargeToken,
+    token: normalized.token,
+    amount: normalized.amount,
+    raw: normalized.raw,
+  };
+}
+
+function asObject(value: unknown): Record<string, unknown> | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  return value as Record<string, unknown>;
 }
 
 export function inferUtilityCategory(

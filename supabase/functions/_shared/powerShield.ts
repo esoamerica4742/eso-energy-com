@@ -24,6 +24,14 @@ import { executeMonnifyBillPipelineForProvider } from "./monnifyBillPipeline.ts"
 import { classifyProviderStatus, isTimeoutLikeError } from "./esopayWebhookCore.ts";
 import { quoteForCategory, refundWalletAtomic, postSuccessEconomics } from "./esopayRuntime.ts";
 import { formatShieldPayloadText } from "./powerShieldCopy.ts";
+import { persistPurchaseProviderResponse } from "./utilityPurchaseProviderResponse.ts";
+import { shouldHoldElectricitySuccessWithoutToken } from "./electricityTokenConfirmationCore.ts";
+import {
+  extractBillPaymentToken,
+  hasUsableToken,
+  normalizeMonnifyBillResult,
+} from "./monnifyBillTokenCore.ts";
+import { requeryBillPayment } from "./monnify.ts";
 
 export type { PowerShieldAlertLevel, PowerShieldAlertTier } from "./powerShieldEngine.ts";
 export {
@@ -794,8 +802,41 @@ async function executePowerShieldAutoTopUp(
     };
   }
 
-  const txRef = monnifyPay.transactionReference ?? paymentReference;
-  const tokenReceipt = monnifyPay.rechargeToken ?? null;
+  let normalizedPay = normalizeMonnifyBillResult(monnifyPay.raw ?? monnifyPay);
+  let txRef =
+    normalizedPay.transactionReference ?? monnifyPay.transactionReference ?? paymentReference;
+  let tokenReceipt =
+    normalizedPay.rechargeToken ??
+    monnifyPay.rechargeToken ??
+    extractBillPaymentToken(monnifyPay) ??
+    null;
+
+  if (
+    shouldHoldElectricitySuccessWithoutToken({
+      category: provider.category ?? "electricity",
+      outcome: "SUCCESS",
+      token: tokenReceipt,
+    })
+  ) {
+    try {
+      const requery = await requeryBillPayment(paymentReference);
+      normalizedPay = normalizeMonnifyBillResult(requery.raw ?? requery);
+      txRef = normalizedPay.transactionReference ?? requery.transactionReference ?? txRef;
+      tokenReceipt = normalizedPay.rechargeToken ?? requery.rechargeToken ?? tokenReceipt;
+      monnifyPay = { ...monnifyPay, ...requery };
+    } catch (requeryErr) {
+      console.warn(
+        "[power-shield] token requery failed",
+        requeryErr instanceof Error ? requeryErr.message : requeryErr,
+      );
+    }
+  }
+
+  const holdForToken = shouldHoldElectricitySuccessWithoutToken({
+    category: provider.category ?? "electricity",
+    outcome: "SUCCESS",
+    token: tokenReceipt,
+  });
 
   await supabase.from("utility_purchases").upsert(
     {
@@ -803,8 +844,8 @@ async function executePowerShieldAutoTopUp(
       utility_provider_id: meter.utility_provider_id,
       account_number: accountNumber,
       amount_kobo: amountKobo,
-      status: "success",
-      payment_state: "SUCCESS",
+      status: holdForToken ? "pending_fulfillment" : "success",
+      payment_state: holdForToken ? "PENDING" : "SUCCESS",
       fee_kobo: quote.convenience_fee_kobo,
       cashback_kobo: quote.cashback_kobo,
       total_debit_kobo: quote.total_debit_kobo,
@@ -812,14 +853,33 @@ async function executePowerShieldAutoTopUp(
       monnify_payment_reference: paymentReference,
       monnify_transaction_reference: txRef,
       wallet_transaction_id: walletTx?.id ?? null,
-      token_or_receipt: tokenReceipt,
+      token_or_receipt: hasUsableToken(tokenReceipt) ? tokenReceipt : null,
       fulfillment_provider: "monnify",
       idempotency_key: idempotencyKey,
       initiated_by: userId,
-      completed_at: new Date().toISOString(),
+      completed_at: holdForToken ? null : new Date().toISOString(),
+      fulfillment_queued_at: holdForToken ? new Date().toISOString() : null,
+      fulfillment_next_attempt_at: holdForToken
+        ? new Date(Date.now() + 60_000).toISOString()
+        : null,
+      failure_code: holdForToken ? "PROVIDER_PENDING" : null,
+      failure_message: holdForToken ? "Provider SUCCESS without electricity token" : null,
     },
     { onConflict: "idempotency_key" },
   );
+
+  await persistPurchaseProviderResponse(supabase, paymentReference, monnifyPay.raw ?? monnifyPay);
+
+  if (holdForToken) {
+    return {
+      ok: false,
+      code: "MONNIFY_FAILED",
+      message: "Paid — still confirming electricity token",
+      token_or_receipt: null,
+      amount_kobo: amountKobo,
+      monnify_transaction_reference: txRef,
+    };
+  }
 
   await postSuccessEconomics(supabase, userId, paymentReference, quote);
 

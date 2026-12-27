@@ -20,6 +20,19 @@ import {
 import { classifyProviderStatus, isTimeoutLikeError } from "./esopayWebhookCore.ts";
 import { apiStatusFromState, type PaymentState } from "./esopayStateMachineCore.ts";
 import type { PaymentQuote } from "./esopayFeeEngineCore.ts";
+import {
+  electricityRequiresToken,
+  shouldHoldElectricitySuccessWithoutToken,
+  TOKEN_CONFIRMING_CODE,
+  TOKEN_CONFIRMING_USER_MESSAGE,
+} from "./electricityTokenConfirmationCore.ts";
+import { persistPurchaseProviderResponse } from "./utilityPurchaseProviderResponse.ts";
+import {
+  extractBillPaymentToken,
+  hasUsableToken,
+  normalizeMonnifyBillResult,
+} from "./monnifyBillTokenCore.ts";
+import { requeryBillPayment } from "./monnify.ts";
 
 export type SpendResult = {
   payment_reference: string;
@@ -145,26 +158,83 @@ export async function executeUtilitySpend(input: {
       amountKobo,
       paymentReference,
     });
-    const outcome = classifyProviderStatus(pipeline.payResult.status);
-    const txRef = pipeline.payResult.transactionReference ?? paymentReference;
-    const token = pipeline.payResult.rechargeToken ?? null;
+    let payResult = pipeline.payResult;
+    await persistPurchaseProviderResponse(
+      input.supabase,
+      paymentReference,
+      payResult.raw ?? payResult,
+    );
+
+    let normalized = normalizeMonnifyBillResult(payResult.raw ?? payResult);
+    let outcome = classifyProviderStatus(normalized.status ?? payResult.status);
+    let txRef =
+      normalized.transactionReference ?? payResult.transactionReference ?? paymentReference;
+    let token =
+      normalized.rechargeToken ??
+      payResult.rechargeToken ??
+      extractBillPaymentToken(payResult) ??
+      null;
+
+    if (
+      shouldHoldElectricitySuccessWithoutToken({
+        category: input.provider.category,
+        outcome,
+        token,
+      })
+    ) {
+      try {
+        const requery = await requeryBillPayment(paymentReference);
+        await persistPurchaseProviderResponse(
+          input.supabase,
+          paymentReference,
+          requery.raw ?? requery,
+        );
+        normalized = normalizeMonnifyBillResult(requery.raw ?? requery);
+        outcome = classifyProviderStatus(normalized.status ?? requery.status ?? outcome);
+        txRef = normalized.transactionReference ?? requery.transactionReference ?? txRef;
+        token = normalized.rechargeToken ?? requery.rechargeToken ?? token;
+        payResult = { ...payResult, ...requery };
+      } catch (requeryErr) {
+        console.warn(
+          "[esopay-payments] immediate token requery failed",
+          requeryErr instanceof Error ? requeryErr.message : requeryErr,
+        );
+      }
+    }
 
     if (outcome === "SUCCESS") {
-      await finalizeSuccess(input.supabase, {
+      const finalized = await finalizeSuccess(input.supabase, {
         userId: input.userId,
         paymentReference,
         txRef,
         token,
         quote,
         billId: input.billId,
+        category: input.provider.category,
+        providerResponse: payResult.raw ?? payResult,
       });
+      if (!finalized.completed) {
+        return {
+          payment_reference: paymentReference,
+          transaction_reference: txRef,
+          status: apiStatusFromState("PENDING", {
+            pendingFulfillment: input.provider.category === "electricity",
+          }),
+          payment_state: "PENDING",
+          wallet_transaction_id: walletTx?.id ?? null,
+          token_or_receipt: token,
+          quote,
+          user_message: TOKEN_CONFIRMING_USER_MESSAGE,
+          code: TOKEN_CONFIRMING_CODE,
+        };
+      }
       return {
         payment_reference: paymentReference,
         transaction_reference: txRef,
         status: "success",
         payment_state: "SUCCESS",
         wallet_transaction_id: walletTx?.id ?? null,
-        token_or_receipt: token,
+        token_or_receipt: finalized.token,
         quote,
       };
     }
@@ -248,15 +318,72 @@ export async function finalizeSuccess(
     token: string | null;
     quote: PaymentQuote;
     billId?: string;
+    category?: string | null;
+    providerResponse?: unknown;
   },
-): Promise<void> {
+): Promise<{ completed: boolean; token: string | null }> {
+  if (input.providerResponse !== undefined) {
+    await persistPurchaseProviderResponse(supabase, input.paymentReference, input.providerResponse);
+  }
+
+  const token = hasUsableToken(input.token) ? input.token : null;
+  const { data: existing } = await supabase
+    .from("utility_purchases")
+    .select("payment_state, status, token_or_receipt, utility_provider_id")
+    .eq("monnify_payment_reference", input.paymentReference)
+    .maybeSingle();
+
+  let category = input.category ?? null;
+  if (!category && existing?.utility_provider_id) {
+    const { data: provider } = await supabase
+      .from("utility_providers")
+      .select("category")
+      .eq("id", existing.utility_provider_id)
+      .maybeSingle();
+    category = provider?.category ?? null;
+  }
+  if (
+    shouldHoldElectricitySuccessWithoutToken({
+      category,
+      outcome: "SUCCESS",
+      token,
+    })
+  ) {
+    if (existing?.payment_state === "SUCCESS") {
+      return { completed: false, token: existing.token_or_receipt ?? null };
+    }
+    await markPending(
+      supabase,
+      input.paymentReference,
+      "Provider SUCCESS without electricity token",
+      { txRef: input.txRef },
+    );
+    return { completed: false, token: null };
+  }
+
+  if (existing?.payment_state === "SUCCESS") {
+    if (token && !hasUsableToken(existing.token_or_receipt)) {
+      await supabase
+        .from("utility_purchases")
+        .update({
+          token_or_receipt: token,
+          monnify_transaction_reference: input.txRef,
+          failure_code: null,
+          failure_message: null,
+        })
+        .eq("monnify_payment_reference", input.paymentReference)
+        .or("token_or_receipt.is.null,token_or_receipt.eq.");
+    }
+    return { completed: true, token: token ?? existing.token_or_receipt ?? null };
+  }
+
   await supabase
     .from("utility_purchases")
     .update({
       status: "success",
       payment_state: "SUCCESS",
       monnify_transaction_reference: input.txRef,
-      token_or_receipt: input.token,
+      token_or_receipt: token,
       completed_at: new Date().toISOString(),
       failure_code: null,
       failure_message: null,
@@ -269,6 +396,8 @@ export async function finalizeSuccess(
   if (input.billId) {
     await supabase.from("bills").update({ status: "paid" }).eq("id", input.billId);
   }
+
+  return { completed: true, token };
 }
 
 export async function failAndRefund(
@@ -308,17 +437,28 @@ export async function markPending(
   supabase: SupabaseClient,
   paymentReference: string,
   message: string,
+  extras?: { txRef?: string },
 ): Promise<void> {
+  const patch: Record<string, unknown> = {
+    status: "pending_fulfillment",
+    payment_state: "PENDING",
+    failure_code: "PROVIDER_PENDING",
+    failure_message: message,
+    fulfillment_queued_at: new Date().toISOString(),
+    fulfillment_next_attempt_at: new Date(Date.now() + 60_000).toISOString(),
+  };
+  if (extras?.txRef) patch.monnify_transaction_reference = extras.txRef;
+
   await supabase
     .from("utility_purchases")
-    .update({
-      status: "pending",
-      payment_state: "PENDING",
-      failure_code: "PROVIDER_PENDING",
-      failure_message: message,
-      fulfillment_queued_at: new Date().toISOString(),
-      fulfillment_next_attempt_at: new Date(Date.now() + 60_000).toISOString(),
-    })
+    .update(patch)
     .eq("monnify_payment_reference", paymentReference)
     .in("payment_state", ["INITIATED", "PENDING"]);
+}
+
+export function purchaseNeedsElectricityToken(
+  category: string | null | undefined,
+  token: string | null | undefined,
+): boolean {
+  return electricityRequiresToken(category) && !hasUsableToken(token);
 }

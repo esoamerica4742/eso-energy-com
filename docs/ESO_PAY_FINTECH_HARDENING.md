@@ -15,7 +15,7 @@ Apply this after reviewing `supabase/migrations/20261219120000_esopay_fintech_ha
 
 ## Database
 
-1. Apply migrations: `npx supabase db push` (or paste the new SQL file in the SQL editor).
+1. Apply migrations: `npx supabase db push` (or paste the new SQL file in the SQL editor). Also apply `supabase/migrations/20261227120000_utility_purchase_provider_response.sql` so paid electricity purchases can persist the Monnify payload and recover a missing token.
 2. Confirm `esopay_credit_wallet` / `esopay_debit_wallet` / `esopay_refund_wallet` are executable by `service_role` only.
 3. Confirm RLS is enabled on wallets, ledger, PIN, webhook, journal, and admin audit tables.
 4. Confirm `eso_pay_fee_rules` contains default rows for electricity, airtime, data, tv, betting, water, other, and deposit.
@@ -46,6 +46,7 @@ Alternatively: `POST /functions/v1/eso-pay-api/reconciliation/cron` with the sam
 - Users must set a PIN first: `POST /wallet/pin` `{ "pin": "2580" }`.
 - Preview fees with `POST /utilities/quote`.
 - Timeouts return `payment_state: "PENDING"` and must be requeried; they are never treated as success.
+- Electricity purchases stay confirming until `token_or_receipt` is stored. `GET /utilities/purchase/status` requeries Monnify (read-only) and backfills the token when it arrives.
 - Definitive provider `FAILED` responses refund the wallet atomically.
 
 ## Admin
