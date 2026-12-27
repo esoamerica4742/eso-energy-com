@@ -31,12 +31,7 @@ import {
   formatPrepaidTokenDisplay,
   resolveMeterDisplayName,
 } from "../_shared/prepaidTokenDelivery.ts";
-import {
-  isDiscoDowntimeError,
-  PENDING_FULFILLMENT_STATUS,
-  PENDING_FULFILLMENT_USER_MESSAGE,
-  processPendingUtilityFulfillment,
-} from "../_shared/utilityBillFulfillment.ts";
+import { processPendingUtilityFulfillment } from "../_shared/utilityBillFulfillment.ts";
 import {
   evaluatePowerShieldAlerts,
   listPowerShieldMeters,
@@ -54,6 +49,7 @@ import {
 } from "../_shared/esopayMoneyCore.ts";
 import { executeUtilitySpend } from "../_shared/esopayPayments.ts";
 import { reconcilePendingPayments } from "../_shared/esopayReconcile.ts";
+import { confirmUtilityPurchaseStatus } from "../_shared/electricityTokenConfirmation.ts";
 import {
   consumeRateLimit,
   getPinStatus,
@@ -736,42 +732,19 @@ Deno.serve(async (req) => {
         return jsonResponse({ error: "payment_reference is required" }, 400);
       }
 
-      const { data: purchase, error: purchaseError } = await supabase
-        .from("utility_purchases")
-        .select(
-          "status, token_or_receipt, monnify_transaction_reference, failure_message, utility_provider_id, account_number, amount_kobo",
-        )
-        .eq("user_id", walletUserId)
-        .eq("monnify_payment_reference", paymentReference)
-        .maybeSingle();
-
-      if (purchaseError) return jsonResponse({ error: purchaseError.message }, 500);
-      if (!purchase) return jsonResponse({ error: "Purchase not found" }, 404);
-
-      const rawToken = purchase.token_or_receipt;
-      let meterName: string | null = null;
-      if (rawToken && purchase.utility_provider_id && purchase.account_number) {
-        meterName = await resolveMeterDisplayName(
-          supabase,
-          walletUserId,
-          purchase.utility_provider_id,
-          purchase.account_number,
-        );
+      try {
+        await consumeRateLimit(supabase, walletUserId, "status_requery");
+        const status = await confirmUtilityPurchaseStatus(supabase, {
+          userId: walletUserId,
+          paymentReference,
+          allowRefund: true,
+        });
+        return jsonResponse(status);
+      } catch (statusErr) {
+        const statusCode = (statusErr as { status?: number }).status ?? 500;
+        const message = statusErr instanceof Error ? statusErr.message : "Could not load purchase";
+        return jsonResponse({ error: message }, statusCode);
       }
-
-      return jsonResponse({
-        payment_reference: paymentReference,
-        transaction_reference: purchase.monnify_transaction_reference ?? paymentReference,
-        status: purchase.status,
-        token_or_receipt: rawToken,
-        token_formatted: rawToken ? formatPrepaidTokenDisplay(rawToken) : null,
-        meter_name: meterName,
-        user_message:
-          purchase.status === PENDING_FULFILLMENT_STATUS
-            ? PENDING_FULFILLMENT_USER_MESSAGE
-            : undefined,
-        code: purchase.status === PENDING_FULFILLMENT_STATUS ? "PENDING_FULFILLMENT" : undefined,
-      });
     }
 
     if (path.startsWith("/admin/")) {

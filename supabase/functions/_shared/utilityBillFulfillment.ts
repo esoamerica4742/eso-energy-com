@@ -14,6 +14,13 @@ import {
   deliverPrepaidTokenMultiChannel,
   resolveMeterDisplayName,
 } from "./prepaidTokenDelivery.ts";
+import { persistPurchaseProviderResponse } from "./utilityPurchaseProviderResponse.ts";
+import { shouldHoldElectricitySuccessWithoutToken } from "./electricityTokenConfirmationCore.ts";
+import {
+  extractBillPaymentToken,
+  hasUsableToken,
+  normalizeMonnifyBillResult,
+} from "./monnifyBillTokenCore.ts";
 
 export {
   backoffMs,
@@ -130,6 +137,8 @@ type PendingPurchaseRow = {
   wallet_transaction_id: string | null;
   fulfillment_attempts: number;
   total_debit_kobo: number | null;
+  payment_state: string | null;
+  token_or_receipt: string | null;
 };
 
 export async function processPendingUtilityFulfillment(
@@ -142,9 +151,11 @@ export async function processPendingUtilityFulfillment(
   const { data: rows, error } = await supabase
     .from("utility_purchases")
     .select(
-      "id, user_id, utility_provider_id, account_number, amount_kobo, total_debit_kobo, monnify_payment_reference, wallet_transaction_id, fulfillment_attempts",
+      "id, user_id, utility_provider_id, account_number, amount_kobo, total_debit_kobo, monnify_payment_reference, wallet_transaction_id, fulfillment_attempts, payment_state, token_or_receipt",
     )
-    .in("payment_state", ["PENDING"])
+    .or(
+      `payment_state.eq.PENDING,and(payment_state.eq.SUCCESS,token_or_receipt.is.null),and(payment_state.eq.SUCCESS,token_or_receipt.eq.)`,
+    )
     .or(`fulfillment_next_attempt_at.is.null,fulfillment_next_attempt_at.lte.${now}`)
     .order("fulfillment_queued_at", { ascending: true })
     .limit(limit);
@@ -165,24 +176,72 @@ export async function processPendingUtilityFulfillment(
 
     try {
       const requery = await requeryBillPayment(row.monnify_payment_reference);
-      const requeryOutcome = classifyProviderStatus(requery.status);
-      if (requeryOutcome === "SUCCESS") {
+      await persistPurchaseProviderResponse(
+        supabase,
+        row.monnify_payment_reference,
+        requery.raw ?? requery,
+      );
+      const requeryNormalized = normalizeMonnifyBillResult(requery.raw ?? requery);
+      const requeryOutcome = classifyProviderStatus(requeryNormalized.status ?? requery.status);
+      const requeryToken =
+        requeryNormalized.rechargeToken ??
+        requery.rechargeToken ??
+        extractBillPaymentToken(requery) ??
+        null;
+      if (requeryOutcome === "SUCCESS" || (row.payment_state === "SUCCESS" && requeryToken)) {
         const quote = quotePayment(
           row.amount_kobo,
           resolveFeeRule(provider.category, DEFAULT_FEE_RULES),
         );
-        await finalizeSuccess(supabase, {
+        if (
+          shouldHoldElectricitySuccessWithoutToken({
+            category: provider.category,
+            outcome: "SUCCESS",
+            token: requeryToken,
+          })
+        ) {
+          throw new UtilityBillPayError("Provider SUCCESS without electricity token", {
+            discoDowntime: true,
+          });
+        }
+        const finalized = await finalizeSuccess(supabase, {
           userId: row.user_id,
           paymentReference: row.monnify_payment_reference,
-          txRef: requery.transactionReference ?? row.monnify_payment_reference,
-          token: requery.rechargeToken ?? null,
+          txRef:
+            requeryNormalized.transactionReference ??
+            requery.transactionReference ??
+            row.monnify_payment_reference,
+          token: requeryToken,
           quote,
+          category: provider.category,
+          providerResponse: requery.raw ?? requery,
         });
-        fulfilled++;
+        if (finalized.completed && hasUsableToken(finalized.token)) {
+          await notifyTokenDelivered(supabase, row.user_id, {
+            providerName: provider.name,
+            providerId: row.utility_provider_id,
+            accountNumber: row.account_number,
+            tokenOrReceipt: finalized.token,
+            amountKobo: row.amount_kobo,
+            paymentReference: row.monnify_payment_reference,
+          });
+        }
+        if (finalized.completed) fulfilled++;
+        else requeued++;
         continue;
       }
       if (requeryOutcome === "FAILED") {
+        if (row.payment_state === "SUCCESS") {
+          throw new UtilityBillPayError("Provider FAILED after SUCCESS; token still missing", {
+            discoDowntime: true,
+          });
+        }
         throw new UtilityBillPayError("Monnify requery returned FAILED", { discoDowntime: false });
+      }
+      if (row.payment_state === "SUCCESS") {
+        throw new UtilityBillPayError("Paid electricity purchase still missing token", {
+          discoDowntime: true,
+        });
       }
       if (requeryOutcome === "PENDING" && requery.status) {
         throw new UtilityBillPayError("Provider still pending", { discoDowntime: true });
@@ -195,7 +254,18 @@ export async function processPendingUtilityFulfillment(
         paymentReference: row.monnify_payment_reference,
       });
       const result = pipeline.payResult;
-      const payOutcome = classifyProviderStatus(result.status);
+      await persistPurchaseProviderResponse(
+        supabase,
+        row.monnify_payment_reference,
+        result.raw ?? result,
+      );
+      const payNormalized = normalizeMonnifyBillResult(result.raw ?? result);
+      const payOutcome = classifyProviderStatus(payNormalized.status ?? result.status);
+      const payToken =
+        payNormalized.rechargeToken ??
+        result.rechargeToken ??
+        extractBillPaymentToken(result) ??
+        null;
 
       if (payOutcome === "FAILED") {
         throw new UtilityBillPayError("Monnify returned failure", { discoDowntime: false });
@@ -203,18 +273,34 @@ export async function processPendingUtilityFulfillment(
       if (payOutcome !== "SUCCESS") {
         throw new UtilityBillPayError("Provider still pending", { discoDowntime: true });
       }
+      if (
+        shouldHoldElectricitySuccessWithoutToken({
+          category: provider.category,
+          outcome: payOutcome,
+          token: payToken,
+        })
+      ) {
+        throw new UtilityBillPayError("Provider SUCCESS without electricity token", {
+          discoDowntime: true,
+        });
+      }
 
-      const txRef = result.transactionReference ?? row.monnify_payment_reference;
+      const txRef =
+        payNormalized.transactionReference ??
+        result.transactionReference ??
+        row.monnify_payment_reference;
       const quote = quotePayment(
         row.amount_kobo,
         resolveFeeRule(provider.category, DEFAULT_FEE_RULES),
       );
-      await finalizeSuccess(supabase, {
+      const finalized = await finalizeSuccess(supabase, {
         userId: row.user_id,
         paymentReference: row.monnify_payment_reference,
         txRef,
-        token: result.rechargeToken ?? null,
+        token: payToken,
         quote,
+        category: provider.category,
+        providerResponse: result.raw ?? result,
       });
 
       const { refreshMeterAfterPurchase } = await import("./powerShield.ts");
@@ -229,15 +315,17 @@ export async function processPendingUtilityFulfillment(
         providerName: provider.name,
         providerId: row.utility_provider_id,
         accountNumber: row.account_number,
-        tokenOrReceipt: result.rechargeToken ?? null,
+        tokenOrReceipt: finalized.token,
         amountKobo: row.amount_kobo,
         paymentReference: row.monnify_payment_reference,
       });
 
-      fulfilled++;
+      if (finalized.completed) fulfilled++;
+      else requeued++;
     } catch (err) {
       const normalized = normalizePayBillError(err);
-      if (normalized.discoDowntime && attempts < 48) {
+      const paidMissingToken = row.payment_state === "SUCCESS";
+      if (paidMissingToken || (normalized.discoDowntime && attempts < 48)) {
         const nextAt = new Date(Date.now() + Math.min(attempts * 60_000, 15 * 60_000));
         await supabase
           .from("utility_purchases")
